@@ -1,19 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice,
- *    this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES ARE DISCLAIMED.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.path;
 
 import java.io.BufferedReader;
@@ -27,17 +12,7 @@ import java.util.Map;
 import net.runelite.api.CollisionDataFlag;
 import net.runelite.api.coords.WorldPoint;
 
-/**
- * Verified one-tile Open and Slash crossings from Shortest Path's transport
- * table.
- *
- * <p>The live client tells us which loaded object is currently an actionable
- * gate or door, but a WallObject's model orientation has repeatedly failed to
- * identify the collision edge it crosses. Shortest Path solves that ambiguity
- * with explicit origin/destination edges. These directions are used only when
- * a live actionable candidate exists on the same tile; the table cannot turn an
- * Inspect wall, absent object, or closed quest barrier into an entrance.
- */
+/** Verified one-tile Open and Slash crossings from Shortest Path's transport table. */
 final class KnownEntryTransports
 {
 	private static final String RESOURCE = "/com/b0atyguide/open-transports.tsv";

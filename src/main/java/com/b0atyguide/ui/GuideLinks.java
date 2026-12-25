@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.ui;
 
 import com.b0atyguide.look.Look;
@@ -36,20 +13,9 @@ import javax.swing.JLabel;
 import net.runelite.client.util.LinkBrowser;
 import okhttp3.HttpUrl;
 
-/**
- * Links out of the panel, and the rule for which ones are allowed.
- *
- * <p>Every URL here comes from a wiki page anyone can edit, so the host is
- * checked rather than trusted -- the same reasoning as the bank screenshots.
- * An unchecked link is worse than an unchecked image: a picture is only shown,
- * a link opens the player's browser wherever it points.
- */
+/** Links out of the panel, and the rule for which ones are allowed. */
 public final class GuideLinks
 {
-	/**
-	 * Hosts the guide legitimately links to: the video the episode is, and the
-	 * wiki it comes from. Everything else is shown as plain text.
-	 */
 	private static final List<String> ALLOWED_HOSTS = Arrays.asList(
 		"youtube.com", "www.youtube.com", "youtu.be",
 		"oldschool.runescape.wiki");
@@ -63,12 +29,7 @@ public final class GuideLinks
 		return "https://www.youtube.com/watch?v=" + videoId;
 	}
 
-	/**
-	 * Whether the panel is willing to open this address.
-	 *
-	 * <p>Matched on the exact host, never a suffix: "youtube.com.evil.example"
-	 * ends with the allowed name and is not YouTube.
-	 */
+	/** Whether the panel is willing to open this address. */
 	public static boolean isAllowed(String url)
 	{
 		final HttpUrl parsed = url == null ? null : HttpUrl.parse(url);
@@ -80,10 +41,7 @@ public final class GuideLinks
 		return ALLOWED_HOSTS.contains(host);
 	}
 
-	/**
-	 * A clickable label. Returns null when the URL is not one the panel
-	 * will open, so callers render nothing rather than a dead link.
-	 */
+	/** A clickable label. */
 	public static JLabel link(String text, String url, String tooltip)
 	{
 		if (!isAllowed(url))
@@ -101,8 +59,8 @@ public final class GuideLinks
 			@Override
 			public void mousePressed(MouseEvent e)
 			{
-				// LinkBrowser asks the player before opening a browser the
-				// first time, so this cannot surprise anyone.
+				// LinkBrowser asks the player before opening a browser the first time, so this cannot surprise
+				// anyone.
 				LinkBrowser.browse(url);
 			}
 

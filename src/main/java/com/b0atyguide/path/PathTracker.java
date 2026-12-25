@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.path;
 
 import com.b0atyguide.data.Destination;
@@ -67,13 +44,7 @@ import net.runelite.api.coords.WorldArea;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.callback.ClientThread;
 
-/**
- * Keeps a current walkable route from the player to the step's target.
- *
- * <p>Recomputed when the player or target moves and when scene-object state
- * changes, not per frame: the search is cheap but an overlay renders many
- * times a tick.
- */
+/** Keeps a current walkable route from the player to the step's target. */
 @Slf4j
 @Singleton
 public class PathTracker
@@ -95,7 +66,6 @@ public class PathTracker
 
 	private boolean routeTurned;
 	private volatile WalkMap walkMap;
-	/** The last few places led to; working one out takes the whole map. */
 	private final Map<WorldPoint, WalkMap.Distances> distances = new LinkedHashMap<>(8, 0.75f, true)
 	{
 		@Override
@@ -103,7 +73,6 @@ public class PathTracker
 	};
 	private final Set<WorldPoint> beingWorkedOut = new HashSet<>();
 
-	/** How far from where it is used something may stand. */
 	private static final int BESIDE = 3;
 	private static final Set<String> LIDS = Set.of("Trapdoor", "Manhole");
 	private final Map<Point, TileObject> usable = new HashMap<>();
@@ -121,7 +90,6 @@ public class PathTracker
 	private NPC destinationNpc;
 	private String targetFootprint = "none";
 
-	/** Where the way out was last worked out for, and the answer. */
 	private WorldPoint wayOutFor;
 
 	/** Scene-local tiles from the player to the target, or empty. */
@@ -150,7 +118,6 @@ public class PathTracker
 
 	// --- what it decided, for the diagnostic ---------------------------------
 
-	/** The scene the door mask was built for, so it is built once per scene. */
 	private Object doorsFor;
 	private int doorsPlane = -1;
 	private int[][] cachedDoors;
@@ -158,19 +125,10 @@ public class PathTracker
 	private int[][] cachedVerifiedEntries;
 	private final TransformState transforms = new TransformState();
 
-	/**
-	 * The way into the enclosure the destination sits in, or null.
-	 *
-	 * <p>Set when a door, gate or stile is the next action on the best route,
-	 * even if a longer strict route could walk around it. The overlay marks it:
-	 * a line that stops at a gate does not, on its own, say which gate.
-	 */
 	private WorldPoint entrance;
 	private TileObject entranceObject;
-	/** The other half of a double door, or null. */
 	private TileObject entranceOtherHalf;
 	private String entranceName;
-	/** What was last said about a route that ends short, so the log says it once. */
 	private String lastShortfall;
 
 	/** The half beside the one the route goes through: either opens the door, so both are marked. */
@@ -197,10 +155,8 @@ public class PathTracker
 	public TileObject getDestinationObject() { return destinationObject; }
 
 	/*
-	 * The diagnostic overlay needs to distinguish "there was no gate in the
-	 * loaded scene" from "there was a gate, but it did not bridge the two
-	 * collision regions".  Those failures look identical as just a line to a
-	 * wall, but require entirely different fixes.
+	 * The diagnostic overlay needs to distinguish "there was no gate in the loaded scene" from "there was a
+	 * gate, but it did not bridge the two collision regions".
 	 */
 	private int entryCandidates;
 	private WorldPoint nearestEntryCandidate;
@@ -219,23 +175,12 @@ public class PathTracker
 		return lastTo;
 	}
 
-	/**
-	 * Which rule produced that destination, in plain words.
-	 *
-	 * <p>Seven rules answer in order and the wrong one winning is invisible from
-	 * inside the client -- the line just goes somewhere odd.
-	 */
+	/** Which rule produced that destination, in plain words. */
 	public String getReason()
 	{
 		return reason;
 	}
 
-	/**
-	 * Record which rule answered, and hand the answer straight back.
-	 *
-	 * <p>Wrapped rather than set separately so a new rule cannot be added
-	 * without naming itself.
-	 */
 	private WorldPoint said(String rule, WorldPoint at)
 	{
 		reason = at == null ? "nothing" : rule;
@@ -247,12 +192,11 @@ public class PathTracker
 	public void clear()
 	{
 		nothingToDraw();
-		// Scene-sized and held on a singleton, so it outlives a plugin toggle
-		// if it is not dropped here as well as on a scene change.
+		// Scene-sized and held on a singleton, so it outlives a plugin toggle if it is not dropped here as well as
+		// on a scene change.
 		onSceneChanged();
 	}
 
-	/** No line for now. The doors of the scene are kept: finding them again every tick is what made it stutter. */
 	private void nothingToDraw()
 	{
 		entranceObject = null;
@@ -275,12 +219,7 @@ public class PathTracker
 		entryGraphCheck = "not run";
 	}
 
-	/**
-	 * The door the route is stopping at, in world coordinates, or null.
-	 *
-	 * <p>Read by the highlight overlay. Null whenever the destination itself
-	 * could be reached, which is the ordinary case.
-	 */
+	/** The door the route is stopping at, in world coordinates, or null. */
 	public WorldPoint getEntrance()
 	{
 		return entrance;
@@ -368,13 +307,6 @@ public class PathTracker
 		return directions.toString();
 	}
 
-	/**
-	 * A scene point as a world point, or null.
-	 *
-	 * <p>Through the instance correction like every other position here, so a
-	 * gate found inside an instanced region is named in the coordinates the
-	 * rest of the plugin speaks.
-	 */
 	private WorldPoint worldPointOf(WorldView view, java.awt.Point at)
 	{
 		if (at == null)
@@ -385,7 +317,7 @@ public class PathTracker
 		return local == null ? null : WorldPoint.fromLocalInstance(client, local);
 	}
 
-	/** Drop the cached scene data. Called when the scene is replaced. */
+	/** Drop the cached scene data. */
 	public void onSceneChanged()
 	{
 		authoredInstruction = null;
@@ -401,40 +333,17 @@ public class PathTracker
 		doorsPlane = -1;
 	}
 
-	/**
-	 * Drop the cached entry scan when scenery changes inside the same scene.
-	 *
-	 * <p>Opening and closing a door replaces its scene object without replacing
-	 * the {@code Scene}. The earlier cache therefore kept whichever action was
-	 * present when it was first built: a gate first seen open was missing after
-	 * it closed, while a despawned gate could remain eligible. Mark the route
-	 * dirty as well. Otherwise {@link #update()} sees the same player and target
-	 * coordinates and returns before rebuilding the invalidated scan.
-	 */
+	/** Drop the cached entry scan when scenery changes inside the same scene. */
 	public void onSceneObjectChanged()
 	{
 		onSceneChanged();
 		lastFrom = null;
 	}
 
-	/**
-	 * One object appeared or went away somewhere in the loaded scene.
-	 *
-	 * <p>Only a door, a gate or some other way in changes what the door masks
-	 * record. Everything else -- a fire being lit, a tree going to a stump and
-	 * growing back -- does not, and treating every one of those as a scene
-	 * change rebuilt the masks from all 10,816 tiles on the game thread. Near
-	 * the Grand Exchange, Edgeville and the north of Varrock something is lit,
-	 * chopped or mined every tick, so it was every tick: the stutter players
-	 * reported, gone the moment the plugin was switched off.
-	 *
-	 * <p>Collision is not cached here. The route reads the live collision map
-	 * each time it is drawn, which is every tick the player moves.
-	 */
+	/** One object appeared or went away somewhere in the loaded scene. */
 	public void onSceneObjectChanged(TileObject object)
 	{
-		// Register new transformable scenery even when its current state is not
-		// an entry. A future var change can turn it into a door without a spawn.
+		// Register new transformable scenery even when its current state is not an entry.
 		if (object != null)
 		{
 			final ObjectComposition base = client.getObjectDefinition(object.getId());
@@ -532,14 +441,8 @@ public class PathTracker
 			if (foot != null && cutOff(from, foot)) { sought = null; }
 		}
 		final WorldPoint to = sought;
-		// A different *level* is a real obstacle -- a cellar is reached by its
-		// trapdoor and nothing else -- and the approach tracker answers that.
-		// A different plane in the same place is not: "Head to the Grand Tree"
-		// names a spot on its first floor, and the walk across Gnome Stronghold
-		// to get under it is ordinary ground-level walking. Comparing planes
-		// refused to draw that walk at all.
-		// Down there the map may know the ladder or the cave mouth that leads to it.
-		// And from one cave to the next: Keldagrim and the Blast Furnace are kept in two bands of the map.
+		// A different *level* is a real obstacle -- a cellar is reached by its trapdoor and nothing else -- and
+		// the approach tracker answers that.
 		final boolean below = from != null && to != null && WaysOut.underground(to)
 			&& (WaysOut.outside(from) || levelOf(from) != levelOf(to));
 		if (from == null || to == null || below && !leadsTo(from, to) || !below && levelOf(from) != levelOf(to))
@@ -558,16 +461,7 @@ public class PathTracker
 			onSceneObjectChanged();
 		}
 
-		// Standing still is normally reason enough to keep the last answer. It
-		// is not while the route is stopped at something shut: opening a gate
-		// changes the collision map without moving the player one tile, and the
-		// line would go on ending at a gate that is now open, with the gate
-		// still ringed. Recomputing while an entry is named costs one route on
-		// the ticks where the player is waiting to act on it.
-		//
-		// Nor before the player is drawn where they are. The line starts at the
-		// drawn one, which trails a run by a few tiles, and it went on starting
-		// there after they had stopped.
+		// Standing still is normally reason enough to keep the last answer.
 		final LocalPoint drawn = client.getLocalPlayer().getLocalLocation();
 		final Point stands = drawn == null ? null : new Point(drawn.getSceneX(), drawn.getSceneY());
 		if (entrance == null && from.equals(lastFrom) && to.equals(lastTo) && Objects.equals(stands, lastStands))
@@ -587,14 +481,13 @@ public class PathTracker
 		final CollisionData[] maps = view.getCollisionMaps();
 		if (maps == null || view.getPlane() < 0 || view.getPlane() >= maps.length || maps[view.getPlane()] == null)
 		{
-			// Do not cache a failed attempt as a route. When collision arrives,
-			// the same stationary player/target must be retried on the next tick.
+			// Do not cache a failed attempt as a route.
 			clear();
 			return;
 		}
 
-		// The player's live local position stays correct in rotated instances;
-		// the canonical wiki coordinate cannot be converted back with fromWorld.
+		// The player's live local position stays correct in rotated instances; the canonical wiki coordinate
+		// cannot be converted back with fromWorld.
 		final LocalPoint start = drawn;
 		if (start == null)
 		{
@@ -602,11 +495,8 @@ public class PathTracker
 			return;
 		}
 
-		// A destination past the loaded scene used to draw nothing at all, so
-		// "Bank at Varrock West" showed a line only once the booths themselves
-		// loaded. Routing to the edge of the scene in the right direction is
-		// still true -- it is the part of the walk the client can actually see
-		// -- and it is what the player needs while crossing the map.
+		// A destination past the loaded scene used to draw nothing at all, so "Bank at Varrock West" showed a line
+		// only once the booths themselves loaded.
 		LocalPoint end = destinationObject != null ? destinationObject.getLocalLocation()
 			: destinationNpc != null ? destinationNpc.getLocalLocation()
 			: LocalPoint.fromWorld(view, to);
@@ -628,9 +518,7 @@ public class PathTracker
 		path = route.getPath();
 		routeDecision = route.getDecision();
 		entryGraphCheck = route.getGraphCheck();
-		// Taken from the route every time. Holding the previous answer when the
-		// new route has none is how a ring stays on a gate the player has
-		// already opened and walked through.
+		// Taken from the route every time.
 		final TileObject used = PathFinder.ACROSS.equals(routeDecision) ? usable.get(route.getEntrance()) : null;
 		// A boat has nobody to ring here: the line ends beside them.
 		final boolean boat = used == null && PathFinder.ACROSS.equals(routeDecision);
@@ -662,7 +550,6 @@ public class PathTracker
 		return name == null || name.isEmpty() || "null".equals(name) ? null : name;
 	}
 
-	/** A double door is two walls side by side, facing the same way. */
 	private TileObject otherHalf(WorldView view, Point at)
 	{
 		if (!(entranceObject instanceof WallObject)) { return null; }
@@ -691,7 +578,6 @@ public class PathTracker
 		return beside;
 	}
 
-	/** Under ground a route that ends short of a loaded thing means a door was not understood. */
 	private void explainShortfall(WorldPoint to, PathFinder.Route route)
 	{
 		if (destinationObject == null || route.getEntrance() != null
@@ -708,13 +594,6 @@ public class PathTracker
 		}
 	}
 
-	/**
-	 * Resolve the selected entry only when a route changes, not by scanning the
-	 * entire scene each rendered frame. The mask came from this exact scene tile;
-	 * inspect its four object categories and retain only a live traversal action.
-	 * This also outlines a multi-tile game object when the selected crossing is
-	 * on its footprint rather than on the centre returned by getWorldLocation.
-	 */
 	private TileObject entryObjectAt(WorldView view, Point at)
 	{
 		if (at == null)
@@ -759,15 +638,6 @@ public class PathTracker
 		return null;
 	}
 
-	/**
-	 * Keep the selected entity's real bounds all the way into the solver.
-	 *
-	 * <p>GameObject world locations name their centre. Scene min/max already
-	 * account for rotation and instance placement and are the collision footprint
-	 * we actually need. The same object appears on every occupied scene tile;
-	 * nine matches can therefore be one 3x3 cannon, not nine separate targets.
-	 * NPCs also have sizes greater than one and supply their own WorldArea.
-	 */
 	private PathTarget sceneTarget(WorldView view, LocalPoint end, int[][] flags)
 	{
 		if (destinationObject instanceof GameObject)
@@ -804,11 +674,6 @@ public class PathTracker
 		return PathTarget.location(flags, end.getSceneX(), end.getSceneY());
 	}
 
-	/**
-	 * Summarise the scene's possible entries without choosing one.  This is
-	 * intentionally separate from PathFinder: it exposes what the client gave
-	 * us, not a second interpretation of the routing algorithm.
-	 */
 	private void describeEntryCandidates(WorldView view, WorldPoint target)
 	{
 		entryCandidates = 0;
@@ -872,7 +737,6 @@ public class PathTracker
 		}
 	}
 
-	/** Whether the map knows a way from here to there. */
 	private boolean leadsTo(WorldPoint from, WorldPoint to)
 	{
 		final WalkMap.Distances known = distances(to);
@@ -902,7 +766,6 @@ public class PathTracker
 			start.getSceneX(), start.getSceneY(), target);
 	}
 
-	/** The things on the map's way that are used some other way than by opening them, where they really stand. */
 	private List<int[]> jumps(WorldView view, WalkMap.Distances known)
 	{
 		final List<int[]> found = new ArrayList<>();
@@ -919,7 +782,6 @@ public class PathTracker
 		return found;
 	}
 
-	/** The nearest object with this id beside a tile, or null. */
 	private TileObject standing(WorldView view, Point by, int id)
 	{
 		final Tile[][] tiles = view.getScene().getTiles()[view.getPlane()];
@@ -955,14 +817,12 @@ public class PathTracker
 		return best != null ? best : lid;
 	}
 
-	/** A trapdoor or manhole that is still shut has another id, the same name, and only Open. */
 	private static boolean isLid(ObjectComposition now, ObjectComposition open)
 	{
 		return now != null && open != null && LIDS.contains(now.getName()) && now.getName().equals(open.getName())
 			&& now.getActions() != null && Arrays.asList(now.getActions()).contains("Open");
 	}
 
-	/** How far everywhere is from there; null until it has been worked out, off the game's thread. */
 	private WalkMap.Distances distances(WorldPoint to)
 	{
 		final WalkMap.Distances ready = distances.get(to);
@@ -982,14 +842,6 @@ public class PathTracker
 		return null;
 	}
 
-	/**
-	 * The far destination, pulled back to the last tile inside the scene.
-	 *
-	 * <p>Walks the straight line from the player towards it and takes the last
-	 * point still loaded, so the route heads the right way rather than not
-	 * existing. Deliberately not a guess about the rest of the journey: the
-	 * line stops where the client's knowledge does.
-	 */
 	private static WorldPoint clampToScene(WorldView view, WorldPoint from, WorldPoint to)
 	{
 		final int steps = Math.max(
@@ -1014,17 +866,6 @@ public class PathTracker
 		return best;
 	}
 
-	/**
-	 * Whether anything on this tile looks like a way into somewhere.
-	 *
-	 * <p>Wider than {@link #passableDirections}, and used for a different
-	 * question. That one decides where the route may walk, so it only counts
-	 * what is certainly passable. This one answers "the destination is walled
-	 * off -- which of these is the way in", and the answer is drawn on screen
-	 * for the player to judge rather than walked through. "Enter" belongs here
-	 * and not there for exactly that reason: it is how you get into an
-	 * enclosure, and also how you get into a building you were not going into.
-	 */
 	private int waysIn(Tile tile, int certain)
 	{
 		if (certain != 0)
@@ -1083,12 +924,10 @@ public class PathTracker
 		return name != null && ENTRY_NAMES.matcher(name).find();
 	}
 
-	/** What a way into somewhere offers, beyond what can simply be walked. */
 	private static final String[] ENTRY_ACTIONS = {
 		"Open", "Slash", "Enter", "Unlock", "Pick-lock", "Push"
 	};
 
-	/** Furniture that offers "Open" too: a chest in a palace kitchen was marked as the door to it. */
 	private static final Set<String> STORAGE = Set.of("chest", "drawers", "drawer", "wardrobe", "cupboard",
 		"coffin", "sarcophagus", "crate", "crates", "cabinet", "barrel", "sack", "desk", "trunk", "box");
 
@@ -1100,37 +939,13 @@ public class PathTracker
 
 	private static final String EDGE = String.valueOf((char) 92) + "b";
 
-	/**
-	 * And what one is called, for the ones whose action says nothing useful.
-	 *
-	 * <p>The word boundary is built from a character rather than written as
-	 * an escape: a literal backslash in a Java string in a generated file is
-	 * one more thing to get wrong, and it has been got wrong before.
-	 */
 	private static final java.util.regex.Pattern ENTRY_NAMES =
 		java.util.regex.Pattern.compile("(?i)" + EDGE
 			+ "(gate|door|stile|fence|web|entrance|archway)" + EDGE);
 
-	/**
-	 * Whether anything on this tile can simply be walked through.
-	 *
-	 * <p>Not only wall objects. A gate is often a game object rather than a
-	 * wall, so looking at walls alone left the route refusing to cross the one
-	 * outside Taverley -- and a fence offers "Climb-over" or "Squeeze-through"
-	 * rather than "Open", so checking that single action missed those too.
-	 *
-	 * <p>Every verb here means "you can get past this". Deliberately not
-	 * "Enter": that is a doorway into somewhere else, and treating it as a
-	 * shortcut would route the player through a building they were not going
-	 * into.
-	 */
 	private int passableDirections(Tile tile, int[][] collision)
 	{
-		// A door is a wall that opens, and it opens in one direction. Saying
-		// only "this tile has a door on it" let the route ignore every wall
-		// touching that tile, so a doorway in the corner of a room was a hole
-		// in two walls -- the line went straight through the stonework beside
-		// the door, which is what the guide's author kept walking into.
+		// A door is a wall that opens, and it opens in one direction.
 		final WallObject wall = tile.getWallObject();
 		if (openable(wall) || offersAnyAction(wall, WALL_ACTIONS))
 		{
@@ -1149,10 +964,7 @@ public class PathTracker
 			return orientation;
 		}
 
-		// A gate is often a game object rather than a wall, and a fence offers
-		// "Climb-over" rather than "Open". Those stand alone in a fence line
-		// with no other wall on their tile, so there is nothing on the tile for
-		// a whole-tile relaxation to punch a hole through.
+		// A gate is often a game object rather than a wall, and a fence offers "Climb-over" rather than "Open".
 		if (openable(tile.getDecorativeObject()) || openable(tile.getGroundObject()))
 		{
 			return EVERY_SIDE;
@@ -1183,14 +995,6 @@ public class PathTracker
 		return collisionSides(collision, x, y, sideOf(orientation));
 	}
 
-	/**
-	 * Which edge beside a wall is actually blocked in the live collision map.
-	 *
-	 * <p>A wall's model orientation establishes its north/south or east/west
-	 * axis, but not reliably which side of the owning tile holds the crossing.
-	 * Ask both sides of each candidate edge: the client can record a wall on
-	 * either tile under opposite movement flags.
-	 */
 	private static int collisionSides(int[][] flags, int x, int y, int orientation)
 	{
 		if (flags == null || x < 0 || y < 0 || x >= flags.length
@@ -1238,19 +1042,6 @@ public class PathTracker
 		return blocked & axis;
 	}
 
-	/**
-	 * The movement flags a wall of this orientation blocks.
-	 *
-	 * <p><b>A bitfield</b>, which is the whole point: 1 west, 2 north, 4 east,
-	 * 8 south, and the higher bits diagonals. A gate in the corner of a fence
-	 * carries two of them at once -- west and north is 3 -- and reading it as a
-	 * single value matched none of the four and so opened nothing. Every gate
-	 * and stile that sits on a corner stopped being passable, which is the half
-	 * of this that made the routes worse rather than better.
-	 *
-	 * <p>The diagonal bits have no movement flag to relax and are ignored: a
-	 * diagonal wall is crossed by going round it.
-	 */
 	private static int sideOf(int orientation)
 	{
 		int sides = 0;
@@ -1277,35 +1068,17 @@ public class PathTracker
 		CollisionDataFlag.BLOCK_MOVEMENT_NORTH | CollisionDataFlag.BLOCK_MOVEMENT_EAST
 			| CollisionDataFlag.BLOCK_MOVEMENT_SOUTH | CollisionDataFlag.BLOCK_MOVEMENT_WEST;
 
-	/** Whether this object offers a way through. */
 	private boolean openable(TileObject object)
 	{
 		return offersAnyAction(object, PASSABLE_ACTIONS);
 	}
 
-	/**
-	 * Whether this loaded object is something the entrance highlight may mark.
-	 *
-	 * <p>An entry is carried through the pure pathfinder as a coordinate. More
-	 * than one object can occupy that tile, so the renderer must ask this again
-	 * rather than outline the first object there, which might be an Inspect-only
-	 * perimeter wall sharing the gate's anchor.
-	 */
+	/** Whether this loaded object is something the entrance highlight may mark. */
 	public boolean isActionableEntry(TileObject object)
 	{
 		return openable(object) || object instanceof WallObject && offersAnyAction(object, WALL_ACTIONS);
 	}
 
-	/**
-	 * Whether either representation of a stateful object offers an action.
-	 *
-	 * <p>The right-click menu is built from the live object's raw definition,
-	 * while many stateful objects also expose an impostor/transformed
-	 * definition. Some gates keep {@code Open} only on the raw wall ID and
-	 * transform to a placeholder definition for their other state. Looking at
-	 * only the impostor made a visible Open gate name-only rather than an
-	 * actionable collision boundary.
-	 */
 	private boolean offersAnyAction(TileObject object, String[] verbs)
 	{
 		if (object == null)
@@ -1345,14 +1118,7 @@ public class PathTracker
 		return false;
 	}
 
-	/**
-	 * What a door, gate, fence or stile offers when it can be crossed.
-	 *
-	 * <p>Deliberately not "Enter": that is a doorway into somewhere else, and
-	 * treating it as a shortcut routes the player through a building they were
-	 * not going into.
-	 */
-	/** A wall that offers one of these is a secret door or a locked one; anything else is furniture. */
+	/** What a door, gate, fence or stile offers when it can be crossed. */
 	private static final String[] STEPPED_OVER = {"Step-over"};
 
 	private static final String[] WALL_ACTIONS = {"Push", "Push-through", "Picklock", "Pick-lock"};
@@ -1363,21 +1129,6 @@ public class PathTracker
 		"Squeeze-through", "Squeeze-past", "Jump-over", "Jump over", "Cross", "Step-over",
 	};
 
-	/**
-	 * The ways through, cached until the scene changes.
-	 *
-	 * <p>Building it walks all 104x104 tiles and asks the client for a
-	 * definition per object on each -- and it was being rebuilt on every tick
-	 * the player took a step, for a scene that had not changed. The doors are a
-	 * property of the loaded scene, so they are computed when that loads and
-	 * kept until it loads again.
-	 *
-	 * <p>Opening or closing a door replaces its scene object and invalidates
-	 * this cache through {@link #onSceneObjectChanged()}. The collision flags
-	 * are read live too, but that is not sufficient: the replacement changes
-	 * whether the object offers Open and therefore whether it belongs in the
-	 * verified transport graph.
-	 */
 	private int[][] doors(WorldView view)
 	{
 		if (doorsFor == view.getScene() && doorsPlane == view.getPlane())
@@ -1392,15 +1143,6 @@ public class PathTracker
 		return cachedDoors;
 	}
 
-	/**
-	 * Replace ambiguous live wall orientation with verified crossing directions.
-	 *
-	 * <p>The external table is never enough on its own: a direction is applied
-	 * only where the current scene independently found an object offering an
-	 * allowed crossing action such as Open or Slash. Thus a perimeter wall
-	 * offering only Inspect remains solid even if it shares a tile with a known
-	 * transport.
-	 */
 	private void applyKnownEntryDirections(WorldView view)
 	{
 		if (cachedDoors == null)
@@ -1432,17 +1174,6 @@ public class PathTracker
 		}
 	}
 
-	/**
-	 * Scene tiles holding a door.
-	 *
-	 * <p>A shut door carries the same collision flags as a wall, so without
-	 * this the route simply refuses to cross one and the player is left with no
-	 * line at all. Opening a door is a normal part of walking somewhere.
-	 *
-	 * <p>Recognised by the object's own actions rather than by a list of ids:
-	 * there are hundreds of door ids and the set grows with every update, but
-	 * "Open" is what a door offers.
-	 */
 	private void buildDoorMasks(WorldView view)
 	{
 		cachedDoors = null;
@@ -1469,8 +1200,7 @@ public class PathTracker
 				{
 					continue;
 				}
-				// Compute actions/orientation once. The previous two scene passes
-				// also recomputed passableDirections inside the wider candidate pass.
+				// Compute actions/orientation once.
 				final int through = passableDirections(tile, collision);
 				final int possible = waysIn(tile, through);
 				if (possible == 0)
@@ -1498,22 +1228,14 @@ public class PathTracker
 		}
 	}
 
-	/**
-	 * How far up or down a point is, counting the underground as below ground.
-	 *
-	 * <p>The same rule {@code ApproachTracker} uses, and for the same reason: a
-	 * basement is not a different plane in this game, it is the same plane in a
-	 * band of the map far to the north.
-	 */
+	/** How far up or down a point is, counting the underground as below ground. */
 	public static int levelOf(WorldPoint point)
 	{
 		return point.getY() >= UNDERGROUND_Y ? -1 : 0;
 	}
 
-	/** Where the underground band begins; no surface ground reaches it. */
 	private static final int UNDERGROUND_Y = 6400;
 
-	/** A three-number coordinate as a WorldPoint, or null when it is not one. */
 	private static WorldPoint pointOf(List<Integer> raw)
 	{
 		return raw == null || raw.size() < 3
@@ -1521,23 +1243,9 @@ public class PathTracker
 			: new WorldPoint(raw.get(0), raw.get(1), raw.get(2));
 	}
 
-	/**
-	 * What a floor change is worth when comparing two candidate coordinates.
-	 *
-	 * <p>Not a real walking cost -- the route to another floor goes through
-	 * stairs the pathfinder finds for itself. It only has to be large enough
-	 * that a coordinate on the player's own floor wins against one directly
-	 * overhead, which would otherwise measure as zero tiles away.
-	 */
 	private static final int PLANE_COST = 48;
 
-	/**
-	 * Whichever of these coordinates the player is closest to.
-	 *
-	 * <p>Measured on the same plane where one is known, because a staircase is
-	 * not a short walk. Ties keep the earlier coordinate, so the answer does
-	 * not depend on list order when two are equally far.
-	 */
+	/** Whichever of these coordinates the player is closest to. */
 	static WorldPoint nearestOf(List<List<Integer>> points, WorldPoint from)
 	{
 		return nearestOf(points, from, from);
@@ -1559,10 +1267,8 @@ public class PathTracker
 			{
 				return candidate;
 			}
-			// A coordinate on another floor is still a destination; the approach
-			// tracker takes over once the player is close enough for stairs to
-			// matter. Count the climb as distance so a ground-floor match wins
-			// a tie against one overhead.
+			// A coordinate on another floor is still a destination; the approach tracker takes over once the
+			// player is close enough for stairs to matter.
 			final boolean below = WaysOut.underground(candidate);
 			final WorldPoint start = below ? from : surface;
 			// From above ground a cave is as far off as the ground over it.
@@ -1579,14 +1285,6 @@ public class PathTracker
 		return best;
 	}
 
-	/**
-	 * The ladder before the road, when the player is below ground or upstairs
-	 * and the step is somewhere else.
-	 *
-	 * <p>The step's own stairs were looked for already, and only cover a target
-	 * straight above or below. "Head north to Draynor" from a basement is not
-	 * that, and used to get no ladder and no line at all.
-	 */
 	private WorldPoint outFirst(WorldPoint from, WorldPoint to)
 	{
 		if (to == null || destinationObject != null || destinationNpc != null || WaysOut.teleports(tracker.getStep())
@@ -1631,8 +1329,7 @@ public class PathTracker
 
 	/**
 	 * Whether a place in what looks like the same dungeon is reached from outside it: the H.A.M. cave runs up to
-	 * the cellar of Lumbridge Castle with rock between. Behind a lever or a locked door it is not, and the line
-	 * goes on leading to that.
+	 * the cellar of Lumbridge Castle with rock between.
 	 */
 	static boolean roundByOutside(WalkMap.Distances known, WaysOut.Way way)
 	{
@@ -1640,7 +1337,6 @@ public class PathTracker
 			&& known.from(way.getTo().getX(), way.getTo().getY()) >= 0;
 	}
 
-	/** The way out that makes the shortest walk to a place, doors or no doors; the nearest where no place is given. */
 	private WaysOut.Way wayOut(WorldPoint from, WorldPoint to)
 	{
 		if (WaysOut.outside(from))
@@ -1665,10 +1361,6 @@ public class PathTracker
 		return waysOut.get(asked);
 	}
 
-	/**
-	 * The way out of a cave past what is loaded: by the walk to it, since the nearest by a straight line is as often
-	 * as not behind the rock. Null until that is worked out, and where none can be walked to.
-	 */
 	private WaysOut.Way wayOutBeyond(WorldPoint from, boolean toWilderness)
 	{
 		if (beyondFrom == null || beyondFrom.distanceTo2D(from) > SAME_CAVE || beyondToWilderness != toWilderness)
@@ -1698,21 +1390,15 @@ public class PathTracker
 		return which < 0 ? null : beyondWays.get(which);
 	}
 
-	/** How far to go before the ways out of a cave are gathered again. */
 	private static final int SAME_CAVE = 64;
 	private WorldPoint beyondFrom;
 	private boolean beyondToWilderness;
 	private List<WaysOut.Way> beyondWays = Collections.emptyList();
 	private WalkMap.Distances toBeyond;
 
-	/** The ways out worked out for where the player stands, by the place they lead to. */
 	private final Map<List<Object>, WaysOut.Way> waysOut = new HashMap<>();
 	private final Map<WaysOut.Way, Boolean> walkedOut = new HashMap<>();
 
-	/**
-	 * What can be walked on. Upstairs the game marks walls but not the air between two buildings, so a line went
-	 * out through the side of one and on to the stairs of the next. Where nothing at all is drawn there is no floor.
-	 */
 	private static int[][] floor(WorldView view, int[][] flags)
 	{
 		final int plane = view.getPlane();
@@ -1737,7 +1423,6 @@ public class PathTracker
 		return solid;
 	}
 
-	/** Steps from the player to any tile of the loaded scene, negative where there is no walking; null before it is loaded. */
 	private ToIntFunction<WorldPoint> stepsInScene()
 	{
 		final WorldView view = client.getTopLevelWorldView();
@@ -1768,10 +1453,6 @@ public class PathTracker
 		};
 	}
 
-	/**
-	 * Where the player is being sent. A loaded NPC or object beats the wiki
-	 * coordinate, since it is where the thing actually is right now.
-	 */
 	private WorldPoint destination(WorldPoint from)
 	{
 		reason = "nothing";
@@ -1796,8 +1477,8 @@ public class PathTracker
 			}
 		}
 
-		// On another floor there is no walkable route to the target itself, so
-		// the route that matters is the one to the stairs.
+		// On another floor there is no walkable route to the target itself, so the route that matters is the one
+		// to the stairs.
 		final TileObject approach = approachTracker.getApproach();
 		if (approach != null && step.getApproach() == null && WaysOut.outside(from))
 		{
@@ -1820,13 +1501,10 @@ public class PathTracker
 			return said("the way up or down", foot);
 		}
 
-		// Quest Helper's coordinate before the guide's anything, where it is
-		// speaking: a loaded match below is now its own thing, because the scene
-		// tracker stops looking for the guide's target once an instruction is in
-		// force -- but the guide's destination further down is still the town
-		// the step mentions, and that is the vaguer answer on a quest step.
-		// Some rings stand where only a ring goes, and seeing one is not getting to it: the next nearest,
-		// from the next tick on.
+		// Quest Helper's coordinate before the guide's anything, where it is speaking: a loaded match below is now
+		// its own thing, because the scene tracker stops looking for the guide's target once an instruction is in
+		// force -- but the guide's destination further down is still the town the step mentions, and that is the
+		// vaguer answer on a quest step.
 		if (tracker.getActiveTravel() != null && step.isByRing())
 		{
 			final WorldPoint ring = tracker.getActiveTravel().nearestOrigin(from);
@@ -1868,9 +1546,7 @@ public class PathTracker
 			return said("the next of its places", cutOff(from, to) ? null : to);
 		}
 
-		// Quest Helper's own coordinate for what the game is waiting on. Ahead
-		// of the guide's target because on a quest step the guide names the
-		// quest ("continue Rune Mysteries") while this names the place.
+		// Quest Helper's own coordinate for what the game is waiting on.
 		final QuestHelperSteps.Instruction instruction = tracker.getNavigationInstruction();
 		if (instruction != null)
 		{
@@ -1884,16 +1560,13 @@ public class PathTracker
 		// Distances outdoors are measured from where the player comes out.
 		final WorldPoint surface = WaysOut.surface(from, wayOut(from, null));
 
-		// Board the transport before aiming at its arrival town. Loaded actors
-		// above still win, but an unloaded captain must not erase the dock.
+		// Board the transport before aiming at its arrival town.
 		if (tracker.getActiveTravel() != null)
 		{
 			return said("the departure dock", tracker.getActiveTravel().nearestOrigin(surface));
 		}
 
-		// A dungeon has no walkable line from the surface, so route to its
-		// recorded entrance. Once the entrance loads, the approach tracker above
-		// takes over and outlines it.
+		// A dungeon has no walkable line from the surface, so route to its recorded entrance.
 		final WorldPoint wayIn = recordedEntrance(step, from);
 		if (wayIn != null)
 		{
@@ -1901,19 +1574,6 @@ public class PathTracker
 		}
 
 		// The nearest of them, not the first.
-		//
-		// Scattered coordinates used to be refused outright, because taking the
-		// first of ninety-one deposit boxes is a route to whichever one the
-		// pipeline happened to list first. That is still true of the first, and
-		// still the right answer for the world map marker and the minimap
-		// arrow, which both go on refusing: those claim to know where the step
-		// is, and with ninety-one candidates nobody does.
-		//
-		// A line is a different claim. Every one of those coordinates is a real
-		// deposit box, and the one the player wants is the one they are nearest
-		// -- which is the same box the outline will pick out when it finally
-		// loads. Refusing meant 92 steps drew no line at all until the thing
-		// rendered, which is exactly when a line stops being needed.
 		if (target != null)
 		{
 			final WorldPoint nearest = nearestByWalk(target.getPoints(), from, surface);
@@ -1926,9 +1586,6 @@ public class PathTracker
 		}
 
 		// "Travel to Port Piscarilius" names a place, not a thing in the scene.
-		// The world map has always marked these from the step's destination;
-		// this asked only the target, so the marker appeared with no line under
-		// it. Last, because a loaded NPC is a better answer than a coordinate.
 		final Destination place = step.getDestination();
 		if (place != null && !place.isAmbiguous())
 		{
@@ -1943,22 +1600,17 @@ public class PathTracker
 			if (nearest != null || place.getPoints().size() > 1) { return said("the place the step names", nearest); }
 		}
 
-		// Last: the nearest shop that sells what the step says to buy. Only when
-		// the guide named no place of its own -- "Buy 2x Bronze Med Helm in
-		// Barbarian Village" says where to go and must not be answered with a
-		// shop in Varrock because the player happens to be standing in it.
+		// Last: the nearest shop that sells what the step says to buy.
 		final List<List<Integer>> selling = selling(step);
 		if (!selling.isEmpty())
 		{
 			return said("the nearest shop that sells it", nearestByWalk(selling, from, surface));
 		}
 
-		// Only into silence, like the world map marker: the nearest place the
-		// step's item lies on the ground.
+		// Only into silence, like the world map marker: the nearest place the step's item lies on the ground.
 		return said("where the item lies", nearestByWalk(lying(step), from, surface));
 	}
 
-	/** How much nearer another has to be before the line turns round to it. */
 	private static final int CLEARLY = 4;
 
 	/** The nearest of them, but the one already led to unless another is clearly nearer. */
@@ -1988,15 +1640,9 @@ public class PathTracker
 		return at.distanceTo2D(from) + Math.abs(at.getPlane() - from.getPlane()) * PLANE_COST;
 	}
 
-	/** More than any walk within the loaded scene. */
 	private static final int NO_WALK = 20_000;
 
-	/**
-	 * How far it is to walk to beside something, doors or no doors. Clay rocks ten squares off behind the wall of
-	 * the Dwarven Mine are thirty-seven steps, and others are fifteen. What no walk leads to comes after all that do.
-	 *
-	 * @param steps the walk to a tile, or negative where there is none
-	 */
+	/** How far it is to walk to beside something, doors or no doors. */
 	static int walkTo(WorldPoint from, WorldPoint at, ToIntFunction<WorldPoint> steps)
 	{
 		for (int ring = 0; ring <= ARMS_LENGTH; ring++)
@@ -2016,7 +1662,6 @@ public class PathTracker
 		return NO_WALK + straight(from, at);
 	}
 
-	/** Behind a counter, or in the middle of a big tree. */
 	private static final int ARMS_LENGTH = 3;
 
 	private Object ledTo;
@@ -2031,17 +1676,9 @@ public class PathTracker
 		return best == null && !things.isEmpty() ? things.get(0) : best;
 	}
 
-	/** Places found out to have no way to them, for the step they were found out on. */
 	private final Set<WorldPoint> noWay = new HashSet<>();
 	private Step noWayFor;
 
-	/**
-	 * The nearest of the step's things that can be got to, or null when none is here.
-	 *
-	 * <p>One at a time: working out a place takes the whole map, and only a few are kept.
-	 *
-	 * @param stop the place they have to be at, or null for any
-	 */
 	private TileObject nearestObject(Step step, List<TileObject> objects, WorldPoint stop, WorldPoint from)
 	{
 		if (step != noWayFor) { noWay.clear(); noWayFor = step; }
@@ -2062,15 +1699,10 @@ public class PathTracker
 		return best;
 	}
 
-	/**
-	 * Whichever of several places is the shortest walk. By a straight line the nearest bank to Mort'ton is Shantay
-	 * Pass, over the river, where the one in Varrock is far less of a walk. Null until that is worked out, and
-	 * where no walk leads to any of them.
-	 */
 	private WorldPoint nearestToWalkTo(List<List<Integer>> places, WorldPoint from, WorldPoint surface)
 	{
-		// Upstairs it goes by the foot of the stairs, as an upper bank does: the one at the top of Lumbridge Castle
-		// is right there for somebody on the stairs to it, and not further than Shantay Pass.
+		// Upstairs it goes by the foot of the stairs, as an upper bank does: the one at the top of Lumbridge
+		// Castle is right there for somebody on the stairs to it, and not further than Shantay Pass.
 		final WorldPoint start = from == null || from.getPlane() == 0 || WaysOut.underground(from) ? from : surface;
 		if (places.size() < 2 || places.size() > MOST_PLACES || start == null || start.getPlane() != 0 || !WaysOut.outside(start) || WaysOut.wilderness(start))
 		{
@@ -2103,14 +1735,12 @@ public class PathTracker
 			? nearestOf(places, from, surface) : nearestOfSeveral;
 	}
 
-	/** The same, but the nearest by a straight line where no walk leads to any: a boat or a teleport does. */
 	private WorldPoint nearestByWalk(List<List<Integer>> places, WorldPoint from, WorldPoint surface)
 	{
 		final WorldPoint nearest = nearestToWalkTo(places, from, surface);
 		return nearest == null && toSeveral != null ? nearestOf(places, from, surface) : nearest;
 	}
 
-	/** What a byte can tell apart. */
 	private static final int MOST_PLACES = 255;
 
 	private void workOutNearest(List<List<Integer>> places, List<WorldPoint> open)
@@ -2140,10 +1770,8 @@ public class PathTracker
 	private WalkMap.Distances toSeveral;
 	private WorldPoint nearestOfSeveral;
 
-	/** Something as big as a tree house is not at the very tile it is said to be at. */
 	private static final int AT_STOP = 5;
 
-	/** Whether the map can tell: not from a tile it has no ground on, nor out of the Wilderness, which it never crosses. */
 	private boolean canSay(WorldPoint from, WorldPoint to)
 	{
 		final WalkMap map = walkMap;
@@ -2151,7 +1779,6 @@ public class PathTracker
 			&& (WaysOut.wilderness(to) || !WaysOut.wilderness(from));
 	}
 
-	/** Whether the map is sure there is no walking there; not yet knowing is not being sure. */
 	private boolean cutOff(WorldPoint from, WorldPoint to)
 	{
 		if (to == null || from.getPlane() != 0 || to.getPlane() != 0) { return false; }
@@ -2160,10 +1787,7 @@ public class PathTracker
 		return known != null && known.from(from.getX(), from.getY()) < 0;
 	}
 
-	/**
-	 * The step's recorded entrance, when the target is underground and the
-	 * player is not, or the other way round. Null when no crossing is needed.
-	 */
+	/** The step's recorded entrance, when the target is underground and the player is not, or the other way round. */
 	static WorldPoint recordedEntrance(Step step, WorldPoint from)
 	{
 		if (from == null || step.getApproach() == null)
@@ -2196,10 +1820,7 @@ public class PathTracker
 	static QuestHelperSteps.Instruction routingInstruction(Step step,
 		QuestHelperSteps.Instruction instruction)
 	{
-		// Scene matching and map markers give an explicitly named guide target
-		// priority. Keep that priority when it is outside the loaded scene too:
-		// otherwise the line returns to the quest's previous interaction while
-		// the marker correctly points at the NPC the guide says to visit.
+		// Scene matching and map markers give an explicitly named guide target priority.
 		return step.navigationInstruction(instruction);
 	}
 

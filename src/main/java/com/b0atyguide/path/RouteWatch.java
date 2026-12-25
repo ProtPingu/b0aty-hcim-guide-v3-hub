@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.path;
 
 import java.util.Collection;
@@ -30,31 +7,18 @@ import javax.inject.Singleton;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.events.PluginMessage;
 
-/**
- * Knows what route Shortest Path was last asked for, by anyone, so that only one
- * line leads to a place.
- *
- * <p>The player, this plugin and Quest Helper can all ask for one. This plugin's
- * line to the same spot would otherwise run beside it.
- *
- * <p>Client thread only.
- */
+/** Knows what route Shortest Path was last asked for, by anyone, so that only one line leads to a place. */
 @Singleton
 public final class RouteWatch
 {
 	private static final String NAMESPACE = "shortestpath";
-	/** Two plugins rarely name the same tile for one person or door. */
 	private static final int SAME_PLACE = 10;
 
 	private WorldPoint target;
-	/** Ticks until a clear is sent once more; zero when none is due. */
 	private int clearIn;
 	private boolean covering;
-	/** Taken off the screen while the guide leads to stairs, to be asked for again after them. */
 	private WorldPoint held;
-	/** Ticks without stairs: a new floor takes one or two to load. */
 	private int sinceStairs;
-	/** The clear about to be heard is this plugin's own. */
 	private boolean ownClear;
 	private static final int STAIRS_OVER = 3;
 
@@ -80,16 +44,7 @@ public final class RouteWatch
 		}
 	}
 
-	/**
-	 * Once a tick.
-	 *
-	 * @param drawn whether Shortest Path is there to draw anything
-	 * @param guideLeads whether this plugin is drawing its own way
-	 * @param places where the guide's own step is
-	 * @param finish how near Shortest Path counts as arrived
-	 * @param toStairs whether this plugin marks stairs to take and draws the way to them
-	 * @return a message to send, or null
-	 */
+	/** Once a tick. */
 	public PluginMessage tick(boolean drawn, boolean guideLeads,
 		Collection<WorldPoint> places, WorldPoint player, int finish, boolean toStairs)
 	{
@@ -136,9 +91,8 @@ public final class RouteWatch
 				covering = true;
 				return null;
 			}
-			// It picks its own way down, which need not be the one marked: from
-			// the roof of Varrock Castle it led to the ladder in one corner and
-			// the mark was on the staircase in the other.
+			// It picks its own way down, which need not be the one marked: from the roof of Varrock Castle it led
+			// to the ladder in one corner and the mark was on the staircase in the other.
 			held = target;
 			target = null;
 			clearIn = 1;

@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.ui;
 
 import com.b0atyguide.look.Look;
@@ -36,25 +13,9 @@ import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-/**
- * A short list of the things this plugin does that a player would not find on
- * their own.
- *
- * <p>Most of the plugin explains itself: the panel is visibly a checklist, and
- * the highlights appear without being asked for. A few of the best parts do
- * not. Nobody types {@code bank150} into a bank search box on the chance that
- * something happens, and nobody right-clicks a step to see where it is. Those
- * are worth saying once.
- *
- * <p>Sits at the top of the step list rather than in the header, so it scrolls
- * away instead of costing height forever, and it can be dismissed for good.
- */
+/** A short list of the things this plugin does that a player would not find on their own. */
 class FeaturesPanel extends Slab
 {
-	/**
-	 * Kept deliberately short. A list nobody finishes reading teaches nothing,
-	 * so this is only the things that are genuinely not discoverable.
-	 */
 	private static final String[][] FEATURES = {
 		{"Search a bank in game",
 			"Type bank150, bank 150, or bank #150 in the bank search to see what "
@@ -80,10 +41,7 @@ class FeaturesPanel extends Slab
 	private final JLabel header = new JLabel();
 	private boolean expanded;
 
-	/**
-	 * @param fontSize  the panel's step font size, so this matches it
-	 * @param onDismiss called when the player closes the list for good
-	 */
+	/** @param fontSize the panel's step font size, so this matches it */
 	FeaturesPanel(IntSupplier fontSize, Consumer<Boolean> onDismiss, boolean startExpanded)
 	{
 		super(new BorderLayout(), Look.FLOE);
@@ -146,7 +104,6 @@ class FeaturesPanel extends Slab
 		repaint();
 	}
 
-	/** One feature: what it is, and how to actually use it. */
 	private static JPanel row(String title, String detail, int fontSize)
 	{
 		final JPanel panel = new JPanel(new BorderLayout());
@@ -157,9 +114,8 @@ class FeaturesPanel extends Slab
 		name.setForeground(Look.SNOW);
 		name.setFont(Look.bold(fontSize - 1));
 
-		// A wrapping text area rather than an HTML label: the sidebar is
-		// resizable, and an HTML label needs its wrap width baked into the
-		// markup, which is what clipped the step rows.
+		// A wrapping text area rather than an HTML label: the sidebar is resizable, and an HTML label needs its
+		// wrap width baked into the markup, which is what clipped the step rows.
 		final WrappedText text = new WrappedText(detail, Look.MIST);
 		text.setFont(Look.font(fontSize - 2));
 

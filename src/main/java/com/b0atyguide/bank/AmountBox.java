@@ -16,16 +16,10 @@ import net.runelite.api.widgets.WidgetTextAlignment;
 import net.runelite.api.widgets.WidgetType;
 import net.runelite.client.util.Text;
 
-/**
- * The number the step needs, shown when the bank asks how many.
- *
- * <p>Only words. The player types it: RuneLite counts a plugin that puts text
- * in the chatbox as autotyping, whoever clicked, and Jagex bans made input.
- */
+/** The number the step needs, shown when the bank asks how many. */
 @Singleton
 public final class AmountBox
 {
-	/** The box opens a tick or so after the click; a later one is about something else. */
 	private static final int TICKS = 5;
 	private static final int HEIGHT = 20;
 	private static final int FROM_BOTTOM = 14;
@@ -64,7 +58,7 @@ public final class AmountBox
 		return title != null && Text.removeTags(title).toLowerCase(Locale.ROOT).contains("amount");
 	}
 
-	/** The part of the chatbox that asks for something opened or shut. On the client thread, once it is drawn. */
+	/** The part of the chatbox that asks for something opened or shut. */
 	public void changed()
 	{
 		clear();

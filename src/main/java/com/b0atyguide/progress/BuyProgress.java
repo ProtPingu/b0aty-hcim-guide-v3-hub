@@ -15,27 +15,17 @@ import java.util.TreeMap;
 import java.util.regex.Pattern;
 import javax.inject.Singleton;
 
-/**
- * How many of each thing have been bought since this bank of the guide began.
- *
- * <p>"Buy 200 mind runes" means two hundred more. Somebody who walks in with
- * two hundred still has them to buy, so for a number of things only what is
- * bought counts, not what is carried. A single tool is different: one spade
- * is one spade, and whoever has it needs no other.
- */
+/** How many of each thing have been bought since this bank of the guide began. */
 @Singleton
 public final class BuyProgress
 {
-	/** Where the guide counts what you end up with, or what you make of it, instead of what you buy. */
 	private static final Pattern IN_ALL = Pattern.compile("\\btotal\\b|\\bhaven.t\\b|\\bextra\\b|\\bmore\\b|\\bsmelt\\b",
 		Pattern.CASE_INSENSITIVE);
 
 	private String section = "";
 	private Step watched;
 	private final Map<Integer, Integer> bought = new TreeMap<>();
-	/** Dropped or used away from a shop, so picking it up again is not getting more. */
 	private final Map<Integer, Integer> lost = new HashMap<>();
-	/** What was carried last tick, or null when there is nothing to compare with. */
 	private Map<Integer, Integer> before;
 	private boolean bankWasOpen;
 	private boolean shopWasOpen;
@@ -48,7 +38,6 @@ public final class BuyProgress
 			&& !IN_ALL.matcher(step.getText()).find();
 	}
 
-	/** Everything the step wants bought, however it is written down. */
 	private static List<ItemRef> wanted(Step step)
 	{
 		final List<ItemRef> all = new ArrayList<>(step.getItems());
@@ -62,11 +51,7 @@ public final class BuyProgress
 		return all;
 	}
 
-	/**
-	 * Once a tick, while logged in.
-	 *
-	 * @param held what is carried and worn, out of its notes
-	 */
+	/** Once a tick, while logged in. */
 	public void observe(Section now, Step step, Map<Integer, Integer> held, boolean shopOpen, boolean bankOpen)
 	{
 		follow(now, step);
@@ -156,11 +141,7 @@ public final class BuyProgress
 		before = null;
 	}
 
-	/**
-	 * What is held, as this step counts it: for a number of things to buy, only what was bought.
-	 *
-	 * @param inBank whether this is the bank, which holds nothing bought here that was not counted already
-	 */
+	/** What is held, as this step counts it: for a number of things to buy, only what was bought. */
 	public Map<Integer, Integer> counted(Step step, Map<Integer, Integer> held, boolean inBank)
 	{
 		if (step == null || !step.isBuying()) { return held; }

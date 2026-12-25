@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
 import com.b0atyguide.data.Bring;
@@ -35,12 +12,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Something the step cannot be done without that is not on the player.
- *
- * <p>The guide has you bank the ghostspeak amulet and, one bank later, talk to
- * the ghost: nothing in between says to take it out again.
- */
+/** Something the step cannot be done without that is not on the player. */
 public final class Fetch
 {
 	/** Dramen and Lunar. */
@@ -66,12 +38,8 @@ public final class Fetch
 	String getWord() { return count > 1 ? "Take " + count : "Take"; }
 
 	/**
-	 * What the quest asks for is only listed where the bank is known to hold it:
-	 * much of it is found along the way.
-	 *
-	 * @param quest what the quest needs in hand right now, or null
-	 * @param carried how many of each, worn included
-	 * @param banked how many of each the bank holds, or null before it has been opened
+	 * What the quest asks for is only listed where the bank is known to hold it: much of it is found along the
+	 * way.
 	 */
 	static List<Fetch> of(Step step, QuestHelperSteps.Instruction quest, Map<Integer, Integer> carried,
 		Map<Integer, Integer> banked)
@@ -118,8 +86,7 @@ public final class Fetch
 		{
 			if (HeldItems.heldCount(item, worn) < 1 && HeldItems.heldCount(item, inventory) > 0) { names.add(item.getName()); }
 		}
-		// The ring only listens to somebody wielding the staff. Without it in the bag there is nothing to say:
-		// it may be banked, or not needed any more.
+		// The ring only listens to somebody wielding the staff.
 		if (step.getFairyRing() != null && STAVES.stream().anyMatch(inventory::containsKey)
 			&& STAVES.stream().noneMatch(worn::containsKey))
 		{

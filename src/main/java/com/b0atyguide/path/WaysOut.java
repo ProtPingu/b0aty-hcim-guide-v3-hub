@@ -1,19 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice,
- *    this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES ARE DISCLAIMED.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.path;
 
 import com.b0atyguide.data.Step;
@@ -31,31 +16,19 @@ import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import net.runelite.api.coords.WorldPoint;
 
-/**
- * The ladders, stairs and exits that lead back outside.
- *
- * <p>"Head north to Draynor" read in a basement needs the ladder before it
- * needs the road. The rows come from Shortest Path's transport table, and each
- * was checked against its collision map when the file was built: from where it
- * stands, it is a step along the shortest way outside.
- */
+/** The ladders, stairs and exits that lead back outside. */
 public final class WaysOut
 {
 	private static final String RESOURCE = "/com/b0atyguide/ways-out.tsv";
 
-	/** Nothing outdoors is this far north, Prifddinas aside. */
 	private static final int SURFACE_END = 4160;
 
-	/** Further apart than this and two rooms upstairs are in different buildings. */
 	private static final int SAME_BUILDING = 64;
 
-	/** Further apart than this and two caves are different dungeons. */
 	private static final int SAME_DUNGEON = 256;
 
-	/** How far off an exit nobody could walk to in the loaded scene may be. */
 	private static final int FAR = 100;
 
-	/** Steps that leave by magic, so the ladder is beside the point. */
 	private static final Pattern BY_TELEPORT = Pattern.compile(
 		"^(minigame |home |poh )?tele|->|^(ardy|ardougne) (cape|cloak)|^chronicle"
 			+ "|^games necklace|^ring of duel|^salve graveyard",
@@ -147,22 +120,13 @@ public final class WaysOut
 			&& at.getY() >= 3525 && at.getY() < 3970;
 	}
 
-	/**
-	 * The way out to take, or null when none is known.
-	 *
-	 * @param walk steps to a tile, or a negative number when it cannot be reached
-	 * @param toWilderness whether coming up in the Wilderness is what is wanted
-	 */
+	/** The way out to take, or null when none is known. */
 	static Way choose(WorldPoint here, ToIntFunction<WorldPoint> walk, boolean toWilderness)
 	{
 		return choose(here, walk, at -> 0, toWilderness);
 	}
 
-	/**
-	 * The same, by the whole of the walk: down the nearest stairs again is no way to the courtyard behind them.
-	 *
-	 * @param onward steps from where a way comes out to the place, or a negative number when it cannot be reached
-	 */
+	/** The same, by the whole of the walk: down the nearest stairs again is no way to the courtyard behind them. */
 	static Way choose(WorldPoint here, ToIntFunction<WorldPoint> walk, ToIntFunction<WorldPoint> onward, boolean toWilderness)
 	{
 		final Predicate<Way> safe = way -> toWilderness || !wilderness(way.to);
@@ -209,16 +173,13 @@ public final class WaysOut
 		return near.size() > 255 ? new ArrayList<>(near.subList(0, 255)) : near;
 	}
 
-	/** As far as a dungeon goes. */
 	private static final int CAVE = 250;
 
-	/** More than any walk: taken only when nothing else leads out. */
 	private static final int NO_WAY_ON = 100_000;
 
-	/** How far from where stairs come up a thing on that floor may be. */
 	private static final int SAME_FLOOR = 24;
 
-	/** Where the stairs up to a place start from outside: where the nearest way out of there ends. Or null. */
+	/** Where the stairs up to a place start from outside: where the nearest way out of there ends. */
 	static WorldPoint wayUp(WorldPoint to)
 	{
 		Way best = null;
@@ -244,12 +205,7 @@ public final class WaysOut
 		return false;
 	}
 
-	/**
-	 * Where the player will be once out, for judging what is near.
-	 *
-	 * <p>Coordinates below ground say nothing about distance above it: from the
-	 * Wizards' Tower basement, Prifddinas measured nearer than Draynor.
-	 */
+	/** Where the player will be once out, for judging what is near. */
 	static WorldPoint surface(WorldPoint here, Way way)
 	{
 		if (outside(here))

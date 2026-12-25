@@ -1,28 +1,5 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * Copyright (c) 2020, Zoinkwiz and Twinkle (cyclic-widget solver)
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
+// Copyright (c) 2020, Zoinkwiz and Twinkle (cyclic-widget solver)
 package com.b0atyguide.overlay;
 
 import com.b0atyguide.B0atyGuideConfig;
@@ -50,33 +27,11 @@ import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.util.Text;
 
-/**
- * Marks the part of an open interface the quest step is about.
- *
- * <p>While a menu is up there is nothing in the world to outline, and the step's
- * sentence is all the player gets: "use the right tool on the spring, the middle
- * tool on the Safety switch, and the left tool on the gear" is a fine
- * instruction and a poor one to follow with three unlabelled tools on screen.
- * Quest Helper rings the tool. This does the same, from the same data.
- *
- * <p>The traversal is its {@code WidgetHighlight}: fetch the interface, descend
- * into one named child if the mark has one, otherwise walk the children when it
- * asks for that, and ring whatever passes all four of its filters. Its own
- * children and its static children both, because an interface built by a script
- * puts its parts in one or the other and quest-helper reads both.
- */
+/** Marks the part of an open interface the quest step is about. */
 public class InterfaceOverlay extends Overlay
 {
-	/** An interface slot is tight, so the ring sits close. */
 	private static final int PADDING = 1;
 
-	/**
-	 * How deep to walk.
-	 *
-	 * <p>Quest Helper recurses without a bound because its marks are hand-made
-	 * and shallow. This runs over data, and a malformed mark that walks a deep
-	 * interface every frame is a frame-rate bug rather than a wrong highlight.
-	 */
 	private static final int MAX_DEPTH = 6;
 
 	private final Client client;
@@ -133,7 +88,6 @@ public class InterfaceOverlay extends Overlay
 		return null;
 	}
 
-	/** "Are you sure you want to destroy this?" -- Yes, but only for what the step says to be rid of. */
 	private void markDestroyPrompt(Graphics2D graphics)
 	{
 		final Widget item = client.getWidget(InterfaceID.Confirmdestroy.ITEM);
@@ -143,7 +97,6 @@ public class InterfaceOverlay extends Overlay
 		}
 	}
 
-	/** The Natural History Quiz: whichever display is asking, not only the one the step has got to. */
 	private void markQuizAnswer(Graphics2D graphics)
 	{
 		final Step step = tracker.getStep();
@@ -163,7 +116,6 @@ public class InterfaceOverlay extends Overlay
 		if (right >= 0) { markLeaf(graphics, answers.get(right)); }
 	}
 
-	/** First and last button of every menu that asks what to make. */
 	private static final int[][] MAKE_BUTTONS = {
 		{InterfaceID.Skillmulti.A, InterfaceID.Skillmulti.R},
 		{InterfaceID.Smithing.DAGGER, InterfaceID.Smithing.OTHER_6},
@@ -172,7 +124,6 @@ public class InterfaceOverlay extends Overlay
 		{InterfaceID.PohFurnitureCreation._01, InterfaceID.PohFurnitureCreation._31},
 	};
 
-	/** Room, setting or switch the step names, while the menu it is in is open. */
 	private void markButtons(Graphics2D graphics)
 	{
 		final Step step = tracker.getStep();
@@ -184,7 +135,6 @@ public class InterfaceOverlay extends Overlay
 		}
 	}
 
-	/** Its name, or where it has none what is written on it: the building menu's rows. */
 	private static String wordsOn(Widget button)
 	{
 		final String name = Text.removeTags(button.getName() == null ? "" : button.getName());
@@ -226,7 +176,6 @@ public class InterfaceOverlay extends Overlay
 		}
 	}
 
-	/** The item is on the button itself or on a part a script put in it. */
 	private static boolean shows(Widget button, MakeMenu.Wanted wanted)
 	{
 		if (wanted.has(button.getItemId())) { return true; }
@@ -252,14 +201,6 @@ public class InterfaceOverlay extends Overlay
 				&& step.getText().toLowerCase(java.util.Locale.ROOT).contains("destroy");
 	}
 
-	/**
-	 * The dials of a combination lock: which arrow, and how many clicks.
-	 *
-	 * <p>What Quest Helper draws for the chest in the Ribbiting Tale and the
-	 * door in The Final Dawn. The arrows are children of the lock widget rather
-	 * than components of their own, and each dial's current letter is a client
-	 * int, not a varbit.
-	 */
 	private void drawCombinationLock(Graphics2D graphics, QuestHelperSteps.CombinationLock lock)
 	{
 		if (!lock.isValid())
@@ -272,8 +213,8 @@ public class InterfaceOverlay extends Overlay
 		{
 			return;
 		}
-		// Nothing partial: every arrow has to be on screen before any is drawn,
-		// so a half-loaded interface cannot produce half an answer.
+		// Nothing partial: every arrow has to be on screen before any is drawn, so a half-loaded interface cannot
+		// produce half an answer.
 		for (QuestHelperSteps.Dial dial : lock.getCycles())
 		{
 			final int current = client.getVarcIntValue(dial.getVarc());
@@ -367,19 +308,8 @@ public class InterfaceOverlay extends Overlay
 		}
 	}
 
-	/** Between the control and its count, so the two never touch. */
 	private static final int COUNT_GAP = 4;
 
-	/**
-	 * How many clicks a control needs, written beside it rather than on it.
-	 *
-	 * <p>Drawn in the middle of the arrow it was barely legible: the arrow is a
-	 * pale graphic with its own detail, and a thin glyph on top of it competes
-	 * with the letter the dial is showing. So it goes outside, to the left,
-	 * bold, over a dark backing that keeps it readable against whatever the
-	 * interface puts behind it -- and to the right instead when the control is
-	 * close enough to the screen edge that the left would be clipped.
-	 */
 	private void drawCount(Graphics2D graphics, Rectangle bounds, String count)
 	{
 		final Font previous = graphics.getFont();
@@ -392,8 +322,8 @@ public class InterfaceOverlay extends Overlay
 		{
 			x = bounds.x + bounds.width + COUNT_GAP;
 		}
-		// Centred on the control by the glyphs themselves, not by the line box,
-		// which is taller than the digits and would sit them low.
+		// Centred on the control by the glyphs themselves, not by the line box, which is taller than the digits
+		// and would sit them low.
 		final int y = bounds.y + (bounds.height + metrics.getAscent() - metrics.getDescent()) / 2;
 
 		graphics.setColor(Color.BLACK);
@@ -412,14 +342,6 @@ public class InterfaceOverlay extends Overlay
 		}
 
 		// Step into the named child, once, and mark that.
-		//
-		// Quest Helper has two of these and they do not agree. WidgetHighlight
-		// re-enters itself with the same index and so keeps descending until a
-		// widget has no children left; WidgetStep takes getChild() once and
-		// highlights the result. Every child index this plugin ships comes from
-		// a WidgetStep -- WidgetHighlight's three-int form appears nowhere in
-		// quest-helper -- so this follows WidgetStep. Descending repeatedly
-		// walked past the tab and rang whatever leaf it landed on.
 		final Integer child = wanted.getChild();
 		if (child != null)
 		{
@@ -445,13 +367,6 @@ public class InterfaceOverlay extends Overlay
 		markLeaf(graphics, widget);
 	}
 
-	/**
-	 * Ring one widget, with no further questions asked of it.
-	 *
-	 * <p>Used where the mark named the component outright -- a child index
-	 * points at one thing, and the filters are for searching a subtree rather
-	 * than for second-guessing a direct reference.
-	 */
 	private void markLeaf(Graphics2D graphics, Widget widget)
 	{
 		if (widget == null || widget.isHidden())

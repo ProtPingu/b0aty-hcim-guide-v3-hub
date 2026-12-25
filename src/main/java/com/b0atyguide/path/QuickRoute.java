@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.path;
 
 import com.b0atyguide.data.Step;
@@ -40,31 +17,17 @@ import javax.inject.Singleton;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.events.PluginMessage;
 
-/**
- * The quickest way to a step that is a long way off: which teleport, which fairy ring.
- *
- * <p>Worked out by the Shortest Path plugin, which knows what the player has
- * unlocked, wears and carries runes for. It is asked with its documented
- * {@code query} message, which shows nothing. Only when the answer uses a
- * teleport or some other lift is its route put on screen; a walk keeps this
- * plugin's own line.
- *
- * <p>Client thread only.
- */
+/** The quickest way to a step that is a long way off: which teleport, which fairy ring. */
 @Singleton
 public final class QuickRoute
 {
 	private static final String NAMESPACE = "shortestpath";
-	/** Nearer than this there is nothing to gain. */
 	private static final int FAR = 40;
-	/** Asked again once the player has moved this far, which taking a teleport always does. */
 	private static final int MOVED = 40;
-	/** A door, a ladder and a shortcut join places nearer than this. */
 	private static final int LIFT = 60;
 	private static final int ANSWER_TICKS = 25;
 	private static final int TRIES = 3;
 	private static final int SAME_PLACE = 10;
-	/** Dungeons are drawn this far north of the ground above them. */
 	private static final int UNDERGROUND = 6400;
 
 	private static final Pattern RING = Pattern.compile("[A-D] [I-L] [P-S]( - [A-D] [I-L] [P-S])*");
@@ -77,25 +40,14 @@ public final class QuickRoute
 	private WorldPoint askedFrom;
 	private int asked;
 	private int tries;
-	/** Ticks since a question that has not been answered; -1 when none is open. */
 	private int waiting = -1;
 	private boolean again;
 	private List<String> legs = Collections.emptyList();
 	private String ring;
-	/** Where the answer leads, until its route has been put on screen. */
 	private WorldPoint toShow;
-	/** The route this put on screen. */
 	private WorldPoint sent;
 
-	/**
-	 * Once a tick.
-	 *
-	 * @param on whether Shortest Path is there and the setting is
-	 * @param places where to go
-	 * @param shown what Shortest Path's line leads to now, whoever asked for it
-	 * @param carried anything that changes when what is carried does
-	 * @return a message to send, or null
-	 */
+	/** Once a tick. */
 	public PluginMessage tick(boolean on, Collection<WorldPoint> places, WorldPoint shown,
 		WorldPoint player, String carried)
 	{
@@ -239,7 +191,7 @@ public final class QuickRoute
 		return !legs.isEmpty() && sent != null;
 	}
 
-	/** The code to dial: the route's, or the one the step itself names. "C K S", or null. */
+	/** The code to dial: the route's, or the one the step itself names. */
 	public String ringFor(Step step)
 	{
 		if (step != null && step.getFairyRing() != null)
@@ -249,12 +201,7 @@ public final class QuickRoute
 		return ring;
 	}
 
-	/**
-	 * Whether the step leaves it to the player how to get there.
-	 *
-	 * <p>"Take the Lady of the Waves" is a diary task: the quickest way would
-	 * arrive without doing it.
-	 */
+	/** Whether the step leaves it to the player how to get there. */
 	public static boolean mayChoose(Step step)
 	{
 		if (step == null) { return false; }
@@ -313,7 +260,6 @@ public final class QuickRoute
 		return Math.max(Math.abs(a.getX() - b.getX()), Math.abs(a.getY() - b.getY()));
 	}
 
-	/** A cellar is right below its house. */
 	private static int flat(WorldPoint a, WorldPoint b)
 	{
 		return Math.min(straight(a, b), Math.max(Math.abs(a.getX() - b.getX()),

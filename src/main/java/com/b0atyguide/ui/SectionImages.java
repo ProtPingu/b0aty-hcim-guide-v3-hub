@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.ui;
 
 import java.awt.image.BufferedImage;
@@ -50,46 +27,19 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
-/**
- * Fetches the guide's bank setup screenshots, off the event thread.
- *
- * <p>The images are the guide author's own uploads and are served from the
- * images branch of the original plugin's repository on GitHub. Nothing is requested until a bank is
- * expanded, so a player who never opens one makes no requests at all, and the
- * whole thing is behind a config switch.
- *
- * <p>Every failure is silent. A bank whose screenshot will not load shows the
- * steps and nothing else, which is exactly what the plugin did before this
- * existed -- a broken image is not worth an error in front of someone mid-route.
- */
+/** Fetches the guide's bank setup screenshots, off the event thread. */
 @Slf4j
 @Singleton
 public class SectionImages
 {
-	/**
-	 * Only this host, checked before any request leaves.
-	 *
-	 * <p>The screenshots used to come from i.ibb.co, the image host the wiki
-	 * page hotlinks. That put every player's IP in front of a server the
-	 * RuneLite developers cannot vouch for, and the plugin hub said so on the
-	 * install page. They are now served from the plugin repository's own
-	 * `images` branch, which is where the hub's maintainers suggested putting
-	 * them.
-	 */
 	private static final String ALLOWED_HOST = "raw.githubusercontent.com";
 
-	/**
-	 * The guide has 173 screenshots. Holding them all is tens of megabytes for
-	 * something a player scrolls past once, so the least recently used are
-	 * dropped.
-	 */
 	private static final int MAX_CACHED = 24;
 
 	private static final long MAX_BYTES = 4L * 1024 * 1024;
 
 	private final OkHttpClient httpClient;
 
-	/** Accessed only from the event thread. */
 	private final Map<String, BufferedImage> cache =
 		new LinkedHashMap<String, BufferedImage>(16, 0.75f, true)
 		{
@@ -100,19 +50,8 @@ public class SectionImages
 			}
 		};
 
-	/**
-	 * How many times fetching each URL has failed in a way worth retrying.
-	 *
-	 * <p>A dead link must not be re-fetched forever, but a timed-out one must
-	 * not be written off either. Every failure used to be final: one dropped
-	 * connection and that screenshot was gone until the guide reloaded, which
-	 * is why the larger ones -- bank 90's is half a megabyte -- were the ones
-	 * that went missing. A link that is actually wrong is recorded as
-	 * {@link #GIVE_UP} attempts at once and never tried again.
-	 */
 	private final Map<String, Integer> failures = new LinkedHashMap<>();
 
-	/** Transient failures tolerated per URL before it is left alone. */
 	private static final int GIVE_UP = 3;
 
 	private Function<String, String> expectedHash;
@@ -129,13 +68,9 @@ public class SectionImages
 	SectionImages(OkHttpClient httpClient)
 	{
 		// The initial host check does not constrain a redirect's destination.
-		// Refuse redirects instead of letting screenshot hosting contact an
-		// unrelated server through the host application's shared HTTP client.
 		this.httpClient = httpClient.newBuilder()
 			.followRedirects(false).followSslRedirects(false)
-			// Ours, not the host application's. A screenshot is half a megabyte
-			// at the top end, and inheriting a timeout meant for small API calls
-			// is what turned the biggest ones into missing pictures.
+			// Ours, not the host application's.
 			.connectTimeout(Duration.ofSeconds(15))
 			.readTimeout(Duration.ofSeconds(30))
 			.callTimeout(Duration.ofSeconds(90))
@@ -161,9 +96,7 @@ public class SectionImages
 		expectedHash = null;
 	}
 
-	/**
-	 * The hashes recorded when the guide was built. Set once the guide loads.
-	 */
+	/** The hashes recorded when the guide was built. */
 	public void setExpectedHashes(Function<String, String> hashes)
 	{
 		if (!SwingUtilities.isEventDispatchThread())
@@ -176,8 +109,8 @@ public class SectionImages
 	}
 
 	/**
-	 * Hand the image to {@code onLoaded} on the event thread, now if it is
-	 * cached and later if it has to be fetched. Never calls back on failure.
+	 * Hand the image to {@code onLoaded} on the event thread, now if it is cached and later if it has to be
+	 * fetched.
 	 */
 	public void get(String url, Consumer<BufferedImage> onLoaded)
 	{
@@ -219,8 +152,7 @@ public class SectionImages
 			@Override
 			public void onFailure(Call call, IOException e)
 			{
-				// The attempt did not finish. That says nothing about the link,
-				// so it stays eligible to be tried again.
+				// The attempt did not finish.
 				log.debug("could not fetch {}", url, e);
 				complete(null, false);
 			}
@@ -229,10 +161,7 @@ public class SectionImages
 			public void onResponse(Call call, Response response)
 			{
 				BufferedImage image = null;
-				// Whether another attempt could ever do better. A refusal, a
-				// body too large, bytes that are not what the guide was built
-				// against: none of those change on a retry. A server error or a
-				// truncated read might.
+				// Whether another attempt could ever do better.
 				boolean settled = true;
 				try (Response closing = response)
 				{
@@ -249,8 +178,8 @@ public class SectionImages
 					else
 					{
 						final byte[] body = readBounded(closing.body().byteStream(), MAX_BYTES);
-						// Hashed before it is decoded, so bytes that do not
-						// match are never handed to the image decoder at all.
+						// Hashed before it is decoded, so bytes that do not match are never handed to the image
+						// decoder at all.
 						if (matchesExpectedHash(url, hash, body))
 						{
 							image = ImageIO.read(new ByteArrayInputStream(body));
@@ -276,8 +205,7 @@ public class SectionImages
 			{
 				SwingUtilities.invokeLater(() ->
 				{
-					// Cancellation races with responses already delivered. An old
-					// response must never refill the cache or update a closed panel.
+					// Cancellation races with responses already delivered.
 					if (requestedGeneration != generation || pending.get(url) != request)
 					{
 						return;
@@ -285,9 +213,8 @@ public class SectionImages
 					pending.remove(url);
 					if (loaded == null)
 					{
-						// A settled failure is written off in one go; an
-						// unfinished one is counted, and the next time the
-						// panel asks for this section it tries again.
+						// A settled failure is written off in one go; an unfinished one is counted, and the next
+						// time the panel asks for this section it tries again.
 						failures.merge(url, settled ? GIVE_UP : 1, Integer::sum);
 						return;
 					}
@@ -302,13 +229,6 @@ public class SectionImages
 		});
 	}
 
-	/**
-	 * Whether these bytes are the ones the guide was built against.
-	 *
-	 * <p>A URL with no recorded hash is refused rather than trusted. The only
-	 * way that happens is a screenshot the build could not reach, and showing
-	 * an unverified picture is the thing this exists to prevent.
-	 */
 	private boolean matchesExpectedHash(String url, String expected, byte[] body)
 	{
 		if (expected == null)
@@ -319,8 +239,8 @@ public class SectionImages
 		final String actual = sha256(body);
 		if (!expected.equalsIgnoreCase(actual))
 		{
-			// Worth more than debug: it means the picture behind a link the
-			// guide vouched for has been replaced since the build.
+			// Worth more than debug: it means the picture behind a link the guide vouched for has been replaced
+			// since the build.
 			log.warn("image at {} does not match the hash the guide was built with;"
 				+ " not displaying it", url);
 			return false;
@@ -368,13 +288,7 @@ public class SectionImages
 		}
 	}
 
-	/**
-	 * Whether this is a URL we are willing to request.
-	 *
-	 * <p>The guide's image links come from a wiki page anyone can edit, so the
-	 * host is checked here rather than trusted. Without this an editor could
-	 * point the plugin at any address they liked.
-	 */
+	/** Whether this is a URL we are willing to request. */
 	public static boolean isAllowed(String url)
 	{
 		final HttpUrl parsed = url == null ? null : HttpUrl.parse(url);

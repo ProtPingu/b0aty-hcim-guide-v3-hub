@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.path;
 
 import java.awt.Color;
@@ -31,17 +8,7 @@ import java.util.Map;
 import javax.inject.Singleton;
 import net.runelite.client.events.PluginMessage;
 
-/**
- * Has Shortest Path draw its line in the guide's highlight colour.
- *
- * <p>Quest Helper sends its routes there, and they came out in that plugin's red
- * beside everything else in the guide's own colour. Its message protocol takes
- * settings to use for now, which leaves the player's saved ones alone. A clear
- * drops them again, so they are sent once more after one, and now and then in
- * case it was restarted.
- *
- * <p>Client thread only.
- */
+/** Has Shortest Path draw its line in the guide's highlight colour. */
 @Singleton
 public final class RouteColour
 {
@@ -49,11 +16,9 @@ public final class RouteColour
 	private static final String CONFIG = "config";
 	private static final String PATH = "colourPath";
 	private static final String CALCULATING = "colourPathCalculating";
-	/** The spell to cast or the cloak to rub, which it rings for the next part of the way. */
 	private static final String CLICK = "colourBankPickupHighlight";
 	private static final int AGAIN_TICKS = 5;
 
-	/** Settings another plugin asked for: sending ours alone would undo them. */
 	private Map<Object, Object> others = Collections.emptyMap();
 	private PluginMessage sent;
 	private int wait;
@@ -76,13 +41,7 @@ public final class RouteColour
 		}
 	}
 
-	/**
-	 * Once a tick.
-	 *
-	 * @param colour what to draw it in, or null to leave it alone
-	 * @param own the colours the player has saved there, to put back
-	 * @return a message to send, or null
-	 */
+	/** Once a tick. */
 	public PluginMessage tick(Color colour, Map<String, Color> own)
 	{
 		if (colour == null) { return restore(own); }

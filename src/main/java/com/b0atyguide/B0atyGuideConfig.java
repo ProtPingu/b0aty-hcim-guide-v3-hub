@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide;
 
 import java.awt.Color;
@@ -32,16 +9,7 @@ import net.runelite.client.config.ConfigItem;
 import net.runelite.client.config.ConfigSection;
 import net.runelite.client.config.Range;
 
-/**
- * Everything the plugin draws or ticks can be turned off here.
- *
- * <p>Grouped by what the reader is deciding rather than by when it was added:
- * what appears on the overlay, what is outlined in the world, what leads you
- * to it, then the shared colour. Positions are explicit because options
- * sharing one render in an arbitrary order.
- *
- * <p>The two hidden keys at the bottom hold saved progress, not settings.
- */
+/** Everything the plugin draws or ticks can be turned off here. */
 @ConfigGroup(B0atyGuideConfig.GROUP)
 public interface B0atyGuideConfig extends Config
 {
@@ -550,8 +518,7 @@ public interface B0atyGuideConfig extends Config
 		return true;
 	}
 
-	// Below 10 the step text stops being readable; above 22 a single step fills
-	// the sidebar. The spinner is the only place a typed number reaches this.
+	// Below 10 the step text stops being readable; above 22 a single step fills the sidebar.
 	@Range(min = 10, max = 22)
 	@ConfigItem(
 		keyName = "fontSize",
@@ -594,7 +561,6 @@ public interface B0atyGuideConfig extends Config
 	{
 		return true;
 	}
-
 
 	@ConfigItem(
 		keyName = "autoTickTips",
@@ -711,10 +677,7 @@ public interface B0atyGuideConfig extends Config
 		return "";
 	}
 
-	/**
-	 * Steps the player ticked one at a time, as opposed to via "complete bank".
-	 * Stored separately so un-completing a bank can keep them.
-	 */
+	/** Steps the player ticked one at a time, as opposed to via "complete bank". */
 	@ConfigItem(keyName = "manualProgress", name = "", description = "", hidden = true)
 	default String manualProgress()
 	{

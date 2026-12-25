@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
 import com.b0atyguide.B0atyGuideConfig;
@@ -41,20 +18,13 @@ import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
-/**
- * Rings the way to a minigame teleport: the spell, then the minigame in its menu.
- *
- * <p>The menu's entries are numbered, not named, so the right one is found by
- * the name written on it. The Grouping tab offers the same teleports and is
- * marked the same way.
- */
+/** Rings the way to a minigame teleport: the spell, then the minigame in its menu. */
 @Slf4j
 public class MinigameOverlay extends Overlay
 {
 	private static final int PADDING = 2;
 	private static final int MAX_DEPTH = 5;
 
-	/** One per spellbook; only the one in use is on screen. */
 	private static final int[] SPELLS = {
 		InterfaceID.MagicSpellbook.TELEPORT_MINIGAME_STANDARD,
 		InterfaceID.MagicSpellbook.TELEPORT_MINIGAME_ANCIENT,
@@ -66,7 +36,6 @@ public class MinigameOverlay extends Overlay
 	private final SceneTracker tracker;
 	private final B0atyGuideConfig config;
 
-	/** The name last looked for in vain, so the log says so once and not every frame. */
 	private String missed;
 
 	@Inject
@@ -129,7 +98,6 @@ public class MinigameOverlay extends Overlay
 		}
 	}
 
-	/** Every text in an interface with its id, for the log. */
 	private static void describe(Widget from, StringBuilder said, int depth)
 	{
 		if (from == null || depth > MAX_DEPTH) { return; }
@@ -168,7 +136,6 @@ public class MinigameOverlay extends Overlay
 		}
 	}
 
-	/** An entry scrolled out of sight still has a place, over whatever is drawn there. */
 	private void ringInList(Graphics2D graphics, Widget entry, Widget list, Widget scrollbar)
 	{
 		final Rectangle at = entry.getBounds();

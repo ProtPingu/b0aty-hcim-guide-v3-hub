@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
 import com.b0atyguide.B0atyGuideConfig;
@@ -57,26 +34,16 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.OverlayUtil;
 import net.runelite.client.ui.overlay.outline.ModelOutlineRenderer;
 
-/**
- * Draws the current step's target where it stands.
- *
- * <p>Everything here degrades to nothing. Most steps have no highlightable
- * target at all, and of those that do, most are off screen most of the time --
- * so an empty render pass is the normal case, not an error.
- */
+/** Draws the current step's target where it stands. */
 public class HighlightOverlay extends Overlay
 {
 	private static final int OUTLINE_WIDTH = 2;
 	private static final int OUTLINE_FEATHER = 4;
-	/** How far above the target's own height the arrow floats, in world units. */
 	private static final int ARROW_GAP = 30;
-	/** Over the lintel of a door rather than in the middle of it. */
 	private static final int DOOR_ARROW_GAP = 220;
 
-	/** How far above an object's tile the item sprite sits. */
 	private static final int ICON_HEIGHT = 120;
 
-	/** The route's arrow is smaller than the destination's, on purpose. */
 	private static final float APPROACH_ARROW_SCALE = 0.75f;
 
 	@Inject
@@ -112,7 +79,6 @@ public class HighlightOverlay extends Overlay
 	@Inject
 	private ItemManager itemManager;
 
-
 	@Inject
 	public HighlightOverlay()
 	{
@@ -123,16 +89,7 @@ public class HighlightOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		// The ground items belong in this test. Without them the overlay left
-		// before drawing anything on exactly the steps where a thing on the
-		// floor is the whole point: "Collect 2x Planks" resolves to an item and
-		// no npc and no scenery, so the scene tracker wants nothing, and the
-		// planks two tiles away were never outlined.
-		// Everything this overlay can draw has to be in this test. Twice now a
-		// feature was added below it and left unreachable: the ground items,
-		// and then the destination tile -- 1,939 instructions carry a
-		// coordinate and no ids, which is exactly when the scene tracker wants
-		// nothing and exactly when the tile is the only guidance there is.
+		// The ground items belong in this test.
 		final QuestHelperSteps.Instruction instruction = tracker.getNavigationInstruction();
 		final boolean somewhereToMark = instruction != null
 			&& (!instruction.getTiles().isEmpty() || instruction.getPoint().size() >= 3);
@@ -158,18 +115,6 @@ public class HighlightOverlay extends Overlay
 		return null;
 	}
 
-	/**
-	 * The tile Quest Helper is pointing at, when there is nothing to outline.
-	 *
-	 * <p>A fifth of its steps name a place rather than a thing -- "pick up the
-	 * blanket in the room to the south", the safespot to stand on, the square to
-	 * walk to -- and Quest Helper marks the tile for every one of them. This
-	 * drew a line towards it and then nothing at the end, so the player arrived
-	 * in the right room and the plugin fell silent.
-	 *
-	 * <p>Only when nothing else is marked. With an npc or a piece of scenery
-	 * outlined, the tile underneath it is noise.
-	 */
 	private void drawDestinationTile(Graphics2D graphics)
 	{
 		if (!tracker.getNpcs().isEmpty() || !tracker.getObjects().isEmpty())
@@ -181,8 +126,8 @@ public class HighlightOverlay extends Overlay
 		{
 			return;
 		}
-		// The tiles Quest Helper marks itself come first and are always drawn:
-		// a safespot is the instruction, not a hint about where it is.
+		// The tiles Quest Helper marks itself come first and are always drawn: a safespot is the instruction, not
+		// a hint about where it is.
 		for (List<Integer> marked : instruction.getTiles())
 		{
 			markTile(graphics, marked, "marked tile");
@@ -193,7 +138,6 @@ public class HighlightOverlay extends Overlay
 		}
 	}
 
-	/** One tile of the scene, outlined and washed with the highlight colour. */
 	private void markTile(Graphics2D graphics, List<Integer> at, String what)
 	{
 		if (at.size() < 3)
@@ -222,16 +166,6 @@ public class HighlightOverlay extends Overlay
 		graphics.fillPolygon(poly);
 	}
 
-	/**
-	 * The gate the route stops at, when the destination is walled off.
-	 *
-	 * <p>A line that ends at a fence says "walk into this fence". The route now
-	 * ends at the way in instead, and this marks which one -- a paddock has
-	 * four sides and the gate is on one of them.
-	 *
-	 * <p>As loud as a target, both halves of it. Drawn as a thin box it was
-	 * overlooked in the Stronghold of Security, where doors are all there is.
-	 */
 	private void drawEntrance(Graphics2D graphics)
 	{
 		final WorldPoint at = pathTracker.getEntrance();
@@ -239,12 +173,7 @@ public class HighlightOverlay extends Overlay
 		{
 			return;
 		}
-		// The object standing on that tile, when one is loaded: its clickbox is
-		// what the player has to click. The tile itself otherwise, which is
-		// still the right square to walk to.
-		// Resolve the actionable object when the route changes, not by walking
-		// all 104 x 104 scene tiles every rendered frame. Its projected clickbox
-		// still belongs here: the camera can move without a game tick occurring.
+		// The object standing on that tile, when one is loaded: its clickbox is what the player has to click.
 		final TileObject object = pathTracker.getEntranceObject();
 		if (object != null)
 		{
@@ -269,12 +198,6 @@ public class HighlightOverlay extends Overlay
 		drawObject(graphics, door);
 	}
 
-	/**
-	 * The way up, when the target is on another floor.
-	 *
-	 * <p>As loud as a door on the way: until it is climbed it is the only thing
-	 * to click. The arrow is smaller, as it is not what the step is after.
-	 */
 	private void drawApproach(Graphics2D graphics)
 	{
 		final TileObject approach = approachTracker.getApproach();
@@ -288,12 +211,6 @@ public class HighlightOverlay extends Overlay
 			config.highlightColor(), APPROACH_ARROW_SCALE);
 	}
 
-	/**
-	 * Every bank in reach, while the step is a trip to one.
-	 *
-	 * <p>Deliberately outside the target checks below: a banking step usually
-	 * has no target at all, because "Bank at Draynor" resolves to a place.
-	 */
 	private void drawBanks(Graphics2D graphics)
 	{
 		if (!config.highlightBanks())
@@ -311,14 +228,6 @@ public class HighlightOverlay extends Overlay
 		}
 	}
 
-	/**
-	 * Everything lying about that the step says to pick up.
-	 *
-	 * <p>As loud as an npc: the item itself outlined at the height it lies, an
-	 * arrow, and its name. The square under it is not drawn, because on a table
-	 * that marks the floor and not the gloves. It is only the fallback for an
-	 * item with no model to outline.
-	 */
 	private void drawGroundItems(Graphics2D graphics)
 	{
 		if (client.getLocalPlayer() == null)
@@ -379,7 +288,6 @@ public class HighlightOverlay extends Overlay
 		}
 	}
 
-	/** Whether something marked lies on this tile, so the tile needs no mark of its own. */
 	private boolean itemMarkedAt(WorldPoint tile)
 	{
 		for (GroundItemTracker.Pile pile : groundItems.getPiles())
@@ -397,7 +305,6 @@ public class HighlightOverlay extends Overlay
 		return "Take " + name + (count > 1 ? " x" + count : "");
 	}
 
-	/** What the current step actually points at. */
 	private void drawTarget(Graphics2D graphics)
 	{
 		final Step step = tracker.getStep();
@@ -405,22 +312,14 @@ public class HighlightOverlay extends Overlay
 		final QuestHelperSteps.Instruction instruction = tracker.getNavigationInstruction();
 		final boolean fromQuest = instruction != null && !instruction.getIds().isEmpty();
 
-		// A name the wiki could not confirm is opt-in. It is still safe -- it
-		// matches nothing when wrong -- but some players would rather see only
-		// highlights that are known-good.
-		//
-		// Quest Helper's instruction is not subject to that: it is an id from
-		// its own source, not a name this pipeline guessed. Requiring a target
-		// here meant a step whose only guidance was the quest -- "continue
-		// Gertrude's Cat" -- outlined nothing, however well the scene matched.
+		// A name the wiki could not confirm is opt-in.
 		if (!fromQuest && tracker.getActiveTravel() == null
 			&& (target == null || (!target.isWikiBacked() && !config.highlightUnconfirmed())))
 		{
 			return;
 		}
 
-		// One instruction uses the same icon on every matched entity. Ask the
-		// image cache once, and do not project an icon position when none exists.
+		// One instruction uses the same icon on every matched entity.
 		final BufferedImage sprite = instruction == null || !instruction.hasIcon()
 			? null : itemManager.getImage(instruction.getIcon());
 
@@ -432,8 +331,8 @@ public class HighlightOverlay extends Overlay
 					npc, OUTLINE_WIDTH, config.highlightColor(), OUTLINE_FEATHER);
 				if (config.showTargetArrow())
 				{
-					// An empty string still measures a text box, which is what
-					// positions the point; the arrow is drawn, not written.
+					// An empty string still measures a text box, which is what positions the point; the arrow is
+					// drawn, not written.
 					TargetArrow.draw(
 						graphics,
 						npc.getCanvasTextLocation(graphics, "", npc.getLogicalHeight() + ARROW_GAP),
@@ -464,15 +363,6 @@ public class HighlightOverlay extends Overlay
 		}
 	}
 
-	/**
-	 * The item Quest Helper draws on an npc, positioned above its head.
-	 *
-	 * <p>The sprite is fetched first and the position asked for second, because
-	 * {@code getCanvasImageLocation} needs the image to know how wide it is --
-	 * and it dereferences it. Asking for the position first meant looking up
-	 * item 0's sprite once per npc per frame, and passing null into that call
-	 * when the item manager had nothing to give.
-	 */
 	private void drawIcon(Graphics2D graphics, BufferedImage sprite, Actor actor)
 	{
 		if (sprite == null)
@@ -486,18 +376,6 @@ public class HighlightOverlay extends Overlay
 		}
 	}
 
-	/**
-	 * The item to use on this thing, drawn over it.
-	 *
-	 * <p>Quest Helper's clearest instruction, and the one hardest to say in
-	 * words: a picture of what to click with, on what to click it on. "Use a
-	 * bucket of milk on Gertrude's cat" is a sentence; the bucket drawn on the
-	 * cat is not something the player has to read.
-	 *
-	 * <p>Silent when the sprite is not cached yet -- {@code getImage} loads
-	 * asynchronously and returns null until it is, which is a frame, not an
-	 * error.
-	 */
 	private void drawIcon(Graphics2D graphics, BufferedImage sprite, Point at)
 	{
 		if (sprite == null || at == null)

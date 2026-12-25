@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
 import java.util.Map;
@@ -64,13 +41,7 @@ import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
-/**
- * Shows the current step over the game, so the guide can be followed without
- * the side panel open.
- *
- * <p>The active instruction plus explicitly associated quest side tasks;
- * never an arbitrary preview of the next few guide steps.
- */
+/** Shows the current step over the game, so the guide can be followed without the side panel open. */
 public class CurrentStepOverlay extends OverlayPanel
 {
 
@@ -90,13 +61,10 @@ public class CurrentStepOverlay extends OverlayPanel
 		InterfaceID.ToplevelPreEoc.SIDE_MOVABLE,
 		InterfaceID.ToplevelPreEoc.MAP_MINIMAP,
 	};
-	/** Only a few, so the overlay stays a hint rather than a report. */
 	private static final int MAX_UNIDENTIFIED_SHOWN = 3;
 
-	/** A quest can want a dozen things; the overlay is a hint, not a list. */
 	private static final int MAX_QUEST_ITEMS_SHOWN = 6;
 
-	/** A bank not yet visited is missing everything; the list has to stop somewhere. */
 	private static final int MAX_MISSING_SHOWN = 8;
 
 	private static final int LEAST_DRAGGED = 120;
@@ -115,16 +83,13 @@ public class CurrentStepOverlay extends OverlayPanel
 
 	private final StepCard card = new StepCard();
 	private Dimension drawn;
-	/** The items last looked for in the step's text, and where they were. */
 	private Step namesFor;
 	private Set<String> namesLooked = Collections.emptySet();
 	private Map<String, int[]> namesAt = Collections.emptyMap();
-	/** Where the step is in its bank, from 1, and how many there are. */
 	private Step placed;
 	private int at;
 	private int of;
 
-	/** Set once the guide is loaded; null before that and after shutdown. */
 	private Guide guide;
 	private QuestHelperSteps.Instruction needsFor;
 	private String needsText = "";
@@ -179,7 +144,6 @@ public class CurrentStepOverlay extends OverlayPanel
 			: ". The guide carries on by itself where this step stops.");
 	}
 
-	/** What the guide says about this step on lines of its own. */
 	private void renderTips(Step step)
 	{
 		if (step != tipsFor)
@@ -296,11 +260,6 @@ public class CurrentStepOverlay extends OverlayPanel
 		return drawn;
 	}
 
-	/**
-	 * The step in the guide's words, with what is still to be got in orange.
-	 *
-	 * @return what is still needed and not in those words, so that has to be said separately
-	 */
 	private List<String> renderStepText(Step step, BankAdvice advice)
 	{
 		final Map<String, String> needed = new LinkedHashMap<>();
@@ -317,8 +276,8 @@ public class CurrentStepOverlay extends OverlayPanel
 			namesFor = step;
 			namesLooked = new HashSet<>(needed.keySet());
 			final Set<String> all = new HashSet<>(needed.keySet());
-			// With the rest of the list looked for too, "Bucket" is not taken for part of
-			// the "Bucket of water" that is already in the bag.
+			// With the rest of the list looked for too, "Bucket" is not taken for part of the "Bucket of water"
+			// that is already in the bag.
 			if (step.getBankPlan() != null)
 			{
 				for (ItemRef item : step.getBankPlan().getTake()) { all.add(item.getName()); }
@@ -368,7 +327,6 @@ public class CurrentStepOverlay extends OverlayPanel
 		}
 	}
 
-	/** The one thing to look for, put on or go through now. */
 	private void renderWhereTo(Step step)
 	{
 		final Color accent = config.highlightColor();
@@ -400,11 +358,6 @@ public class CurrentStepOverlay extends OverlayPanel
 		}
 	}
 
-	/**
-	 * Move off the chat and the panels when the text has made the box reach them.
-	 *
-	 * <p>Only where the player put it somewhere: RuneLite lays out the corners.
-	 */
 	private void stepAside(Graphics2D graphics)
 	{
 		if (getPreferredLocation() == null || drawn == null)
@@ -430,13 +383,6 @@ public class CurrentStepOverlay extends OverlayPanel
 		}
 	}
 
-	/**
-	 * How the step says to travel: "Ardy Cloak", "Fairy Ring".
-	 *
-	 * <p>Shown even when it is not an item -- a fairy ring or a minecart is
-	 * still the answer to "how do I get there", which the destination alone
-	 * does not say.
-	 */
 	private void renderTeleport(Step step)
 	{
 		final Teleport teleport = step.getTeleport();
@@ -448,7 +394,6 @@ public class CurrentStepOverlay extends OverlayPanel
 			teleport.isItem() ? config.highlightColor() : Look.SNOW);
 	}
 
-	/** Every teleport and ring on the quickest way, or the code the step itself names. */
 	private void renderQuickRoute(Step step)
 	{
 		if (!config.quickestRoute()) { return; }
@@ -475,7 +420,6 @@ public class CurrentStepOverlay extends OverlayPanel
 		return all.toString();
 	}
 
-	/** The thing to set up now, and how many of them are done. */
 	private void renderSetup(Step step)
 	{
 		final SetupPart now = step.getSetupNow();
@@ -491,7 +435,6 @@ public class CurrentStepOverlay extends OverlayPanel
 		card.say("Do now (" + done + "/" + step.getSetup().size() + " done)", now.getSay(), config.highlightColor());
 	}
 
-	/** What the step cannot be done without that is still in the bank. */
 	private void renderFetch()
 	{
 		final List<Fetch> wanted = bankHelper.getFetch();
@@ -519,41 +462,18 @@ public class CurrentStepOverlay extends OverlayPanel
 		return bankOpen ? "You have everything, close the bank" : "You have everything";
 	}
 
-	/**
-	 * What the quest on this step asks the player to bring.
-	 *
-	 * <p>Separate from the bank's own list: that says what this bank asks for,
-	 * while this is what the quest itself needs, and a player who read only the
-	 * withdraw line arrives without it.
-	 */
 	private void renderQuestItems()
 	{
 		final List<String> wanted = withdrawTracker.getQuestItems();
 		names("Quest needs", wanted, MAX_QUEST_ITEMS_SHOWN, Look.BEAK);
 	}
 
-	/**
-	 * Names this bank asks for that the plugin could not identify.
-	 *
-	 * <p>Said out loud rather than left silent. Most are category words the
-	 * guide uses deliberately -- "Combat gear" is not an item and never will
-	 * be -- but from the player's side an unidentified name and a broken
-	 * plugin look identical: nothing lights up either way.
-	 */
 	private void renderUnidentified()
 	{
 		final List<String> unknown = withdrawTracker.getUnidentified();
 		names("Not identified", unknown, MAX_UNIDENTIFIED_SHOWN, Look.MIST);
 	}
 
-	/**
-	 * What Quest Helper would say for this quest at the player's current
-	 * progress.
-	 *
-	 * <p>The guide advances quests a step at a time in passing, so the step
-	 * text alone ("Start X Marks the Spot on Veos") does not say what to do
-	 * next once you are two steps in. The quest's own progress value does.
-	 */
 	private void renderQuestStep(Step step)
 	{
 		final boolean course = step.getCourse() != null && config.highlightCourses();
@@ -563,33 +483,21 @@ public class CurrentStepOverlay extends OverlayPanel
 			return;
 		}
 
-		// The tracker's, not a second lookup of its own. Resolving the quest
-		// value here as well meant this panel missed everything the plugin had
-		// already worked out -- which zone branch applies, and the diary tasks,
-		// which have no progress value to look up at all.
+		// The tracker's, not a second lookup of its own.
 		final QuestHelperSteps.Instruction instruction = tracker.getInstruction();
 		if (instruction == null || instruction.getText().isEmpty())
 		{
-			// Twenty-one of Quest Helper's slots are a place with no sentence
-			// attached. They still drive the highlight and the path; heading a
-			// panel section with nothing under it is not worth the room.
+			// Twenty-one of Quest Helper's slots are a place with no sentence attached.
 			return;
 		}
 
-		// A conditional default is Quest Helper's fallback branch, not the one
-		// its conditions would pick, so it is dimmed rather than shown in the
-		// same weight as an instruction we can stand behind.
+		// A conditional default is Quest Helper's fallback branch, not the one its conditions would pick, so it is
+		// dimmed rather than shown in the same weight as an instruction we can stand behind.
 		card.say((journey ? "Do now" : course ? "Agility course" : "Quest step")
 			+ (instruction.isConditional() ? " (varies)" : ""),
 			instruction.getText(), instruction.isConditional() ? Look.MIST : Look.SNOW);
 
-		// What this step of the quest needs in hand, the way Quest Helper lists
-		// it. Per step, not per quest: the rest of the shopping list is not
-		// what the player needs at this moment, and showing it all is how the
-		// panel stops being read.
-		// Instructions are loaded guide data; selecting a different branch gives
-		// a different instruction. The same shopping sentence needs no rebuild
-		// each frame while that instruction remains current.
+		// What this step of the quest needs in hand, the way Quest Helper lists it.
 		if (instruction != needsFor)
 		{
 			needsFor = instruction;
@@ -599,7 +507,6 @@ public class CurrentStepOverlay extends OverlayPanel
 		card.text(needsText, Look.MIST);
 	}
 
-	/** "2 x Bucket of milk, Doogle leaves", or empty when the step needs nothing. */
 	private static String needed(QuestHelperSteps.Instruction instruction)
 	{
 		final StringBuilder line = new StringBuilder();

@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
 import com.b0atyguide.B0atyGuideConfig;
@@ -57,40 +34,16 @@ import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
-/**
- * Marks the current step's target on the minimap, in the same green as the
- * world highlight.
- *
- * <p>This replaces the game's own hint arrow. That arrow was one call and came
- * with the minimap for free, but it is a flashing yellow the player cannot
- * change, it clashes with a plugin whose whole visual language is one
- * configurable colour, and it is a single shared slot that quests also want.
- * Drawing it ourselves costs an overlay and gives up nothing.
- */
+/** Marks the current step's target on the minimap, in the same green as the world highlight. */
 public class MinimapOverlay extends Overlay
 {
-	/**
-	 * The minimap packs the whole scene into ~150px, so a world-sized chevron
-	 * would blanket several tiles of it.
-	 */
 	private static final float SCALE = 0.65f;
 
-	/** Beyond this the target is off the minimap and localToMinimap returns null. */
 	private static final int MAX_DISTANCE = 6400;
 
-	/**
-	 * A full turn of the camera, in the units the yaw is counted in.
-	 *
-	 * <p>Fourteen bits, not eleven. RuneLite keeps two sine tables -- SINE at
-	 * 2048 units to a turn and SINE14 at 16384 -- and {@code localToMinimap}
-	 * uses the second, masking the yaw with 0x3fff. Dividing by 2048 spins the
-	 * arrow eight times per camera revolution, which lands on the right answer
-	 * only at due north and looks plausible enough elsewhere to miss.
-	 */
 	private static final int YAW_UNITS = 0x4000;
 	private static final int YAW_MASK = YAW_UNITS - 1;
 
-	/** Size of the rim pointer, and how far inside the rim it sits. */
 	private static final int EDGE_ARROW = 10;
 	private static final int EDGE_INSET = 8;
 	private static final Color POINTER_SHADOW = new Color(0, 0, 0, 140);
@@ -129,8 +82,7 @@ public class MinimapOverlay extends Overlay
 	public MinimapOverlay()
 	{
 		setPosition(OverlayPosition.DYNAMIC);
-		// The minimap is a widget, so anything drawn under this layer is hidden
-		// by it rather than on it.
+		// The minimap is a widget, so anything drawn under this layer is hidden by it rather than on it.
 		setLayer(OverlayLayer.ABOVE_WIDGETS);
 	}
 
@@ -167,15 +119,11 @@ public class MinimapOverlay extends Overlay
 			return null;
 		}
 
-		// Off the minimap. Pinning an arrow to the rim in the target's
-		// direction is the one piece of guidance that still works at any
-		// distance -- it is what the game's own hint arrow does, and losing it
-		// was the cost of dropping that arrow.
+		// Off the minimap.
 		drawEdgeMarker(graphics, target);
 		return null;
 	}
 
-	/** The line on the ground, drawn on the map as well, and only as far as the map's round edge. */
 	private void drawRoute(Graphics2D graphics)
 	{
 		if (!PathOverlay.isOurs(pathTracker, routeWatch)) { return; }
@@ -194,10 +142,6 @@ public class MinimapOverlay extends Overlay
 		graphics.setClip(priorClip);
 	}
 
-	/**
-	 * An arrow on the rim of the minimap, pointing the way to a target too far
-	 * away to place on it.
-	 */
 	private void drawEdgeMarker(Graphics2D graphics, Target target)
 	{
 		final Widget minimap = minimapDrawArea();
@@ -233,32 +177,13 @@ public class MinimapOverlay extends Overlay
 		drawPointer(graphics, x, y, bearing);
 	}
 
-	/**
-	 * Which way the target lies, as an angle clockwise from the top of the
-	 * minimap.
-	 *
-	 * <p>{@code atan2(east, north)} is already a compass bearing: due north
-	 * gives 0, due east +pi/2. The minimap then rotates with the camera, so the
-	 * camera's own yaw is <em>added</em> to bring the bearing into the map's
-	 * frame. This matched the client's {@code localToMinimap}, which computes
-	 * {@code x*cos(a) + y*sin(a)}, only once the sign was right -- subtracting
-	 * mirrored the rim position about north whenever the camera was turned.
-	 *
-	 * <p>Pure and static so the arithmetic can be tested. A mirrored arrow is
-	 * invisible in a test of the drawing and obvious in a test of the angle.
-	 *
-	 * @param dx        tiles east of the player, negative for west
-	 * @param dy        tiles north of the player, negative for south
-	 * @param cameraYaw the client's yaw target, 0 to 16383 -- the game's own
-	 *                  14-bit angle unit, which is what the minimap is drawn in
-	 */
+	/** Which way the target lies, as an angle clockwise from the top of the minimap. */
 	static double screenBearing(double dx, double dy, int cameraYaw)
 	{
 		final double camera = (cameraYaw & YAW_MASK) * (Math.PI * 2d / YAW_UNITS);
 		return Math.atan2(dx, dy) + camera;
 	}
 
-	/** A filled triangle pointing outward along the bearing. */
 	private void drawPointer(Graphics2D graphics, int x, int y, double bearing)
 	{
 		final Object prior = graphics.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
@@ -267,10 +192,8 @@ public class MinimapOverlay extends Overlay
 
 		final AffineTransform priorTransform = graphics.getTransform();
 		graphics.translate(x, y);
-		// Screen y grows downward, which makes a positive Java2D rotation
-		// clockwise -- the same sense as a compass bearing. Negating it here
-		// mirrored the triangle, so a target due east drew an arrow pointing
-		// west while sitting on the correct side of the rim.
+		// Screen y grows downward, which makes a positive Java2D rotation clockwise -- the same sense as a compass
+		// bearing.
 		graphics.rotate(bearing);
 
 		graphics.setColor(POINTER_SHADOW);
@@ -287,18 +210,9 @@ public class MinimapOverlay extends Overlay
 		}
 	}
 
-	/**
-	 * The minimap lives at a different widget id in each viewport layout, and
-	 * the inactive ones still resolve -- as hidden widgets with stale bounds.
-	 * Taking the first non-hidden one is what keeps the arrow on the minimap
-	 * after the player switches between fixed and resizable.
-	 */
 	private Widget minimapDrawArea()
 	{
-		// The *draw area* first, then the container. MINIMAP is the whole
-		// furniture -- compass, orbs and stone border -- so taking its radius
-		// put the rim arrow a long way outside the circle the player can see.
-		// MAPCONTAINER and MAP_MINIMAP are the map itself.
+		// The *draw area* first, then the container.
 		for (int id : MINIMAP_WIDGETS)
 		{
 			final Widget widget = client.getWidget(id);
@@ -316,9 +230,8 @@ public class MinimapOverlay extends Overlay
 		{
 			return tracker.getActiveTravel().nearestOrigin(RealPoint.of(client, client.getLocalPlayer()));
 		}
-		// What the quest is waiting on beats what the step names: on a quest
-		// step the guide says "continue Rune Mysteries" and Quest Helper says
-		// where.
+		// What the quest is waiting on beats what the step names: on a quest step the guide says "continue Rune
+		// Mysteries" and Quest Helper says where.
 		final QuestHelperSteps.Instruction instruction = tracker.getNavigationInstruction();
 		if (instruction != null && (instruction.isInventoryOnly() || instruction.hasQuestRoute())) { return null; }
 		if (instruction != null)
@@ -344,15 +257,9 @@ public class MinimapOverlay extends Overlay
 		return null;
 	}
 
-	/**
-	 * Where to draw. A loaded NPC or object wins, because it is where the thing
-	 * actually is; the wiki coordinate is the fallback for something not yet in
-	 * the scene.
-	 */
 	private Point minimapPoint(Target target)
 	{
-		// Point at the stairs, not at a spot on this floor under a target that
-		// is actually above it.
+		// Point at the stairs, not at a spot on this floor under a target that is actually above it.
 		final TileObject approach = approachTracker.getApproach();
 		if (approach != null)
 		{
@@ -380,8 +287,8 @@ public class MinimapOverlay extends Overlay
 			final LocalPoint local = LocalPoint.fromWorld(view, world);
 			if (local != null)
 			{
-				// Returns null once the point falls outside the minimap, which
-				// is the clipping we would otherwise have to do by hand.
+				// Returns null once the point falls outside the minimap, which is the clipping we would otherwise
+				// have to do by hand.
 				return Perspective.localToMinimap(client, local, MAX_DISTANCE);
 			}
 		}

@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
 import com.b0atyguide.look.Look;
@@ -40,14 +17,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The step box over the game: the bank and how far through it you are, the
- * step, and one short paragraph for each thing about it.
- *
- * <p>Made to take little room: no gaps that say nothing, and every answer on
- * the line of its question.
- *
- * <p>Filled anew every frame, but laid out and its shapes drawn only when what it
- * says has changed: smooth shapes cost far more than putting up a picture.
+ * The step box over the game: the bank and how far through it you are, the step, and one short paragraph for
+ * each thing about it.
  */
 final class StepCard
 {
@@ -57,7 +28,6 @@ final class StepCard
 	private static final int ARC = 8;
 	private static final int BACK_ALPHA = 190;
 
-	/** Some words in one colour. Equal to the same words said again. */
 	private static final class Run
 	{
 		private final String text;
@@ -79,7 +49,6 @@ final class StepCard
 		public int hashCode() { return Objects.hash(text, colour); }
 	}
 
-	/** Words where they go. */
 	private static final class Spot
 	{
 		private final Run run;
@@ -94,7 +63,6 @@ final class StepCard
 		}
 	}
 
-	/** One list of runs for each paragraph. */
 	private List<List<Run>> said = new ArrayList<>();
 	private String title = "";
 	private String count = "";
@@ -189,7 +157,6 @@ final class StepCard
 		return new Dimension(width, height);
 	}
 
-	/** The box is thin enough to see the game through, so the words carry a shadow. */
 	private static void words(Graphics2D graphics, String text, int x, int baseline, Color colour)
 	{
 		graphics.setColor(Color.BLACK);
@@ -198,7 +165,6 @@ final class StepCard
 		graphics.drawString(text, x, baseline);
 	}
 
-	/** Everything but the words. */
 	private BufferedImage shapes(FontMetrics metrics, Color accent)
 	{
 		final BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
@@ -242,7 +208,6 @@ final class StepCard
 		height = y + PAD - GAP + BAR;
 	}
 
-	/** Greedy word wrap over runs of different colours. Returns where the next line would start. */
 	private int flow(List<Run> paragraph, FontMetrics metrics, int from)
 	{
 		final int across = width - 2 * PAD;
@@ -275,7 +240,6 @@ final class StepCard
 		return y + metrics.getHeight();
 	}
 
-	/** Joined to the words before it when they are on the same line in the same colour: fewer to draw. */
 	private void place(Run run, int x, int baseline, FontMetrics metrics)
 	{
 		final Spot last = spots.isEmpty() ? null : spots.get(spots.size() - 1);
@@ -290,7 +254,6 @@ final class StepCard
 		spots.add(new Spot(run, x, baseline));
 	}
 
-	/** Each word is in pieces where it changes colour half way, as "Coins," does at its comma. */
 	private static List<List<Run>> words(List<Run> paragraph)
 	{
 		final List<List<Run>> words = new ArrayList<>();

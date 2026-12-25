@@ -1,3 +1,16 @@
+# 1.0.2, Plugin Hub version
+
+Nothing changes in the game: every feature is still here. The source code is about a third smaller, so that
+it is easier for RuneLite to review.
+
+- **Shorter notes in the code.** The licence text was repeated at the top of 108 files. Each file now names the
+  author and points to [LICENSE](LICENSE), and the other notes are shorter. The compiled plugin was compared
+  before and after, and it is the same.
+- **The code tests are no longer in this repository.** They are in [1.0.1][tests], and are still run before
+  every release.
+
+[tests]: https://github.com/ProtPingu/b0aty-hcim-guide-v3-hub/tree/v1.0.1-hub/src/test
+
 # 1.0.1, Plugin Hub version
 
 The first upload of this version was made from a slightly older copy of 1.0. It missed two fixes, which are in now:

@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.progress;
 
 import com.b0atyguide.data.ItemRef;
@@ -35,13 +12,7 @@ import java.util.TreeSet;
 import java.util.function.IntUnaryOperator;
 import javax.inject.Singleton;
 
-/**
- * Which parts of a setup step are done: the bank slot, the toggle, the PIN.
- *
- * <p>Most can be read off the game at any time. The PIN and what somebody said
- * cannot, so those are remembered, and so is the bank's order, because the game
- * forgets the bank on every login.
- */
+/** Which parts of a setup step are done: the bank slot, the toggle, the PIN. */
 @Singleton
 public final class SetupProgress
 {
@@ -113,12 +84,7 @@ public final class SetupProgress
 		return done.contains(key(step, part));
 	}
 
-	/**
-	 * @param bank null while it has not been opened since login
-	 * @param carried the plain ids in the inventory
-	 * @param pinSet whether the PIN settings are on screen and show a PIN
-	 * @return the first part still to do, or null when there is none
-	 */
+	/** @param bank null while it has not been opened since login */
 	public SetupPart observe(Step step, IntUnaryOperator varbits, Bank bank, Set<Integer> carried, boolean pinSet)
 	{
 		SetupPart next = null;
@@ -171,8 +137,8 @@ public final class SetupProgress
 		{
 			final int at = bank.slotOf(item);
 			if (at < 0 && !bank.hasElsewhere(item) || at >= 0 && at < part.getWithin()) { continue; }
-			// The nearest slot not already holding one of the row, leaving the
-			// first alone: that is where the coins go.
+			// The nearest slot not already holding one of the row, leaving the first alone: that is where the
+			// coins go.
 			for (int free = 1; free < part.getWithin(); free++)
 			{
 				final int candidate = free;
@@ -185,7 +151,6 @@ public final class SetupProgress
 		return null;
 	}
 
-	/** Whether something that belongs in the bank is still in the bag. */
 	private static boolean putAway(SetupPart part, Bank bank, Set<Integer> carried)
 	{
 		final List<ItemRef> items = new ArrayList<>(part.getOrder());

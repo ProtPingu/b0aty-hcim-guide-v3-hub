@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.progress;
 
 import com.b0atyguide.data.Guide;
@@ -32,28 +9,11 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Which steps a player has ticked off.
- *
- * <p>Pure data plus the migration rule. Nothing here touches the client or
- * config, so all of it is testable without a game running -- which matters,
- * because this is the only part of the plugin that can destroy something the
- * player cannot get back. Public operations are synchronized: Swing toggles
- * checkboxes while the client thread auto-ticks and saves them. Exposed ID
- * sets are snapshots, never live views that can change during serialization.
- */
+/** Which steps a player has ticked off. */
 public class Progress
 {
 	private final Set<String> completed;
 
-	/**
-	 * The subset of {@link #completed} the player ticked one at a time.
-	 *
-	 * <p>Kept separately so that "complete this bank" is reversible without
-	 * destroying real work: un-completing a bank drops everything it ticked in
-	 * bulk and keeps everything the player had already ticked themselves. Press
-	 * the bank checkbox by accident and nothing is lost.
-	 */
 	private final Set<String> manual;
 
 	public Progress()
@@ -64,8 +24,7 @@ public class Progress
 	public Progress(Set<String> completed, Set<String> manual)
 	{
 		this.completed = new LinkedHashSet<>(completed);
-		// A manual id that is not completed is meaningless, and could only come
-		// from hand-edited config.
+		// A manual id that is not completed is meaningless, and could only come from hand-edited config.
 		this.manual = new LinkedHashSet<>(manual);
 		this.manual.retainAll(this.completed);
 	}
@@ -80,15 +39,7 @@ public class Progress
 		return Collections.unmodifiableSet(new LinkedHashSet<>(manual));
 	}
 
-	/**
-	 * Tick or untick every step in a section.
-	 *
-	 * <p>Completing marks nothing as manual. Un-completing keeps the steps the
-	 * player ticked individually, which is what makes an accidental press
-	 * harmless.
-	 *
-	 * @return true when anything changed
-	 */
+	/** Tick or untick every step in a section. */
 	public synchronized boolean setSectionComplete(Section section, boolean complete)
 	{
 		boolean changed = false;
@@ -157,15 +108,7 @@ public class Progress
 		manual.clear();
 	}
 
-	/**
-	 * Rewrite saved ids through the guide's migration map.
-	 *
-	 * <p>When an editor rewords a step its id changes, and without this a
-	 * player's tick silently vanishes. The map is applied transitively so
-	 * somebody returning after several releases still lands on the current id.
-	 *
-	 * @return how many ids were rewritten
-	 */
+	/** Rewrite saved ids through the guide's migration map. */
 	public synchronized int applyMigrations(Map<String, String> migrations)
 	{
 		if (migrations.isEmpty() || completed.isEmpty())
@@ -200,12 +143,6 @@ public class Progress
 		return changed;
 	}
 
-	/**
-	 * Walk a migration chain to the current id.
-	 *
-	 * <p>Bounded by the ids already visited, so a cycle in the map returns
-	 * rather than hanging the client on startup.
-	 */
 	private static String follow(Map<String, String> migrations, String id)
 	{
 		String current = id;
@@ -220,15 +157,7 @@ public class Progress
 		return current;
 	}
 
-	/**
-	 * Drop ticks for steps the guide no longer contains.
-	 *
-	 * <p>Run after {@link #applyMigrations}. A step that was deleted outright
-	 * is gone; keeping its id would let saved data grow without bound and would
-	 * make the completion counts wrong.
-	 *
-	 * @return how many stale ids were dropped
-	 */
+	/** Drop ticks for steps the guide no longer contains. */
 	public synchronized int prune(Guide guide)
 	{
 		final Set<String> known = new LinkedHashSet<>();

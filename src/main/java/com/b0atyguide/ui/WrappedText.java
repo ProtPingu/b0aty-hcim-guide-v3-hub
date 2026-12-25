@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.ui;
 
 import com.b0atyguide.look.Look;
@@ -35,28 +12,9 @@ import javax.swing.text.DefaultHighlighter;
 import javax.swing.text.Highlighter;
 import javax.swing.text.View;
 
-/**
- * Read-only text that genuinely reflows to whatever width it is given.
- *
- * <p>This replaces an HTML {@code JLabel}. An HTML label does not reflow to its
- * container -- the wrap width has to be baked into the markup -- and every way
- * of arriving at that number was wrong in a different way: a budget of guessed
- * component widths was simply inaccurate, measuring the container missed
- * Swing's default {@code <body>} margin, and neither survives a single
- * unbreakable token such as a URL, which forces the label wider than the
- * viewport and clips the whole row.
- *
- * <p>A wrapping {@code JTextArea} has none of those problems: it wraps to its
- * allocated width, breaks over-long words instead of overflowing, and supports
- * search highlighting through the standard {@link Highlighter} API rather than
- * by splicing markup around match offsets.
- */
+/** Read-only text that genuinely reflows to whatever width it is given. */
 class WrappedText extends JTextArea
 {
-	/**
-	 * Translucent, so the white text stays readable on top of it. A solid
-	 * highlight would need the foreground swapped too.
-	 */
 	private static final Highlighter.HighlightPainter MATCH_PAINTER =
 		new DefaultHighlighter.DefaultHighlightPainter(Look.fade(Look.BEAK, 120));
 
@@ -69,27 +27,17 @@ class WrappedText extends JTextArea
 		setOpaque(false);
 		setFocusable(false);
 		setBorder(null);
-		// A JTextArea carries its own margin on top of its border, so clearing
-		// the border alone still leaves the text inset from where it should sit.
+		// A JTextArea carries its own margin on top of its border, so clearing the border alone still leaves the
+		// text inset from where it should sit.
 		setMargin(new Insets(0, 0, 0, 0));
 		setForeground(foreground);
-		// A JTextArea reports a preferred width wide enough for its longest line
-		// until something constrains it. Zero here lets the parent's width win,
-		// and line wrapping then derives the height.
+		// A JTextArea reports a preferred width wide enough for its longest line until something constrains it.
 		setMinimumSize(new Dimension(0, 0));
 	}
 
 	private int wrapWidth;
 
-	/**
-	 * Say how wide this will be before it is laid out.
-	 *
-	 * <p>Asked for its height first, a text area answers for the width it has at
-	 * that moment, which is none for a bank only just opened: one line, and the
-	 * line below is then drawn on top of the rest.
-	 *
-	 * @return whether that is news
-	 */
+	/** Say how wide this will be before it is laid out. */
 	boolean setWrapWidth(int width)
 	{
 		if (width == wrapWidth) { return false; }
@@ -127,9 +75,8 @@ class WrappedText extends JTextArea
 			}
 			catch (BadLocationException e)
 			{
-				// Offsets come from this component's own text, so this cannot
-				// happen; if it somehow does, a missing highlight is not worth
-				// failing a render for.
+				// Offsets come from this component's own text, so this cannot happen; if it somehow does, a
+				// missing highlight is not worth failing a render for.
 				return;
 			}
 			at = haystack.indexOf(filter, at + filter.length());

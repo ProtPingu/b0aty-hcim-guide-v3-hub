@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
 import com.b0atyguide.data.QuestHelperSteps;
@@ -34,19 +11,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The immutable guide data behind item rings, indexed once per selected step.
- *
- * <p>A WidgetItemOverlay is called for every visible slot on every frame. Walking
- * every requirement and its alternate item IDs for each slot multiplied the same
- * work by the bank's size and frame rate. Only the selected instruction/step can
- * change this membership; inventory quantities and config remain live decisions
- * in the overlay. Identity matters: two branches may share text and coordinates
- * but ask for different items.
- */
+/** The immutable guide data behind item rings, indexed once per selected step. */
 final class ItemHighlightTargets
 {
-	/** Ringed, with nothing said about what to do. Never null, so a ring can be told from none. */
+	/** Ringed, with nothing said about what to do. */
 	static final String NO_WORD = "";
 
 	private QuestHelperSteps.Instruction instruction;
@@ -64,8 +32,7 @@ final class ItemHighlightTargets
 			quest.clear();
 			if (selected != null)
 			{
-				// Scenery icons can represent rewards. Only resolved interaction
-				// operands belong on inventory slots.
+				// Scenery icons can represent rewards.
 				put(quest, selected.getInventoryHighlightIds(), NO_WORD);
 				for (Map.Entry<String, List<Integer>> label : selected.getInventoryLabels().entrySet())
 				{
@@ -84,7 +51,7 @@ final class ItemHighlightTargets
 		return used.get(itemId);
 	}
 
-	/** "Drop" or "Sell", or null. Separate: a finished recipe stops ringing its inputs. */
+	/** "Drop" or "Sell", or null. */
 	String partWord(Step selected, int itemId)
 	{
 		select(selected);
@@ -124,7 +91,6 @@ final class ItemHighlightTargets
 		for (ItemRef item : selected.getDrops()) { put(parted, item.getIds(), "Drop"); }
 	}
 
-	/** What can be done to an item already in the bag, and the menu's word for it. */
 	private static final Map<String, String> CLICKS = new HashMap<>();
 	static
 	{
@@ -137,13 +103,7 @@ final class ItemHighlightTargets
 		CLICKS.put("using", "Use");
 	}
 
-	/**
-	 * The first thing the sentence says that can be done to an item in the bag.
-	 *
-	 * <p>Not simply its first word: "Take Leather Gloves on the table & wield"
-	 * went on saying "Take" over gloves already taken. A sentence that names no
-	 * such verb, "Make 4 regular Birdhouses", means the item is to be used.
-	 */
+	/** The first thing the sentence says that can be done to an item in the bag. */
 	static String wordFor(String text)
 	{
 		for (String word : text.toLowerCase(java.util.Locale.ROOT).split("[^a-z]+"))

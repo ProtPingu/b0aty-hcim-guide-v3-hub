@@ -1,40 +1,11 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.data;
 
 import java.util.Collections;
 import java.util.List;
 import net.runelite.api.coords.WorldPoint;
 
-/**
- * What the game shows once a step is done, read off the guide text by hand.
- *
- * <p>For steps no quest, diary or shopping list can vouch for: "go down the
- * stairs", "talk to Sanfew", "kill a chicken". Everything given has to happen
- * while the step is the current one.
- */
+/** What the game shows once a step is done, read off the guide text by hand. */
 public final class DoneWhen
 {
 	/** Npcs to kill, any of the names counting. */
@@ -53,7 +24,6 @@ public final class DoneWhen
 	{
 		private String skill;
 		private int amount;
-		/** Counted from where it stood when the step began, not from nought. */
 		private boolean gained;
 
 		public String getSkill() { return skill; }
@@ -69,9 +39,7 @@ public final class DoneWhen
 		private String kind;
 		private int id;
 		private int value;
-		/** One bit of the value instead of the whole of it, as the achievement diaries are kept. */
 		private Integer bit;
-		/** For what counts down, or has one right setting among several. */
 		private Integer below;
 
 		public boolean isVarbit() { return "varbit".equals(kind); }
@@ -185,29 +153,19 @@ public final class DoneWhen
 	private List<ItemRef> gone;
 	private Xp xp;
 	private Var var;
-	/** All of these, where one value does not tell the whole of it. */
 	private List<Var> vars;
-	/** Any one of these, where the step lets the player choose. */
 	private List<Var> anyVars;
-	/** Several skills at once. */
 	private List<Xp> xps;
-	/** Carried and banked together; the bank has to have been seen. */
 	private List<ItemRef> owned;
-	/** None carried and none in the bank: "all Gold Ore". */
 	private List<ItemRef> noneLeft;
-	/** Nothing but these in the bag. */
 	private List<ItemRef> only;
 	private Did did;
 	private Room room;
 	private Boost boost;
-	/** Places to have been in and to have gone from. */
 	private List<List<Integer>> left;
-	/** No free slot in the bag. */
 	private boolean full;
-	/** Judged once the shop is closed, where how many to buy is the player's to say. */
 	private boolean shut;
 	private boolean house;
-	/** The bank is open: all that "Bank anywhere" asks. */
 	private boolean bank;
 
 	public boolean hasPlace() { return at != null && !at.isEmpty(); }

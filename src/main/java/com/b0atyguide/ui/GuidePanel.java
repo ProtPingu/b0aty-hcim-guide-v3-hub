@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.ui;
 
 import com.b0atyguide.data.Episode;
@@ -70,34 +47,22 @@ import net.runelite.client.util.LinkBrowser;
 import net.runelite.client.ui.PluginPanel;
 
 /**
- * The side panel: where you are, a search box, and every bank as a stretch of
- * route that folds open into its steps.
- *
- * <p>All 236 sections are built, because a header is three components and
- * hiding the tail behind "176 more banks" made the guide unusable past bank 54.
- * The expensive part is the ~2,900 step rows, and those are built per section on
- * first expand.
+ * The side panel: where you are, a search box, and every bank as a stretch of route that folds open into its
+ * steps.
  */
 @Slf4j
 public class GuidePanel extends PluginPanel
 {
-	/**
-	 * Typing rebuilds the whole list, so filtering waits for a pause rather than
-	 * running per keystroke. 250ms is below the threshold where the box feels
-	 * unresponsive and well above a fast typist's inter-key gap.
-	 */
 	private static final int SEARCH_DEBOUNCE_MS = 250;
 
 	private static final int FOOTER_SIZE = 12;
 	private static final LineIcon PICK = new LineIcon(LineIcon.Kind.DOWN, 14, Look.ICE);
 	private static final LineIcon PICKING = new LineIcon(LineIcon.Kind.UP, 14, Look.ICE);
 
-	/** Below this, a search narrows nothing and only costs a rebuild. */
 	private static final int MIN_SEARCH_LENGTH = 2;
 
 	private final JPanel listPanel = new ScrollableColumn();
 	private final JTextField searchField = new JTextField();
-	/** The bank you are in, which opens the list of all of them. */
 	private final Slab where = new Slab(new BorderLayout(8, 0), null);
 	private final JLabel bankLabel = new JLabel();
 	private final JLabel stepLabel = new JLabel();
@@ -106,14 +71,9 @@ public class GuidePanel extends PluginPanel
 	private final SlideBar slideBar = new SlideBar();
 	private final JLabel whereIcon = new JLabel(PICK);
 
-	/** The steps, or the list of banks while one is being picked. */
 	private final JPanel middle = new JPanel(new BorderLayout());
 	private BankPicker picker;
 
-	/**
-	 * "Watch episode 4", pointing at the video the current bank appears in.
-	 * Hidden until a step is current, since it has nothing to point at.
-	 */
 	private final JLabel episodeLink = new JLabel();
 	private Runnable onShortestPath;
 
@@ -132,10 +92,6 @@ public class GuidePanel extends PluginPanel
 		});
 	}
 
-	/**
-	 * "Guide updated 31 Aug 2026". The guide ships with the plugin, so this is
-	 * the one honest signal of how current the content is.
-	 */
 	private final JLabel updatedLabel = new JLabel();
 
 	private static final DateTimeFormatter REVISION_FORMAT =
@@ -156,14 +112,12 @@ public class GuidePanel extends PluginPanel
 	private BooleanSupplier collapseCompleted;
 	private Step currentStep;
 
-	/** The video behind {@link #episodeLink}; null when there is none. */
 	private String episodeUrl;
 	private String currentSectionId;
 	private String filter = "";
 
 	private final List<SectionPanel> sectionPanels = new ArrayList<>();
 
-	/** Null in the layout tests, which have no injector. */
 	private SectionImages images;
 	private BooleanSupplier showImages;
 	private BooleanSupplier showFeatures;
@@ -186,10 +140,9 @@ public class GuidePanel extends PluginPanel
 		listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
 		listPanel.setBackground(Look.NIGHT);
 
-		// The scroll pane's view has to be the Scrollable one, or
-		// getScrollableTracksViewportWidth() is never consulted and the viewport
-		// sizes the content to its preferred width instead -- which is exactly
-		// what pushed rows past the sidebar and clipped them.
+		// The scroll pane's view has to be the Scrollable one, or getScrollableTracksViewportWidth() is never
+		// consulted and the viewport sizes the content to its preferred width instead -- which is exactly what
+		// pushed rows past the sidebar and clipped them.
 		final ScrollableColumn wrapper = new ScrollableColumn();
 		wrapper.setLayout(new BorderLayout());
 		wrapper.setBackground(Look.NIGHT);
@@ -205,15 +158,7 @@ public class GuidePanel extends PluginPanel
 		scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 		ScrollableColumn.slim(scrollPane);
 
-		// Step text wraps, so every row's height is derived from the width it
-		// is given. Rows are built the first time a bank is expanded, and on a
-		// fresh client that happens before the sidebar has been laid out --
-		// they size themselves against a width of zero and come out jumbled
-		// until something forces a second pass, which is why collapsing and
-		// re-expanding "fixed" it.
-		//
-		// Re-laying out the built rows whenever the viewport width changes
-		// catches that first real width, and the drag-to-resize case with it.
+		// Step text wraps, so every row's height is derived from the width it is given.
 		scrollPane.getViewport().addComponentListener(new ComponentAdapter()
 		{
 			private int lastWidth = -1;
@@ -241,26 +186,11 @@ public class GuidePanel extends PluginPanel
 		add(middle, BorderLayout.CENTER);
 	}
 
-	/**
-	 * A link out to the guide this plugin renders.
-	 *
-	 * <p>The panel shows step text and screenshots, not the wiki's own tables,
-	 * notes and talk page -- and the guide is edited constantly, so the source
-	 * is worth one obvious click rather than a search.
-	 */
 	private JLabel buildWikiLink()
 	{
 		return GuideLinks.link("Wiki guide", WIKI_URL, WIKI_URL);
 	}
 
-	/**
-	 * Point the episode link at the video covering the current bank.
-	 *
-	 * <p>The guide is a series of videos as much as a list of steps, and a
-	 * player stuck on a bank often wants to watch that part rather than read it
-	 * again -- which is why the episodes are worth keeping rather than being
-	 * dropdown decoration.
-	 */
 	private void updateEpisodeLink(Step current)
 	{
 		final Section section = progress == null ? null : progress.sectionOf(guide, current);
@@ -290,14 +220,6 @@ public class GuidePanel extends PluginPanel
 		episodeLink.setVisible(true);
 	}
 
-	/**
-	 * Say when the wiki page this was built from was last edited.
-	 *
-	 * <p>The date of the revision, not of the build. Updates are manual, so a
-	 * player deserves to know whether they are reading last week's guide or
-	 * last quarter's, and the build date would claim freshness the content
-	 * does not have.
-	 */
 	private void updateRevisionLabel()
 	{
 		final String iso = guide == null ? null : guide.getSourceRevisionAt();
@@ -317,8 +239,7 @@ public class GuidePanel extends PluginPanel
 		}
 		catch (DateTimeParseException e)
 		{
-			// A date we cannot read is worse than none: it would be a wrong
-			// claim about how current the guide is.
+			// A date we cannot read is worse than none: it would be a wrong claim about how current the guide is.
 			log.debug("unreadable revision date {}", iso, e);
 			updatedLabel.setVisible(false);
 		}
@@ -350,7 +271,6 @@ public class GuidePanel extends PluginPanel
 		return header;
 	}
 
-	/** The bank and the step in it, which is also the button for going somewhere else. */
 	private JPanel buildWhere()
 	{
 		where.setAlignmentX(LEFT_ALIGNMENT);
@@ -382,7 +302,6 @@ public class GuidePanel extends PluginPanel
 		return where;
 	}
 
-	/** Links and credits: wanted now and then, so out of the way of the route. */
 	private JPanel buildFooter()
 	{
 		final JPanel footer = new JPanel();
@@ -428,8 +347,7 @@ public class GuidePanel extends PluginPanel
 		searchField.setMaximumSize(
 			new Dimension(Integer.MAX_VALUE, searchField.getPreferredSize().height));
 
-		// Debounced: filtering 2,900 steps on every keystroke is what made the
-		// search feel like it was hanging.
+		// Debounced: filtering 2,900 steps on every keystroke is what made the search feel like it was hanging.
 		searchField.getDocument().addDocumentListener(new DocumentListener()
 		{
 			@Override
@@ -521,7 +439,6 @@ public class GuidePanel extends PluginPanel
 		buildSections();
 	}
 
-	/** Keep the controls at the top in step with the configured body size. */
 	private void applyHeaderFonts()
 	{
 		final int size = fontSize.getAsInt();
@@ -531,23 +448,18 @@ public class GuidePanel extends PluginPanel
 		percentLabel.setFont(Look.bold(size - 2));
 		searchField.setFont(Look.font(size - 1));
 
-		// Fixed height, so its maximum has to be recomputed whenever the font
-		// changes or BoxLayout stretches it.
+		// Fixed height, so its maximum has to be recomputed whenever the font changes or BoxLayout stretches it.
 		searchField.setMaximumSize(
 			new Dimension(Integer.MAX_VALUE, searchField.getPreferredSize().height));
 	}
 
-	/**
-	 * Build all 236 sections once and add them all. Filtering then only toggles
-	 * visibility, so typing never allocates a Swing component.
-	 */
 	private void buildSections()
 	{
 		listPanel.removeAll();
 		sectionPanels.clear();
 
-		// Above the banks so it scrolls away, rather than in the header where
-		// it would cost height for the rest of the run.
+		// Above the banks so it scrolls away, rather than in the header where it would cost height for the rest of
+		// the run.
 		if (showFeatures != null && showFeatures.getAsBoolean())
 		{
 			listPanel.add(new FeaturesPanel(fontSize, onFeaturesDismissed, true));
@@ -568,10 +480,7 @@ public class GuidePanel extends PluginPanel
 		updateStatus();
 	}
 
-	/**
-	 * Expand the first {@code count} banks. Exists so the layout tests can get
-	 * real step rows in front of a layout pass; nothing expands on its own.
-	 */
+	/** Expand the first {@code count} banks. */
 	public void expandForTest(int count)
 	{
 		for (int i = 0; i < Math.min(count, sectionPanels.size()); i++)
@@ -593,11 +502,6 @@ public class GuidePanel extends PluginPanel
 		return null;
 	}
 
-	/**
-	 * A header click means "open this bank" normally, but during a search it
-	 * means "take me there": the search is cleared so the bank appears in its
-	 * real context, which a filtered list cannot show.
-	 */
 	private void onHeaderClicked(SectionPanel panel)
 	{
 		if (filter.isEmpty())
@@ -610,15 +514,7 @@ public class GuidePanel extends PluginPanel
 		scrollTo(panel);
 	}
 
-	/**
-	 * Releases what the panel holds when the plugin is turned off.
-	 *
-	 * <p>The panel outlives {@code shutDown()} until Swing drops it, and a
-	 * pending search would otherwise fire its debounce against a sidebar the
-	 * player can no longer see. The guide and the callbacks go with it: they
-	 * reach back into the plugin, and the plugin can be re-enabled without the
-	 * client restarting.
-	 */
+	/** Releases what the panel holds when the plugin is turned off. */
 	public void deinit()
 	{
 		searchTimer.stop();
@@ -700,7 +596,6 @@ public class GuidePanel extends PluginPanel
 		return null;
 	}
 
-	/** Where a row is in the list, or null when it is folded away or filtered out. */
 	private Rectangle placeOf(StepRow row)
 	{
 		final Component view = scrollPane.getViewport().getView();
@@ -714,7 +609,6 @@ public class GuidePanel extends PluginPanel
 		return place != null && scrollPane.getViewport().getViewRect().intersects(place);
 	}
 
-	/** Bring the step you are on into view, with what comes after it, if it is not all there. */
 	private void showRow(Step step)
 	{
 		SwingUtilities.invokeLater(() ->
@@ -731,21 +625,11 @@ public class GuidePanel extends PluginPanel
 		});
 	}
 
-	/**
-	 * Put a bank's header at the very top of the viewport.
-	 *
-	 * <p>Not scrollRectToVisible: that only guarantees the rectangle is *on
-	 * screen*, so a section already partly visible does not move, and one near
-	 * the end of the list stops wherever the content runs out. Setting the view
-	 * position says exactly where to land.
-	 */
 	private void scrollTo(SectionPanel panel)
 	{
 		SwingUtilities.invokeLater(() ->
 		{
-			// Expanding a section changes the geometry this depends on, and
-			// revalidate() only schedules that work. Force it first, or the
-			// offset is computed against the previous layout.
+			// Expanding a section changes the geometry this depends on, and revalidate() only schedules that work.
 			scrollPane.validate();
 
 			final JViewport viewport = scrollPane.getViewport();
@@ -793,17 +677,6 @@ public class GuidePanel extends PluginPanel
 		applyFilter();
 	}
 
-	/**
-	 * When finishing a bank moves the current step into the next one, bring that
-	 * bank to the top.
-	 *
-	 * <p>Only on a change of bank. Doing it on every tick would drag the list out
-	 * from under someone working through a bank by hand, and the completed bank
-	 * collapsing shifts everything below it anyway -- which is what made the
-	 * scroll position look random.
-	 *
-	 * @return whether it did
-	 */
 	private boolean followCurrentSection(Step current)
 	{
 		if (!filter.isEmpty())
@@ -834,9 +707,8 @@ public class GuidePanel extends PluginPanel
 	private void applyFilter()
 	{
 		String next = searchField.getText().trim().toLowerCase(Locale.ROOT);
-		// A single character matches almost every bank, so filtering on it costs
-		// a full rebuild to show you the whole guide again. Treat it as no
-		// filter until there is enough to narrow anything.
+		// A single character matches almost every bank, so filtering on it costs a full rebuild to show you the
+		// whole guide again.
 		if (next.length() < MIN_SEARCH_LENGTH)
 		{
 			next = "";
@@ -880,13 +752,6 @@ public class GuidePanel extends PluginPanel
 		stepLabel.setText("Step " + at + " of " + section.getSteps().size());
 	}
 
-	/**
-	 * Show the sections that match and hide the rest.
-	 *
-	 * <p>No components are created or destroyed here -- that is the difference
-	 * between this and the previous version, which rebuilt the whole list on
-	 * every keystroke.
-	 */
 	private void refilter()
 	{
 		if (guide == null)

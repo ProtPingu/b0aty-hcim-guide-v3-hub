@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.ui;
 
 import com.b0atyguide.data.Step;
@@ -53,12 +30,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
-/**
- * One step: a checkbox, the guide's text verbatim, and whatever the pipeline
- * could attach to it.
- *
- * <p>The text is never rewritten. What the wiki says is what the player reads.
- */
+/** One step: a checkbox, the guide's text verbatim, and whatever the pipeline could attach to it. */
 class StepRow extends JPanel
 {
 	private static final Icon CHECKED_ICON = new StopIcon(Stop.DONE);
@@ -66,13 +38,11 @@ class StepRow extends JPanel
 	private static final Icon BULK_ICON = new StopIcon(Stop.BULK);
 	private static final Icon HERE_ICON = new StopIcon(Stop.HERE);
 
-	/** Puts the first stop under the ring of the bank's header. */
 	private static final int LEFT_PAD = 8;
 	private static final int RIGHT_PAD = 8;
 	private static final int DEPTH_INDENT = 12;
 	private static final int ROUTE_X = LEFT_PAD + StopIcon.SIZE / 2;
 	private static final int ARC = 12;
-	/** Larger, and the two buttons no longer fit next to each other. */
 	private static final int MOST_BUTTON_FONT = 12;
 
 	private final Step step;
@@ -85,14 +55,11 @@ class StepRow extends JPanel
 	private boolean current;
 	private boolean first;
 	private boolean last;
-	/** Off in a search, where the rows are not one after another. */
 	private final boolean onRoute;
-	/** The middle of this row's stop. */
 	private final int stopY;
 	private final int fontSize;
 	private final Runnable onDone;
 	private Runnable onRouteAsked;
-	/** The buttons, and what came of the last one. */
 	private JPanel foot;
 	private WrappedText status;
 
@@ -120,8 +87,8 @@ class StepRow extends JPanel
 		checkBox.setOpaque(false);
 		checkBox.setBorderPainted(false);
 		checkBox.setFocusPainted(false);
-		// A JCheckBox has its own margin around the icon; without clearing it the
-		// box drifts right as the font grows.
+		// A JCheckBox has its own margin around the icon; without clearing it the box drifts right as the font
+		// grows.
 		checkBox.setMargin(new Insets(0, 0, 0, 0));
 		checkBox.setIcon(UNCHECKED_ICON);
 		checkBox.setSelectedIcon(CHECKED_ICON);
@@ -134,10 +101,8 @@ class StepRow extends JPanel
 		textArea.setFont(font);
 		textArea.highlightMatches(filter);
 
-		// The checkbox must sit on the first line of the text, not float in the
-		// middle of a row whose height depends on how many lines that step wraps
-		// to. NORTH pins it to the top; the inset centres it on the first line
-		// and is derived from the font, so it stays put at any size.
+		// The checkbox must sit on the first line of the text, not float in the middle of a row whose height
+		// depends on how many lines that step wraps to.
 		final JPanel checkHolder = new JPanel(new BorderLayout());
 		checkHolder.setOpaque(false);
 		checkHolder.setBorder(
@@ -159,9 +124,7 @@ class StepRow extends JPanel
 			body.add(detailArea);
 		}
 
-		// A handful of steps link to a timestamped video or an image of what the
-		// step means. The wiki renders them as links, so the panel should too
-		// rather than dropping them.
+		// A handful of steps link to a timestamped video or an image of what the step means.
 		for (JLabel link : buildLinks(fontSize))
 		{
 			link.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -171,14 +134,7 @@ class StepRow extends JPanel
 		add(checkHolder, BorderLayout.WEST);
 		add(body, BorderLayout.CENTER);
 
-		// The whole row is the click target. A 13px box is a fiddly thing to hit
-		// two thousand times, and there is nothing else a click on a step could
-		// reasonably mean.
-		//
-		// Swing delivers a click to the deepest component that has listeners, and
-		// it does not bubble, so the handler goes on every child that could be
-		// under the cursor -- but never on the checkbox, which has its own and
-		// would otherwise toggle twice.
+		// The whole row is the click target.
 		final MouseAdapter rowMouse = new MouseAdapter()
 		{
 			@Override
@@ -186,8 +142,8 @@ class StepRow extends JPanel
 			{
 				if (SwingUtilities.isRightMouseButton(e))
 				{
-					// Targeting a step you have not reached yet is still useful,
-					// so it keeps a home rather than disappearing.
+					// Targeting a step you have not reached yet is still useful, so it keeps a home rather than
+					// disappearing.
 					onSelect.accept(step);
 					return;
 				}
@@ -203,8 +159,8 @@ class StepRow extends JPanel
 			@Override
 			public void mouseExited(MouseEvent e)
 			{
-				// Moving between the row's own children fires an exit; the
-				// pointer has only really left when it is over none of them.
+				// Moving between the row's own children fires an exit; the pointer has only really left when it is
+				// over none of them.
 				setHovered(getMousePosition(true) != null);
 			}
 		};
@@ -222,14 +178,6 @@ class StepRow extends JPanel
 		applyCompletionStyle();
 	}
 
-	/**
-	 * Links the step carries: an explicit URL, or a bare YouTube id.
-	 *
-	 * <p>Only hosts the panel is willing to open produce a label. These come
-	 * from a wiki page anyone can edit, and a link opens the player's browser
-	 * wherever it points -- a stricter problem than an image, which is only
-	 * shown.
-	 */
 	private List<JLabel> buildLinks(int fontSize)
 	{
 		final List<JLabel> links = new ArrayList<>();
@@ -265,7 +213,6 @@ class StepRow extends JPanel
 		repaint();
 	}
 
-	/** Vertical offset that centres the check icon on the first line of text. */
 	private int firstLineOffset(Font font)
 	{
 		final int lineHeight = getFontMetrics(font).getHeight();
@@ -277,10 +224,6 @@ class StepRow extends JPanel
 		return LEFT_PAD + (step.getDepth() - 1) * DEPTH_INDENT;
 	}
 
-	/**
-	 * The dimmed second line of a step: what it points at, how to answer the
-	 * dialogue, and what it asks you to carry. Only the parts that apply.
-	 */
 	private String buildDetail()
 	{
 		final List<String> parts = new ArrayList<>();
@@ -288,8 +231,8 @@ class StepRow extends JPanel
 		final Target target = step.getTarget();
 		if (target != null && target.isHighlightable())
 		{
-			// A leading tilde marks a name the guide's wording implied but the
-			// wiki never confirmed, so the reader knows not to trust it blindly.
+			// A leading tilde marks a name the guide's wording implied but the wiki never confirmed, so the reader
+			// knows not to trust it blindly.
 			parts.add((target.isWikiBacked() ? "" : "~") + target.getName());
 		}
 
@@ -329,7 +272,6 @@ class StepRow extends JPanel
 		return String.join(" · ", parts);
 	}
 
-	/** The guide's {@code (3,1)} chat options, as {@code chat 3-1}. */
 	private String describeDialogue()
 	{
 		final StringBuilder chat = new StringBuilder("chat ");
@@ -355,9 +297,8 @@ class StepRow extends JPanel
 		textArea.setForeground(complete ? Look.PAST : Look.SNOW);
 		if (detailArea != null) { detailArea.setForeground(complete ? Look.PAST : Look.MIST); }
 
-		// A step ticked by "complete bank" is drawn hollow, so an accidental
-		// bulk tick stays visibly different from work the player ticked off
-		// themselves -- which is the whole point of remembering the difference.
+		// A step ticked by "complete bank" is drawn hollow, so an accidental bulk tick stays visibly different
+		// from work the player ticked off themselves -- which is the whole point of remembering the difference.
 		checkBox.setSelectedIcon(manual ? CHECKED_ICON : BULK_ICON);
 		checkBox.setRolloverSelectedIcon(manual ? CHECKED_ICON : BULK_ICON);
 		checkBox.setToolTipText(complete && !manual
@@ -408,7 +349,6 @@ class StepRow extends JPanel
 		repaint();
 	}
 
-	/** The step you are on opens up, so its buttons are where you are reading. */
 	private void showActions()
 	{
 		if (foot != null) { return; }
@@ -489,10 +429,6 @@ class StepRow extends JPanel
 
 	private enum Stop { AHEAD, HERE, DONE, BULK }
 
-	/**
-	 * A stop on the route: open ahead of you, the penguin where you are, and
-	 * filled behind you. One ticked with its whole bank is only outlined.
-	 */
 	private static final class StopIcon implements Icon
 	{
 		private static final int SIZE = 18;

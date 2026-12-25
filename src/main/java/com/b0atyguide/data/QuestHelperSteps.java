@@ -1,28 +1,5 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * Copyright (c) 2020, Zoinkwiz and Twinkle (cyclic-widget solver)
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
+// Copyright (c) 2020, Zoinkwiz and Twinkle (cyclic-widget solver)
 package com.b0atyguide.data;
 
 import com.google.gson.annotations.SerializedName;
@@ -34,15 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/**
- * Quest Helper's instructions for one quest, keyed by that quest's own progress
- * value.
- *
- * <p>The guide advances a quest a step or two in passing rather than doing it in
- * one sitting, so a player following it needs to know what the next step of the
- * quest is at whatever value they are at. Reading the quest's varbit gives that
- * directly.
- */
+/** Quest Helper's instructions for one quest, keyed by that quest's own progress value. */
 public class QuestHelperSteps
 {
 	public static class Var
@@ -75,7 +44,6 @@ public class QuestHelperSteps
 
 	public static class Instruction
 	{
-		/** How deep a conditional may nest before this stops following it. */
 		private static final int MAX_NESTING = 8;
 
 		private String kind;
@@ -103,32 +71,13 @@ public class QuestHelperSteps
 		private Requirement when;
 		private List<Instruction> whenIn;
 
-		/**
-		 * Whether every match counts, not only the one where the step points.
-		 *
-		 * <p>Quest Helper's own {@code allowMultipleHighlights} /
-		 * {@code showAllInArea}. The kitten could be in any of the Lumberyard
-		 * crates, and marking the nearest one is no help at all -- while the
-		 * Lumberyard ladder is one of many with the same id across Varrock and
-		 * marking all of them is no help either. The flag is which of the two
-		 * this is, and it is quest-helper's answer, not a guess.
-		 */
+		/** Whether every match counts, not only the one where the step points. */
 		public boolean isSpread()
 		{
 			return spread;
 		}
 
-		/**
-		 * The dialogue options Quest Helper says to pick, by their words.
-		 *
-		 * <p>The words, not the position. Quest Helper highlights whichever
-		 * visible option says one of these, at any point in the conversation,
-		 * which is why it never loses its place -- while counting has to be
-		 * right about every answer before this one to be right about this one.
-		 *
-		 * <p>A set rather than a sequence: an option is the right option
-		 * whenever it is on screen.
-		 */
+		/** The dialogue options Quest Helper says to pick, by their words. */
 		public List<String> getDialogue()
 		{
 			return dialogue == null ? Collections.emptyList() : dialogue;
@@ -139,19 +88,7 @@ public class QuestHelperSteps
 			return dialogueRules == null ? Collections.emptyList() : dialogueRules;
 		}
 
-		/**
-		 * Options Quest Helper relabels to say where they lead.
-		 *
-		 * <p>"I'll help you. (side with Hazeel)" against "I won't help you.
-		 * (side with Ceril)": both are on screen at once and they take the
-		 * quest in opposite directions, so the words alone cannot say which one
-		 * this route wants. The build reads the guide's own bracket -- "Start
-		 * Hazeel Cult [Side with Hazeel]" -- and puts the matching options into
-		 * {@link #getDialogue()}, which is what the highlighter looks at.
-		 *
-		 * <p>Kept here as well so the losing option is still explainable rather
-		 * than merely absent.
-		 */
+		/** Options Quest Helper relabels to say where they lead. */
 		public List<Choice> getChoices()
 		{
 			return choices == null ? Collections.emptyList() : choices;
@@ -175,24 +112,13 @@ public class QuestHelperSteps
 			}
 		}
 
-		/**
-		 * An item to draw over the thing this step names, or 0.
-		 *
-		 * <p>Quest Helper's own way of saying "use this on that": the sprite
-		 * goes on the npc and the item lights up in the inventory. It is the
-		 * clearest instruction the plugin gives, and it says it 918 times.
-		 */
+		/** An item to draw over the thing this step names, or 0. */
 		public List<Integer> getInventoryHighlightIds()
 		{
 			return inventoryHighlightIds == null ? Collections.emptyList() : inventoryHighlightIds;
 		}
 
-		/**
-		 * What to do with the ringed items, "Use" or "Read", by the item.
-		 *
-		 * <p>Only where Quest Helper's sentence says so. An item missing from
-		 * here is ringed without a word rather than with a guessed one.
-		 */
+		/** What to do with the ringed items, "Use" or "Read", by the item. */
 		public Map<String, List<Integer>> getInventoryLabels()
 		{
 			return inventoryLabels == null ? Collections.emptyMap() : inventoryLabels;
@@ -209,15 +135,7 @@ public class QuestHelperSteps
 			return icon != null && icon >= 0;
 		}
 
-		/**
-		 * The branches this instruction has that turn on where the player is.
-		 *
-		 * <p>A Quest Helper ConditionalStep returns the first branch whose
-		 * conditions hold, and a third of all its branch conditions are a bare
-		 * zone -- "are you upstairs in the Lumberyard yet". A zone is a box, so
-		 * that question can be answered here exactly, without any of the
-		 * condition engine this plugin does not reproduce.
-		 */
+		/** The branches this instruction has that turn on where the player is. */
 		public Requirement getWhen() { return when; }
 
 		public List<Instruction> getWhenIn()
@@ -225,17 +143,7 @@ public class QuestHelperSteps
 			return whenIn == null ? Collections.emptyList() : whenIn;
 		}
 
-		/**
-		 * This instruction, or the branch whose condition holds right now.
-		 *
-		 * <p>In declaration order, first match wins -- Quest Helper's own rule,
-		 * applied to the branches whose conditions can be answered exactly.
-		 * Without it the guide kept saying "search the crates" after the player
-		 * had the kitten in hand.
-		 *
-		 * @param at where the player is standing, or null
-		 * @param held item id to how many are carried, inventory and worn
-		 */
+		/** This instruction, or the branch whose condition holds right now. */
 		public Instruction now(WorldPoint at, Map<Integer, Integer> held, Vars vars)
 		{
 			return now(at, held, vars, 0);
@@ -254,9 +162,8 @@ public class QuestHelperSteps
 			{
 				if (branch.when != null && branch.when.holds(at, held, vars))
 				{
-					// Keep uncertainty from ANY ancestor, even when its nested
-					// child looks unconditional in isolation. Display can still
-					// offer that hint; automatic completion cannot trust it.
+					// Keep uncertainty from ANY ancestor, even when its nested child looks unconditional in
+					// isolation.
 					return branch.conditional ? null : branch.confirmedPanel(at, held, vars, depth + 1);
 				}
 			}
@@ -264,9 +171,8 @@ public class QuestHelperSteps
 		}
 
 		/**
-		 * The same, but trusting a choice all of whose branches are here and turn only on where the player is and
-		 * what the game keeps: "Go back to Sir Amik" varies by the floor of the castle and by nothing else. Only to
-		 * be asked once the quest's own number has moved on.
+		 * The same, but trusting a choice all of whose branches are here and turn only on where the player is
+		 * and what the game keeps: "Go back to Sir Amik" varies by the floor of the castle and by nothing else.
 		 */
 		public Integer plainPanel(WorldPoint at, Map<Integer, Integer> held, Vars vars)
 		{
@@ -294,17 +200,6 @@ public class QuestHelperSteps
 				&& getWhenIn().stream().allMatch(branch -> branch.when != null && branch.when.isPlain());
 		}
 
-		/**
-		 * A chosen branch may be a conditional in its own right.
-		 *
-		 * <p>Quest Helper nests them freely -- a ConditionalStep handed to a
-		 * ConditionalStep -- and 450 of the shipped branch sets sit inside
-		 * another. Stopping at the first level answered those with the outer
-		 * default, which for 79 of them carries no guidance at all.
-		 *
-		 * <p>Depth-limited because the data is generated: a cycle in it would
-		 * otherwise be a hang rather than a wrong answer.
-		 */
 		private Instruction now(WorldPoint at, Map<Integer, Integer> held, Vars vars,
 			int depth)
 		{
@@ -322,16 +217,7 @@ public class QuestHelperSteps
 			return this;
 		}
 
-		/**
-		 * What this step of the quest needs in hand.
-		 *
-		 * <p>Quest Helper hands its item requirements to the individual step
-		 * that needs them, and rings those in the player's inventory. The build
-		 * used to take only the per-quest list, so a player halfway through was
-		 * shown the whole shopping list or nothing at all.
-		 *
-		 * <p>Empty is the normal case: two thirds of the slots need nothing.
-		 */
+		/** What this step of the quest needs in hand. */
 		public List<Need> getItems()
 		{
 			return items == null ? Collections.emptyList() : items;
@@ -369,13 +255,7 @@ public class QuestHelperSteps
 			return point == null ? Collections.emptyList() : point;
 		}
 
-		/**
-		 * Parts of an open interface to mark for this step.
-		 *
-		 * <p>While a menu is up there is nothing in the world to outline, so
-		 * this is the whole of the guidance: which tool to click on the cannon,
-		 * which line of the multi-skill menu, which slot of the shop.
-		 */
+		/** Parts of an open interface to mark for this step. */
 		public List<WidgetMark> getWidgets()
 		{
 			return widgets == null ? Collections.emptyList() : widgets;
@@ -391,44 +271,19 @@ public class QuestHelperSteps
 			return widgetPuzzles == null ? Collections.emptyList() : widgetPuzzles;
 		}
 
-		/**
-		 * Where this comes in the quest, in Quest Helper's own order.
-		 *
-		 * <p>Its {@code getPanels()} -- the sidebar the player reads down -- is
-		 * the only statement in the whole file of what order a quest's steps
-		 * happen in. The progress value is too coarse (Sheep Herder has three
-		 * values for a dozen actions) and a conditional's branches are ordered
-		 * most-specific-first, which is not the same as first-to-last.
-		 *
-		 * <p>Null where the quest lists no panels, which is two of them.
-		 */
+		/** Where this comes in the quest, in Quest Helper's own order. */
 		public Integer getPanel()
 		{
 			return panel;
 		}
 
-		/**
-		 * Tiles Quest Helper marks on the floor for this step.
-		 *
-		 * <p>Its {@code addTileMarker}: the safespot to stand on, the square to
-		 * drop the pet rock, the three tiles that are safe in Tarn's lair. For a
-		 * step whose whole instruction is "stand here" they are the only thing
-		 * on screen -- there is no npc and no scenery to outline -- so without
-		 * them the guide draws a line to a room and then goes quiet.
-		 */
+		/** Tiles Quest Helper marks on the floor for this step. */
 		public List<List<Integer>> getTiles()
 		{
 			return tiles == null ? Collections.emptyList() : tiles;
 		}
 
-		/**
-		 * Game ids for the thing this instruction names, so it can be outlined.
-		 *
-		 * <p>Resolved at build time from RuneLite's own id classes, because the
-		 * plugin cannot look a constant name up at runtime. Empty where the
-		 * constant is one Quest Helper declares itself, which still leaves the
-		 * coordinate to route to.
-		 */
+		/** Game ids for the thing this instruction names, so it can be outlined. */
 		public List<Integer> getIds()
 		{
 			return ids == null ? Collections.emptyList() : ids;
@@ -451,21 +306,15 @@ public class QuestHelperSteps
 		}
 
 		/**
-		 * True when this is a Quest Helper ConditionalStep's <em>default</em>
-		 * branch rather than the branch its conditions would pick.
-		 *
-		 * <p>Reproducing those conditions means porting Quest Helper's
-		 * requirement engine, which this plugin deliberately does not do. The
-		 * default is right when you arrive at a step and can be stale once you
-		 * are partway through it, so it must be shown as a hint and never as
-		 * certainty.
+		 * True when this is a Quest Helper ConditionalStep's <em>default</em> branch rather than the branch its
+		 * conditions would pick.
 		 */
 		public boolean isConditional()
 		{
 			return conditional;
 		}
 
-		/** How many branches the real conditional had. More means less certain. */
+		/** How many branches the real conditional had. */
 		public int getBranches()
 		{
 			return branches;
@@ -487,29 +336,12 @@ public class QuestHelperSteps
 		return steps == null ? Collections.emptyMap() : steps;
 	}
 
-	/** Lazily built from {@link #getSteps()}; not deserialised. */
 	private transient NavigableMap<Integer, Instruction> byValue;
 
-	/**
-	 * What Quest Helper says to do at this progress value.
-	 *
-	 * <p>Its steps are keyed at the values where the instruction <em>changes</em>
-	 * -- 0, 5, 10, 20 -- while the quest's var takes every value in between. So
-	 * the answer is the highest key at or below the current value, which is how
-	 * Quest Helper reads its own table.
-	 *
-	 * <p>This used to be an exact lookup on the value. Measured against the
-	 * shipped data that hits on 19% of the values in range, so four times out of
-	 * five a player mid-quest was told nothing at all.
-	 *
-	 * @return the instruction in force, or null before the first keyed value
-	 */
+	/** What Quest Helper says to do at this progress value. */
 	public Instruction at(int value)
 	{
-		// Past the last value Quest Helper describes, the quest is over and
-		// there is nothing to say. Without this the floor lookup answers with
-		// the final instruction for ever -- "talk to Unferth to complete the
-		// quest", on a step the player finished days ago.
+		// Past the last value Quest Helper describes, the quest is over and there is nothing to say.
 		if (lastValue > 0 && value > lastValue)
 		{
 			return null;
@@ -526,11 +358,6 @@ public class QuestHelperSteps
 		return lastValue;
 	}
 
-	/**
-	 * The steps keyed by number rather than by the string Gson parsed them as,
-	 * built once. Keys that are not numbers are dropped rather than throwing:
-	 * a malformed one should cost that instruction, not the whole quest.
-	 */
 	private NavigableMap<Integer, Instruction> byValue()
 	{
 		NavigableMap<Integer, Instruction> local = byValue;
@@ -553,23 +380,7 @@ public class QuestHelperSteps
 		return local;
 	}
 
-	/**
-	 * A branch's condition, in the shapes that can be answered exactly.
-	 *
-	 * <p>A zone is a box and the player is inside it or not; an item
-	 * requirement is "do you hold N of these", which the inventory already
-	 * answers for the bank ring; a var is an array read the client already does
-	 * for the quest's own progress; and `all`, `any` and `not` join them. Quest Helper's
-	 * remaining requirements -- its widget checks, its chat listeners, its own
-	 * state machines -- are not reproduced, and a branch carrying one is not
-	 * shipped at all rather than guessed at.
-	 *
-	 * <p>The vars are the ones that matter most by a distance: two thousand
-	 * three hundred branch conditions are a varbit comparison, more than zones
-	 * and items together. Without them this kept fewer than half of Quest
-	 * Helper's branches, and the half it dropped included both of the branches
-	 * in Monk's Friend that notice the player already has the blanket.
-	 */
+	/** A branch's condition, in the shapes that can be answered exactly. */
 	public static class Requirement
 	{
 		private List<List<Integer>> zone;
@@ -584,7 +395,6 @@ public class QuestHelperSteps
 		private Memory memory;
 		private Memory once;
 		private Dialog dialog;
-		/** "melee", "ranged" or "magic": the player's own best style. */
 		private String strongest;
 
 		public Memory getMemory() { return memory; }
@@ -603,9 +413,8 @@ public class QuestHelperSteps
 		}
 
 		/**
-		 * Completion accepts only explicit state predicates, not transient scene,
-		 * interface or negation fallbacks. An empty AND or an unsupported NOT
-		 * could otherwise turn missing extraction into a completed guide step.
+		 * Completion accepts only explicit state predicates, not transient scene, interface or negation
+		 * fallbacks.
 		 */
 		public boolean isMilestoneCondition()
 		{
@@ -629,7 +438,6 @@ public class QuestHelperSteps
 			return holds(null, Collections.emptyMap(), vars);
 		}
 
-		/** Whether it asks only about places and the game's own numbers. */
 		private boolean isPlain()
 		{
 			if (not != null) { return not.isPlain(); }
@@ -645,10 +453,7 @@ public class QuestHelperSteps
 			if (once != null) { return vars != null && vars.remembered(once.key, "true", false); }
 			if (dialog != null) { return vars != null && vars.dialogSeen(dialog); }
 			if (strongest != null) { return vars != null && strongest.equals(vars.strongest()); }
-			// Quest Helper's LogicHelper: not(x) and nor(a, b) are its
-			// NOR, which is "none of these". Six hundred and ninety-four branch
-			// conditions are written with one of those helpers, and a branch
-			// whose condition cannot be read is dropped rather than shipped.
+			// Quest Helper's LogicHelper: not(x) and nor(a, b) are its NOR, which is "none of these".
 			if (not != null)
 			{
 				return !not.holds(at, held, vars);
@@ -823,16 +628,7 @@ public class QuestHelperSteps
 		}
 	}
 
-	/**
-	 * A row of dials showing a code, one letter each.
-	 *
-	 * <p>Quest Helper's ChestCodeStep. Kept apart from {@link WidgetPuzzle},
-	 * which solves a different puzzle with different rules -- that one reads
-	 * varbits, numbers its targets from one, and addresses each arrow by a
-	 * packed id. These dials read client ints, count targets from zero, and
-	 * are children of one lock widget. Folding them together would mean
-	 * relaxing the checks that make either of them safe.
-	 */
+	/** A row of dials showing a code, one letter each. */
 	public static class CombinationLock
 	{
 		private int parent;
@@ -891,12 +687,7 @@ public class QuestHelperSteps
 				&& target >= 0 && target < size;
 		}
 
-		/**
-		 * The arrow to click, or -1 when this dial is already right.
-		 *
-		 * <p>QH picks whichever way round is shorter, and takes the up arrow
-		 * when the two are equal.
-		 */
+		/** The arrow to click, or -1 when this dial is already right. */
 		public int arrow(int current, int size)
 		{
 			if (current == target)
@@ -916,8 +707,8 @@ public class QuestHelperSteps
 	}
 
 	/**
-	 * Which style the player is best at, the way Quest Helper's CyrisusArmourSet works it out:
-	 * Attack and Strength together against one and a half times Ranged, and the same of Magic.
+	 * Which style the player is best at, the way Quest Helper's CyrisusArmourSet works it out: Attack and
+	 * Strength together against one and a half times Ranged, and the same of Magic.
 	 */
 	public static String strongest(int attack, int strength, int ranged, int magic)
 	{
@@ -932,15 +723,7 @@ public class QuestHelperSteps
 	/** A WidgetHighlight's component, child selection and filters. */
 	public static class WidgetMark
 	{
-		/**
-		 * The packed component id, written by the pipeline as "interface".
-		 *
-		 * <p>The name has to be mapped rather than matched: {@code interface} is
-		 * a reserved word and cannot name a field. Without the mapping Gson
-		 * found no key for {@code id}, left it at zero, and said nothing --
-		 * and packed id zero is a real component, so every mark in the file
-		 * pointed at the wrong thing instead of failing.
-		 */
+		/** The packed component id, written by the pipeline as "interface". */
 		@SerializedName("interface")
 		private int id;
 		private Integer child;
@@ -969,13 +752,7 @@ public class QuestHelperSteps
 			return children;
 		}
 
-		/**
-		 * Whether a widget passes every filter this mark carries.
-		 *
-		 * <p>Quest Helper's four checks, in its order and with its semantics:
-		 * an item id and a model id are exact, the required text and the rough
-		 * name are "contains". A filter that is not set passes.
-		 */
+		/** Whether a widget passes every filter this mark carries. */
 		public boolean accepts(int itemId, int modelId, int spriteId, String text, String name)
 		{
 			// An emote has no name of its own on screen, only its picture.
@@ -1000,13 +777,7 @@ public class QuestHelperSteps
 		}
 	}
 
-	/**
-	 * What the plugin can ask the running game on a condition's behalf.
-	 *
-	 * <p>Every method is a lookup, which is the line this draws: a var is an
-	 * array read, and "is that npc here" is a walk of the scene the plugin
-	 * already does every tick. None of it is Quest Helper's condition engine.
-	 */
+	/** What the plugin can ask the running game on a condition's behalf. */
 	public interface Vars
 	{
 		default boolean remembered(String key, String value, boolean persistent) { return false; }
@@ -1017,54 +788,26 @@ public class QuestHelperSteps
 
 		int varplayer(int id);
 
-		/**
-		 * Whether one of these is in the loaded scene, inside the box if given.
-		 *
-		 * @param kind "npc", "object" or "groundItem"
-		 * @param ids  any one of which will do
-		 * @param zone boxes to look in, or empty for the whole scene
-		 */
+		/** Whether one of these is in the loaded scene, inside the box if given. */
 		default boolean here(String kind, List<Integer> ids, List<List<Integer>> zone)
 		{
 			return false;
 		}
 
-		/**
-		 * Whether that interface is on screen.
-		 *
-		 * <p>What makes a puzzle inside a menu answerable at all. Quest Helper's
-		 * dwarf cannon repair is six branches turning on this and five varbits,
-		 * and each of them names the part of the interface to click.
-		 */
+		/** Whether that interface is on screen. */
 		default boolean interfaceOpen(int id)
 		{
 			return false;
 		}
 
-		/**
-		 * Whether an interface is showing particular words.
-		 *
-		 * <p>How Quest Helper knows a puzzle is open rather than merely
-		 * reachable. Every one of its interface solvers is guarded this way --
-		 * the chest in the Ribbiting Tale and the one in The Heart of Darkness
-		 * are both group 809, child 5, index 9, reading "Confirm" -- and until
-		 * this could be answered the branch holding the solution was dropped
-		 * before it ever reached the plugin.
-		 */
+		/** Whether an interface is showing particular words. */
 		default boolean widgetShows(Shown shown)
 		{
 			return false;
 		}
 	}
 
-	/**
-	 * Words an interface has to be showing.
-	 *
-	 * <p>Quest Helper's WidgetTextRequirement: find the widget, optionally step
-	 * into one of its children, and test whether its text contains any of these.
-	 * A hidden widget never counts, which is what stops a menu that exists but
-	 * is not on screen from answering yes.
-	 */
+	/** Words an interface has to be showing. */
 	public static class Shown
 	{
 		private int group;
@@ -1082,14 +825,7 @@ public class QuestHelperSteps
 		public boolean isChildren() { return children; }
 	}
 
-	/**
-	 * Something Quest Helper expects to find in the loaded scene.
-	 *
-	 * <p>"Is the npc standing there yet", "has the object appeared", "is the
-	 * item on the floor" -- the questions that tell a quest's branches the
-	 * player has done the thing. A hundred and eighty of this guide's branch
-	 * conditions are one of these.
-	 */
+	/** Something Quest Helper expects to find in the loaded scene. */
 	public static class Present
 	{
 		private String kind;
@@ -1113,13 +849,7 @@ public class QuestHelperSteps
 		}
 	}
 
-	/**
-	 * A comparison against one of the game's own numbers.
-	 *
-	 * <p>Two forms, and they are different questions: "does this var equal 3"
-	 * and "is bit 3 of this var set". Reading one as the other is silently
-	 * wrong, so the build keeps them apart and so does this.
-	 */
+	/** A comparison against one of the game's own numbers. */
 	public static class VarCheck
 	{
 		private String kind;
@@ -1169,13 +899,7 @@ public class QuestHelperSteps
 		}
 	}
 
-	/**
-	 * One item a single step of a quest needs, with every id that would do.
-	 *
-	 * <p>A requirement made from one of Quest Helper's item collections carries
-	 * the whole set, best tier first -- "Pickaxe" is any pickaxe -- exactly as
-	 * the guide's own category words do.
-	 */
+	/** One item a single step of a quest needs, with every id that would do. */
 	public static class Need
 	{
 		private boolean bank;
@@ -1217,17 +941,7 @@ public class QuestHelperSteps
 		}
 	}
 
-	/**
-	 * What this quest asks the player to bring.
-	 *
-	 * <p>Taken from Quest Helper's own ItemRequirement declarations, so the
-	 * name and the number come from the same line of its source.
-	 *
-	 * <p>Per quest rather than per step. Which requirement belongs to which
-	 * step is expressed in conditions this plugin does not evaluate, and
-	 * pretending otherwise would put the wrong items in front of a player
-	 * halfway through.
-	 */
+	/** What this quest asks the player to bring. */
 	public List<Wanted> getItems()
 	{
 		return items == null ? Collections.emptyList() : items;

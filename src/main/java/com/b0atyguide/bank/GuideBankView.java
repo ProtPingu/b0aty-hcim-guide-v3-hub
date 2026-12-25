@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
 import java.util.function.IntPredicate;
@@ -34,19 +11,11 @@ import net.runelite.client.plugins.banktags.BankTagsPlugin;
 import net.runelite.client.plugins.banktags.BankTagsService;
 import net.runelite.client.plugins.banktags.TagManager;
 
-/**
- * Narrows the open bank to one step's items, through RuneLite's own Bank Tags.
- *
- * <p>The tag is virtual and only ours: the player's tags are not written to. A
- * tab or search the player opens themselves wins until the bank is next opened.
- *
- * <p>Client thread only.
- */
+/** Narrows the open bank to one step's items, through RuneLite's own Bank Tags. */
 @Singleton
 public class GuideBankView
 {
 	private static final String TAG = "guide list";
-	/** Where Bank Tags keeps the last tab opened. Read, never written. */
 	private static final String REMEMBERED_TAB = "tab";
 
 	@Inject
@@ -58,10 +27,8 @@ public class GuideBankView
 	@Inject
 	private ConfigManager configManager;
 
-	/** The step shown since the bank was opened. */
 	private String shownFor;
 
-	/** What the player last asked for with the button in this bank, or null. */
 	private Boolean asked;
 
 	/** Whether the bank is showing only our list now. */
@@ -117,11 +84,6 @@ public class GuideBankView
 		letGo();
 	}
 
-	/**
-	 * Bank Tags remembers the last tab opened, and would open on ours where the
-	 * step has no list, or on nothing once this plugin is off. Its settings are
-	 * its own, so it is asked to close the tab, which is how it forgets one.
-	 */
 	private void letGo()
 	{
 		final BankTagsService service = service();
@@ -148,7 +110,6 @@ public class GuideBankView
 		tags.unregisterTag(TAG);
 	}
 
-	/** Null while the player has Bank Tags switched off: the marks work without it. */
 	private BankTagsService service()
 	{
 		for (Plugin plugin : plugins.getPlugins())

@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
 import com.b0atyguide.data.BankPlan;
@@ -34,12 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * What one bank plan says about each item, given what is carried and banked.
- *
- * <p>Only ever advice: it says what to click and the player clicks it. All ids
- * here are the plain item, with notes and placeholders already turned into it.
- */
+/** What one bank plan says about each item, given what is carried and banked. */
 public final class BankAdvice
 {
 	/** The game's own word on what an item is. */
@@ -56,13 +28,7 @@ public final class BankAdvice
 	private final ItemKinds kinds;
 	private WithdrawLimit limit;
 
-	/**
-	 * @param inventory what could be deposited, so nothing that is worn
-	 * @param carried how many of each, worn included
-	 * @param banked how many of each the bank holds, or null before it has been opened
-	 * @param keep items something else on this trip needs
-	 * @param kinds tells food from runes from gear
-	 */
+	/** @param inventory what could be deposited, so nothing that is worn */
 	public BankAdvice(BankPlan plan, Set<Integer> inventory, Map<Integer, Integer> carried,
 		Map<Integer, Integer> banked, Set<Integer> keep, ItemKinds kinds)
 	{
@@ -187,13 +153,16 @@ public final class BankAdvice
 		return Collections.unmodifiableList(plan.getOpen());
 	}
 
-	/** Everything on the list is carried. Says nothing about {@link #getOpen()}. */
+	/** Everything on the list is carried. */
 	public boolean isStocked()
 	{
 		return (!plan.getTake().isEmpty() || plan.isLoadout()) && getOutstanding().isEmpty();
 	}
 
-	/** Whether the list has nothing exact to take out: only things to put away, or only what is the player's choice. */
+	/**
+	 * Whether the list has nothing exact to take out: only things to put away, or only what is the player's
+	 * choice.
+	 */
 	public boolean isNothingToTake() { return plan.getTake().isEmpty() && !plan.isLoadout(); }
 
 	private String describe(BankPlan.Take item)
@@ -205,10 +174,6 @@ public final class BankAdvice
 		return item.getWhy() == null ? name : name + ", " + item.getWhy();
 	}
 
-	/**
-	 * How many of these are carried. Notes count as the item, so of "14 lockpicks and 36 noted lockpicks" the
-	 * first 14 are the first line's and only the rest is the second's.
-	 */
 	private int held(BankPlan.Take item)
 	{
 		int held = HeldItems.heldCount(item, carried);
@@ -224,8 +189,7 @@ public final class BankAdvice
 	private boolean satisfied(BankPlan.Take item)
 	{
 		final int held = held(item);
-		// "All" is done when there are none left to take, which needs the bank to
-		// have been seen.
+		// "All" is done when there are none left to take, which needs the bank to have been seen.
 		return item.isAll() ? held > 0 && banked != null && HeldItems.heldCount(item, banked) == 0
 			: held >= item.getCount();
 	}

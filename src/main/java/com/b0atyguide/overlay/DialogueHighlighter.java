@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
 import com.b0atyguide.B0atyGuideConfig;
@@ -47,58 +24,28 @@ import net.runelite.api.widgets.JavaScriptCallback;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetModelType;
 
-/**
- * Colours the dialogue option the guide says to pick.
- *
- * <p>The guide writes the answers bare -- "Talk to Sedridor (1,2,1)" means
- * first option, then second, then first -- and the panel could only show that
- * as text, leaving the player counting rows in the chat box.
- *
- * <p>Recolours the option's own text rather than drawing a ring over it, which
- * is how Quest Helper does it. Better for two reasons beyond looking familiar:
- * it needs no widget geometry, so it cannot drift out of place when the chat
- * box is resized, and it survives the box being rebuilt between questions.
- *
- * <p>The mouse-leave listener is not decoration. Hovering an option resets its
- * colour, so without re-applying it the highlight disappears the moment the
- * player moves the cursor over the thing they are meant to click.
- *
- * <p>Runs on the client thread, from the game tick: mutating a widget from
- * anywhere else is not allowed.
- */
+/** Colours the dialogue option the guide says to pick. */
 @Singleton
 @Slf4j
 public class DialogueHighlighter
 {
-	/**
-	 * A conversation is over once the option box has been shut this long.
-	 *
-	 * <p>It closes and reopens between every question, so "is it shut right
-	 * now" cannot tell a finished conversation from the gap between two
-	 * answers. Resetting on that gap made a (3,1) step colour 3, then 3 again.
-	 */
 	private static final int TICKS_UNTIL_OVER = 5;
 
 	private final Client client;
 	private final B0atyGuideConfig config;
 	private final SceneTracker tracker;
 
-	/** How many options this conversation has already answered. */
 	private int answered;
 
-	/** An answer in this conversation was picked by its words, so counting is off. */
 	private boolean ledByWords;
 
-	/** Ticks since the option box was last open. */
 	private int shutFor = TICKS_UNTIL_OVER;
 
-	/** The step the count belongs to; a different one starts over. */
 	private String countingFor;
 	private String lastMenuDiagnostic;
 
 	private Guide guide;
 
-	/** The npc whose head was last in the chat box in this conversation, or -1. */
 	private int lastHead = -1;
 
 	@Inject
@@ -150,11 +97,8 @@ public class DialogueHighlighter
 			return;
 		}
 
-		// Quest Helper's own words first, where it has them: it stores the text
-		// on the option rather than its position, and matches whichever visible
-		// option says it. That is why it never loses its place in a
-		// conversation, and it is 2,789 options across the quests and diaries
-		// this guide touches.
+		// Quest Helper's own words first, where it has them: it stores the text on the option rather than its
+		// position, and matches whichever visible option says it.
 		final QuestHelperSteps.Instruction instruction = tracker.getInstruction();
 		List<String> said =
 			instruction == null ? Collections.emptyList() : instruction.getDialogue();
@@ -171,14 +115,11 @@ public class DialogueHighlighter
 		}
 		if (!said.isEmpty() || (instruction != null && !instruction.getDialogueRules().isEmpty()))
 		{
-			// Never both. The counter below has to be right about every answer
-			// before it to be right about this one, so a question it did not
-			// see would leave it off by one for the rest of the conversation.
+			// Never both.
 			diagnoseMenu(options, instruction, said);
 			final boolean marked = colourMatching(options, said);
-			// Quest Helper's way through a conversation need not be the
-			// guide's: "(3,1)" to Romeo against its first option. One answer
-			// is marked, and the numbers are no use for the rest of it.
+			// Quest Helper's way through a conversation need not be the guide's: "(3,1)" to Romeo against its
+			// first option.
 			ledByWords |= marked;
 			shutFor = 0;
 			if (!marked) { colourForPerson(options); }
@@ -207,13 +148,8 @@ public class DialogueHighlighter
 		}
 		else if (shutFor > 0)
 		{
-			// The box closed and came straight back: that is the next question,
-			// so the answer before it has been given.
-			//
-			// Counting the player's clicks instead is what shipped first, and it
-			// never advanced at all -- a dialogue option does not reliably
-			// arrive as a menu click carrying a widget, so a (1,2,1,1) step sat
-			// on the first answer and showed 1,1,1,1.
+			// The box closed and came straight back: that is the next question, so the answer before it has been
+			// given.
 			answered++;
 		}
 		shutFor = 0;
@@ -233,7 +169,6 @@ public class DialogueHighlighter
 		colour(rows[due]);
 	}
 
-	/** Colour what the quests under way have to say to whoever this is, where the step sends the player to them. */
 	private boolean colourForPerson(Widget options)
 	{
 		final Set<Integer> who = guide == null ? Collections.emptySet()
@@ -249,7 +184,6 @@ public class DialogueHighlighter
 		return answer != null && colourMatching(options, Collections.singletonList(answer));
 	}
 
-	/** Every id of the npc being talked to: the one clicked, or failing that the last to speak. */
 	private Set<Integer> talkingTo()
 	{
 		final Set<Integer> ids = new HashSet<>();
@@ -268,13 +202,7 @@ public class DialogueHighlighter
 		return ids;
 	}
 
-	/**
-	 * How long the options have been shut, one tick on.
-	 *
-	 * <p>Somebody still talking is the middle of a conversation however long the
-	 * player takes to read it, so that never ages past the first tick. Without
-	 * this a slow reader was put back on the first answer.
-	 */
+	/** How long the options have been shut, one tick on. */
 	static int shutAfterTick(int shutFor, boolean talking)
 	{
 		if (shutFor >= TICKS_UNTIL_OVER)
@@ -292,12 +220,6 @@ public class DialogueHighlighter
 			&& modal.getNestedChildren() != null && modal.getNestedChildren().length > 0;
 	}
 
-	/**
-	 * The option number due next, or null when the sequence is spent.
-	 *
-	 * <p>A step can carry several sequences, for a conversation the guide
-	 * describes in parts. They are read as one run of answers.
-	 */
 	private Integer optionDue(List<List<Integer>> dialogue)
 	{
 		int seen = 0;
@@ -315,22 +237,10 @@ public class DialogueHighlighter
 		return null;
 	}
 
-	/**
-	 * Colour the visible option whose text Quest Helper named.
-	 *
-	 * <p>An exact comparison, first match wins -- Quest Helper's own rule. Only
-	 * when nothing matches exactly are the words alone compared, because the game
-	 * changes its punctuation: Father Aereck offers "I'm looking for a quest."
-	 * where Quest Helper recorded "I'm looking for a quest!". A conversation that
-	 * says none of them is left alone: better no highlight than one on the wrong
-	 * line. The guide's numbers are no fallback here, since the options move too.
-	 */
 	private boolean colourMatching(Widget options, List<String> said)
 	{
-		// Quest Helper reads both, and some option boxes put their lines in the
-		// nested set -- checkWidgets is called twice there for that reason.
-		// Use getChildren, as QH does, not the filtered dynamic-child view.
-		// Direct children win when both sets contain a match.
+		// Quest Helper reads both, and some option boxes put their lines in the nested set -- checkWidgets is
+		// called twice there for that reason.
 		return colourMatching(options.getChildren(), said, false)
 			|| colourMatching(options.getNestedChildren(), said, false)
 			|| colourMatching(options.getChildren(), said, true)
@@ -374,7 +284,6 @@ public class DialogueHighlighter
 		return text.replaceAll("<[^>]*>", "").replaceAll("[^\\p{L}\\p{N}]", "").toLowerCase(Locale.ROOT);
 	}
 
-	/** Development log only; once per changed NPC menu, never player chat. */
 	private void diagnoseMenu(Widget options, QuestHelperSteps.Instruction instruction, List<String> wanted)
 	{
 		if (!log.isDebugEnabled()) { return; }

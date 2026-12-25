@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.data;
 
 import java.util.Arrays;
@@ -29,14 +6,7 @@ import java.util.List;
 import java.util.function.IntUnaryOperator;
 import java.util.function.ToIntFunction;
 
-/**
- * A signal the game itself sets when a step is done.
- *
- * <p>Only present on steps where the client can <em>prove</em> completion.
- * Roughly 2,800 of the guide's steps ("Collect 3x Logs next to the stairs")
- * have no such signal and stay manual, which is deliberate: a step wrongly
- * ticked is silently skipped work, and the player finds out much later.
- */
+/** A signal the game itself sets when a step is done. */
 public class Completion
 {
 	public static final String KIND_DIARY = "diary";
@@ -55,12 +25,7 @@ public class Completion
 		return kind;
 	}
 
-	/**
-	 * Whether this waits on that kind of thing, on its own or among others.
-	 *
-	 * <p>"diary+skill" is both. Compared whole it was neither, so no pass ever
-	 * looked at the one step that needs a level and a diary task.
-	 */
+	/** Whether this waits on that kind of thing, on its own or among others. */
 	public boolean hasKind(String wanted)
 	{
 		return kind != null && Arrays.asList(kind.split("\\+")).contains(wanted);
@@ -114,37 +79,19 @@ public class Completion
 		return ((varplayerValue >> bit) & 1) == 1;
 	}
 
-	/**
-	 * Whether every condition this step records is now true.
-	 *
-	 * <p>A step can carry more than one. "Train Draynor Agility to 5 Agility
-	 * [Lumbridge Easy Diary]" needs the diary bit set <em>and</em> the level
-	 * reached: the Lumbridge task can be finished below level 5, so ticking on
-	 * the bit alone marked training complete that the player still had to do.
-	 *
-	 * <p>Conditions are ANDed, and a completion carrying none is never
-	 * satisfied -- an empty rule must not tick a step.
-	 *
-	 * @param varplayer reads a VarPlayer by id; an array lookup, safe anywhere
-	 * @param level     reads a real (unboosted) skill level by name
-	 */
+	/** Whether every condition this step records is now true. */
 	public boolean isSatisfiedBy(IntUnaryOperator varplayer, ToIntFunction<String> level)
 	{
 		return isSatisfiedBy(varplayer, id -> 0, level);
 	}
 
-	/**
-	 * Whole diary tiers: a reward claimed, or a tier's tasks finished. A step
-	 * that ends two tiers ("Desert Easy &amp; Medium") lists both, and needs both.
-	 */
+	/** Whole diary tiers: a reward claimed, or a tier's tasks finished. */
 	public boolean hasVarbitCondition()
 	{
 		return varbits != null && !varbits.isEmpty();
 	}
 
-	/**
-	 * @param varbit reads a varbit by id; like a VarPlayer, a plain read
-	 */
+	/** @param varbit reads a varbit by id; like a VarPlayer, a plain read */
 	public boolean isSatisfiedBy(IntUnaryOperator varplayer, IntUnaryOperator varbit,
 		ToIntFunction<String> level)
 	{

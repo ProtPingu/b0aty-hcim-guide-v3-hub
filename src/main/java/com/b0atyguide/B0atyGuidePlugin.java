@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide;
 
 import net.runelite.client.plugins.PluginManager;
@@ -165,30 +142,7 @@ import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.util.ImageUtil;
 
-/**
- * Follows the B0aty HCIM Guide V3 in game.
- *
- * <p>The plugin is a <b>renderer over one data file</b>. Every step, item id,
- * coordinate and quest reference lives in {@code guide.json}, which is built
- * from the OSRS Wiki in a separate repository. Nothing here decides what the
- * guide says.
- *
- * <p>Two rules are worth knowing before changing this class, because both are
- * invisible in the API and each has broken the plugin once:
- *
- * <ul>
- *   <li>{@code Quest.getState} runs a client script, and the client refuses to
- *       run one from inside another. {@code VarbitChanged} is posted from
- *       inside script execution, so the quest pass is deferred to
- *       {@code GameTick}.
- *   <li>{@code Client.getItemContainer} requires the client thread, and
- *       {@code startUp()} runs on the event thread. Reads of it are deferred.
- * </ul>
- *
- * <p>The dependency is what makes Bank Tags and this plugin share one
- * {@code TagManager}. Without it each gets its own, so a tag registered here is
- * unknown to the bank and its view comes up empty. It works with Bank Tags off.
- */
+/** Follows the B0aty HCIM Guide V3 in game. */
 @Slf4j
 @PluginDependency(BankTagsPlugin.class)
 @PluginDependency(SlayerPlugin.class)
@@ -204,7 +158,6 @@ public class B0atyGuidePlugin extends Plugin
 	private static final String BUYING_KEY = "bought";
 	private static final String MANUAL_KEY = "manualProgress";
 	private static final String HIGHLIGHT_MIGRATED_KEY = "highlightColorMigrated";
-	/** What Quest Helper would have remembered for this account, as JSON. */
 	private static final String QUEST_MEMORY_KEY = "questMemory";
 	private static final String SETUP_KEY = "setupDone";
 
@@ -286,49 +239,17 @@ public class B0atyGuidePlugin extends Plugin
 	@Inject
 	private InterfaceOverlay interfaceOverlay;
 
-
-
 	@Inject
 	private SetupReminder setupReminder;
 
-	/** The Quest Helper instruction the trackers were last pointed at. */
 	private QuestHelperSteps.Instruction lastInstruction;
 	private Integer resolvedPanel;
 	private final AutomaticShortestPath automaticRoutes = new AutomaticShortestPath();
 
-	/**
-	 * Where the player was standing as of the last tick.
-	 *
-	 * <p>Read rather than {@link Client#getLocalPlayer()} because the step can be
-	 * re-chosen from the panel, which runs on Swing's thread, and asking the
-	 * client for the local player there is an assertion failure -- the same rule
-	 * that already applies to item containers. Written on the client thread and
-	 * volatile so the panel's thread sees it; a tick stale, which is far less
-	 * than the distance that decides any of the branches it feeds.
-	 */
 	private volatile WorldPoint playerAt;
 
-	/**
-	 * The step the guide is on.
-	 *
-	 * <p>Held here rather than read back from {@link SceneTracker}, which is
-	 * where it used to come from. That tracker is written on the client thread
-	 * and the step is chosen on Swing's, so for the tick in between it still
-	 * answered with the step before -- and the tick in between is exactly when
-	 * the quest refresh runs. The observed result: the step advanced
-	 * to "take Jug of Water", and ten milliseconds later the guidance went back
-	 * to the shopkeeper from the step before it and stayed there, until the
-	 * player un-ticked a step they had already done because the plugin was
-	 * insisting on it.
-	 */
 	private volatile Step currentStep;
 
-	/**
-	 * How close counts as arrived.
-	 *
-	 * <p>Ten tiles: a destination is a building or a bank rather than a square,
-	 * and the guide's coordinate is wherever the wiki put its map marker.
-	 */
 	private static final int ARRIVAL_TILES = 10;
 
 	@Inject
@@ -391,29 +312,15 @@ public class B0atyGuidePlugin extends Plugin
 	@Inject
 	private PluginManager pluginManager;
 
-	/** Npcs the player has hit, by index, so only their own kills count. */
 	private final Set<Integer> hit = new HashSet<>();
 	private boolean inHouse;
 
 	private volatile Progress progress = new Progress();
 	private volatile String progressProfile;
 
-	/**
-	 * Quest Helper conditions that are remembered rather than read: a fact
-	 * stored for the account once it was seen, a line of dialogue the player
-	 * has been shown, a set of conditions that passed once. Murder Mystery's
-	 * whole investigation turns on these -- which thread was found, which
-	 * suspect was spoken to -- and without them every one of its nine branches
-	 * was dropped and the guide stayed on "search the window".
-	 */
 	private final QuestObservations observations = new QuestObservations();
 	private volatile boolean progressReady;
 
-	/**
-	 * A varbit changed, so a quest may have completed -- but the check has to
-	 * wait for a tick, because Quest.getState cannot run inside the script that
-	 * posted the event.
-	 */
 	private String questStatusFor;
 	private boolean questCheckPending;
 
@@ -423,13 +330,6 @@ public class B0atyGuidePlugin extends Plugin
 		return configManager.getConfig(B0atyGuideConfig.class);
 	}
 
-	/**
-	 * Move a saved old default to the new one, once.
-	 *
-	 * <p>RuneLite writes defaults into the profile, so changing the default alone
-	 * would leave everyone who has run the plugin on the old green. Only that
-	 * exact value is replaced, and only the first time, so a chosen colour stays.
-	 */
 	private void replaceOldHighlightColour()
 	{
 		if (configManager.getConfiguration(B0atyGuideConfig.GROUP, HIGHLIGHT_MIGRATED_KEY) != null)
@@ -447,9 +347,8 @@ public class B0atyGuidePlugin extends Plugin
 	protected void startUp() throws Exception
 	{
 		guide = new GuideLoader(gson).loadBundled();
-		// INFO, not DEBUG: this plugin's entire job is loading a data file, so
-		// "which revision, how many steps" is the first thing anyone diagnosing
-		// it needs, and it is one line per session.
+		// INFO, not DEBUG: this plugin's entire job is loading a data file, so "which revision, how many steps" is
+		// the first thing anyone diagnosing it needs, and it is one line per session.
 		log.info("loaded guide revid {} ({} sections, {} steps, hash {})",
 			guide.getSourceRevid(), guide.getSections().size(),
 			guide.getStepCount(), guide.getContentHash());
@@ -465,8 +364,8 @@ public class B0atyGuidePlugin extends Plugin
 			sectionImages, config::showSectionImages,
 			config::showFeatures, this::onFeaturesDismissed);
 
-		// One 56x56 asset, resized per use: the sidebar wants a small square,
-		// the world map wants something larger.
+		// One 56x56 asset, resized per use: the sidebar wants a small square, the world map wants something
+		// larger.
 		final BufferedImage icon = ImageUtil.resizeImage(
 			ImageUtil.loadImageResource(B0atyGuidePlugin.class, GuideIcon.RESOURCE),
 			GuideIcon.SIDEBAR, GuideIcon.SIDEBAR);
@@ -506,10 +405,8 @@ public class B0atyGuidePlugin extends Plugin
 		lastInstruction = null;
 		playerAt = null;
 		questCheckPending = false;
-		// startUp() can fail part way -- a bad guide.json throws before the nav
-		// button exists -- and RuneLite calls shutDown() regardless. Removing a
-		// null navigation throws inside ClientUI on the EDT, which surfaces as
-		// an uncaught exception with none of our frames in the trace.
+		// startUp() can fail part way -- a bad guide.json throws before the nav button exists -- and RuneLite
+		// calls shutDown() regardless.
 		overlayManager.remove(highlightOverlay);
 		overlayManager.remove(currentStepOverlay);
 		currentStepOverlay.setGuide(null);
@@ -539,16 +436,10 @@ public class B0atyGuidePlugin extends Plugin
 
 	// --- progress ----------------------------------------------------------
 
-	/**
-	 * Progress belongs to RuneLite's RuneScape-account key, not its UI profile.
-	 * Before login no account is selected and progress edits are disabled.
-	 */
 	private synchronized void loadProgress()
 	{
 		String account = client.getGameState() == GameState.LOGGED_IN ? configManager.getRSProfileKey() : null;
-		// A hop/reconnect or UI-profile change is not an account change. Keep
-		// the same progress object so the sidebar need not rebuild or lose its
-		// scroll position. A genuinely different account still loads its save.
+		// A hop/reconnect or UI-profile change is not an account change.
 		if (account != null && account.equals(progressProfile))
 		{
 			progressReady = true;
@@ -572,8 +463,7 @@ public class B0atyGuidePlugin extends Plugin
 		}
 		String stored = configManager.getConfiguration(B0atyGuideConfig.GROUP, progressProfile, PROGRESS_KEY);
 		String manual = configManager.getConfiguration(B0atyGuideConfig.GROUP, progressProfile, MANUAL_KEY);
-		// A legacy save has no account identity. The author's migration policy is
-		// first logged-in account only; never seed every alt from the same save.
+		// A legacy save has no account identity.
 		String claimed = configManager.getConfiguration(B0atyGuideConfig.GROUP, "legacyProgressAccount");
 		if (shouldImportLegacy(stored, manual, claimed))
 		{
@@ -616,7 +506,6 @@ public class B0atyGuidePlugin extends Plugin
 		return ids;
 	}
 
-	/** This account's remembered Quest Helper facts, or none. */
 	private Map<String, String> readQuestMemory(String account)
 	{
 		if (account == null)
@@ -641,10 +530,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/**
-	 * Written only when something new was remembered, and only to the account
-	 * it was remembered for -- the same rule progress follows.
-	 */
 	private void saveQuestMemory()
 	{
 		final String account = progressProfile;
@@ -659,8 +544,7 @@ public class B0atyGuidePlugin extends Plugin
 
 	private synchronized void saveProgress()
 	{
-		// Account key is stable across routine config saves. Explicitly address
-		// the captured account in both writes; never use a changing ambient key.
+		// Account key is stable across routine config saves.
 		if (!progressReady || progressProfile == null
 			|| !progressProfile.equals(configManager.getRSProfileKey()))
 		{
@@ -672,12 +556,6 @@ public class B0atyGuidePlugin extends Plugin
 			B0atyGuideConfig.GROUP, progressProfile, MANUAL_KEY, String.join(",", progress.manualIds()));
 	}
 
-	/**
-	 * Tick or untick a whole bank.
-	 *
-	 * <p>Un-ticking keeps the steps the player ticked individually, so pressing
-	 * this by accident never loses work.
-	 */
 	private synchronized void onSectionToggled(Section section, boolean complete)
 	{
 		if (!progressReady) { return; }
@@ -696,17 +574,12 @@ public class B0atyGuidePlugin extends Plugin
 		selectCurrentStep();
 	}
 
-	/**
-	 * The player closed the feature list. Written to config so it stays closed,
-	 * and findable again under Panel in the settings.
-	 */
 	private void onFeaturesDismissed(boolean show)
 	{
 		configManager.setConfiguration(
 			B0atyGuideConfig.GROUP, "showFeatures", Boolean.toString(show));
 	}
 
-	/** Explicit button request; remains available with automatic routing turned off. */
 	private void routeWithShortestPath()
 	{
 		final Step requested = currentStep;
@@ -732,18 +605,15 @@ public class B0atyGuidePlugin extends Plugin
 		});
 	}
 
-	/** Whether the step's own thing is what to do now, and not the quest it is inside. */
 	private boolean questWaits(Step step)
 	{
 		return !QuestProgress.questLeads(guide, step, client::getVarbitValue,
 			client::getVarpValue, withdrawTracker.carried());
 	}
 
-	/** Cheap per-tick change check; only resolved selection changes send external requests. */
 	private void updateAutomaticRoute()
 	{
-		// Auto-completion can queue a new selection during this tick. Never pair
-		// that step with the previous step's instruction while the callback waits.
+		// Auto-completion can queue a new selection during this tick.
 		if (sceneTracker.getStep() != currentStep) { return; }
 		final PluginMessage message = automaticRoutes.next(config.alwaysUseShortestPath(),
 			currentStep, sceneTracker.getInstruction());
@@ -758,7 +628,6 @@ public class B0atyGuidePlugin extends Plugin
 		quickRoute.onMessage(message);
 	}
 
-	/** Shortest Path's line in the guide's colour, for as long as this plugin runs. */
 	private void colourRoutes()
 	{
 		final boolean wanted = config.colourShortestPath() && shortestPathOn();
@@ -777,7 +646,6 @@ public class B0atyGuidePlugin extends Plugin
 		return own;
 	}
 
-	/** One route at a time: see {@link RouteWatch}. */
 	private void watchRoutes()
 	{
 		final Step step = currentStep;
@@ -791,7 +659,6 @@ public class B0atyGuidePlugin extends Plugin
 		if (message != null) { eventBus.post(message); }
 	}
 
-	/** Teleports, fairy rings and the like, where they beat walking there: see {@link QuickRoute}. */
 	private void askQuickestRoute()
 	{
 		final Step step = currentStep;
@@ -851,13 +718,6 @@ public class B0atyGuidePlugin extends Plugin
 		});
 	}
 
-	/**
-	 * Whether any static child of a widget shows the wanted words.
-	 *
-	 * <p>Quest Helper's checkChildren: some interfaces put their text on the
-	 * rows rather than on the box around them, and reading only the parent
-	 * answers no to a menu that plainly says yes.
-	 */
 	private static boolean childShows(Widget parent, String wanted)
 	{
 		final Widget[] children = parent.getStaticChildren();
@@ -880,13 +740,6 @@ public class B0atyGuidePlugin extends Plugin
 		return false;
 	}
 
-	/**
-	 * What Quest Helper says to do on this step right now, or null.
-	 *
-	 * <p>Called on the client thread: branch conditions also inspect widgets and
-	 * the live scene, not only quest vars. Re-read as the quest advances rather
-	 * than resolved only once when a step is selected.
-	 */
 	private QuestHelperSteps.Instruction instructionFor(Step step)
 	{
 		if (step != null && step.getJourney() != null)
@@ -904,7 +757,6 @@ public class B0atyGuidePlugin extends Plugin
 		return config.showQuestSteps() ? resolveInstruction(step) : null;
 	}
 
-	/** The game's own progress values and nothing else, which is all a journey asks about. */
 	private final QuestHelperSteps.Vars progressVars = new QuestHelperSteps.Vars()
 	{
 		@Override
@@ -914,7 +766,6 @@ public class B0atyGuidePlugin extends Plugin
 		public int varplayer(int id) { return client.getVarpValue(id); }
 	};
 
-	/** Client-thread evaluation, independent of whether guidance is displayed. */
 	private QuestHelperSteps.Instruction resolveInstruction(Step step)
 	{
 		resolvedPanel = null;
@@ -925,16 +776,7 @@ public class B0atyGuidePlugin extends Plugin
 		{
 			return null;
 		}
-		// Only where the step is the quest, or is nested inside one. The build
-		// attaches a quest helper wherever the guide names a quest, and it names
-		// them in passing all the time -- "Head to the Grand Tree" is a walk,
-		// and answering it with "talk to King Narnode Shareen" sent players off
-		// after an npc the guide was not asking for yet.
-		//
-		// A sub-step is the other way round: "Take 1 extra Rotten Apple" under
-		// "Start Biohazard until you get the samples" is done while running
-		// Biohazard, so that is the quest to show, not the one its own bracket
-		// names.
+		// Only where the step is the quest, or is nested inside one.
 		final String key = step.isQuestStep()
 			? step.getQuestHelper() : step.getQuestContext();
 		final QuestHelperSteps helper = key == null ? null : guide.getQuestHelpers().get(key);
@@ -950,9 +792,8 @@ public class B0atyGuidePlugin extends Plugin
 		}
 		if (instruction == null)
 		{
-			// A diary task has no progress value -- it is done or it is not --
-			// so Quest Helper's step for it stands until the bit is set, and
-			// setting that bit is already what ticks the guide's step off.
+			// A diary task has no progress value -- it is done or it is not -- so Quest Helper's step for it
+			// stands until the bit is set, and setting that bit is already what ticks the guide's step off.
 			instruction = guide.diaryTaskFor(step);
 		}
 		if (instruction == null)
@@ -960,15 +801,8 @@ public class B0atyGuidePlugin extends Plugin
 			return null;
 		}
 
-		// Where the player is standing and what they are carrying decide between
-		// a conditional's branches, wherever Quest Helper's own condition was a
-		// zone, an item, or both. Downstairs it is "climb the ladder"; upstairs
-		// it is the cat the milk is for; and with the kitten in hand it is
-		// "return the kitten to Gertrude's cat".
-		// This now also reads live scene objects and widgets. Even though a var
-		// lookup is cheap, the complete evaluation belongs on the client thread.
-		// Several branches can ask about scenery. Share one lazy index during
-		// this evaluation only; the next call must see despawns and impostors.
+		// Where the player is standing and what they are carrying decide between a conditional's branches,
+		// wherever Quest Helper's own condition was a zone, an item, or both.
 		final SceneTracker.PresenceCheck presence = sceneTracker.conditionCheck();
 		final QuestHelperSteps.Vars vars = new QuestHelperSteps.Vars()
 			{
@@ -1007,11 +841,8 @@ public class B0atyGuidePlugin extends Plugin
 				}
 
 				/**
-				 * Quest Helper's WidgetTextRequirement.checkWidget, followed
-				 * exactly: the named widget, then the named child of it if one
-				 * was given, and a "contains" test against each wanted string.
-				 * Hidden never counts -- the interface has to be on screen, not
-				 * merely loaded.
+				 * Quest Helper's WidgetTextRequirement.checkWidget, followed exactly: the named widget, then the
+				 * named child of it if one was given, and a "contains" test against each wanted string.
 				 */
 				@Override
 				public boolean widgetShows(QuestHelperSteps.Shown shown)
@@ -1069,9 +900,8 @@ public class B0atyGuidePlugin extends Plugin
 				}
 			};
 		final Map<Integer, Integer> held = QuestProgress.guidanceInventory(step, withdrawTracker.carried());
-		// Quest Helper re-checks its remembered conditions every tick, whether
-		// or not their branch is the one in force, so the fact is on record by
-		// the time a later branch asks for it. Then the same evaluation as ever.
+		// Quest Helper re-checks its remembered conditions every tick, whether or not their branch is the one in
+		// force, so the fact is on record by the time a later branch asks for it.
 		observations.bind(key, helper);
 		observations.observe(playerAt, held, vars);
 		saveQuestMemory();
@@ -1084,12 +914,6 @@ public class B0atyGuidePlugin extends Plugin
 		return instruction.now(playerAt, held, vars);
 	}
 
-	/**
-	 * Re-point the trackers when the quest moves under the current step.
-	 *
-	 * <p>Without this the highlight stays on the NPC that started the quest
-	 * while the game is waiting on the next one, which is most of a quest.
-	 */
 	private void refreshQuestInstruction()
 	{
 		final Step current = currentStep;
@@ -1104,18 +928,16 @@ public class B0atyGuidePlugin extends Plugin
 		}
 		lastInstruction = now;
 		if (current.getJourney() != null && now != null) { log.info("step {}: {}", current.getId(), now.getText()); }
-		// The instruction moving can change what is on the floor to look for,
-		// and where the map should be pointing.
+		// The instruction moving can change what is on the floor to look for, and where the map should be
+		// pointing.
 		groundItems.setStep(current, now);
 		worldMapMarker.setStep(current, now);
 		sceneTracker.setStep(current, labelFor(current), now);
 		pathTracker.clear();
-		// A root is only worth remembering while the guide is still asking
-		// about roots.
+		// A root is only worth remembering while the guide is still asking about roots.
 		searchedObjects.clear();
 	}
 
-	/** "Bank 12" for the overlay heading, or null when the step is not in a section. */
 	private String labelFor(Step step)
 	{
 		final Section section = progress.sectionOf(guide, step);
@@ -1133,9 +955,7 @@ public class B0atyGuidePlugin extends Plugin
 		final Guide selectedGuide = guide;
 		clientThread.invokeLater(() ->
 		{
-			// A later click or shutdown invalidates this queued selection. Keep
-			// the step and its instruction together, never capture a mutable
-			// lastInstruction field for a different step's deferred floor scan.
+			// A later click or shutdown invalidates this queued selection.
 			if (!progressReady || guide != selectedGuide || currentStep != current
 				|| client.getGameState() != GameState.LOGGED_IN)
 			{
@@ -1158,16 +978,6 @@ public class B0atyGuidePlugin extends Plugin
 
 	// --- auto-ticking ------------------------------------------------------
 
-	/**
-	 * Tick steps whose quest the client reports finished.
-	 *
-	 * <p><b>Never call this from inside a client script.</b> {@link
-	 * Quest#getState} runs one, and the client refuses to run a script from
-	 * within another -- it throws "scripts are not reentrant" and takes the
-	 * client thread with it, which the player sees as the game hanging on
-	 * "Please wait" at login. {@code VarbitChanged} in particular is posted
-	 * from inside script execution; {@code GameTick} is not.
-	 */
 	private void syncQuestCompletion()
 	{
 		if (!progressReady || !config.autoTickQuests() || guide == null
@@ -1177,9 +987,8 @@ public class B0atyGuidePlugin extends Plugin
 		}
 
 		boolean changed = false;
-		// A quest can occur in many guide steps. getState runs a client script,
-		// so ask once per quest in this pass, not once per occurrence in the
-		// guide. The map is deliberately not retained across varbit changes.
+		// A quest can occur in many guide steps. getState runs a client script, so ask once per quest in this
+		// pass, not once per occurrence in the guide.
 		final Map<Quest, QuestState> states = new EnumMap<>(Quest.class);
 		final Predicate<String> finished = constant ->
 		{
@@ -1202,11 +1011,7 @@ public class B0atyGuidePlugin extends Plugin
 					changed = true;
 					continue;
 				}
-				// The step has to BE the quest. The guide names quests as the
-				// reason for a step constantly -- "Buy 2x Bronze Med Helm
-				// [Black Knights Fortress, Mournings End Pt II, Kings Ransom]"
-				// -- and finishing any one of those would otherwise tick a step
-				// whose helmets were never bought.
+				// The step has to BE the quest.
 				final Tag tag = QuestProgress.canCompleteFromQuestState(step) ? step.getVerifiableQuest() : null;
 				if (tag == null)
 				{
@@ -1227,12 +1032,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/**
-	 * Tick the current step when the quest it names moves forward.
-	 *
-	 * <p>Reads varbits and varplayers only, so it is safe from inside a client
-	 * script -- unlike the quest-state check, which runs one.
-	 */
 	private void syncQuestProgress()
 	{
 		if (!progressReady || !config.autoTickQuestProgress() || guide == null
@@ -1242,12 +1041,7 @@ public class B0atyGuidePlugin extends Plugin
 		}
 
 		final Step current = progress.firstIncompleteStep(guide);
-		// Which of Quest Helper's own steps is being shown right now, branches
-		// and all. Re-read rather than taken from lastInstruction: a branch can
-		// turn over between ticks without the step changing, and that turning
-		// over is precisely the event this is watching for.
-		// Hiding the overlay must not discard a fine-grained stopping boundary
-		// and fall back to a coarser quest value that can tick too early.
+		// Which of Quest Helper's own steps is being shown right now, branches and all.
 		resolveInstruction(current);
 		if (current != null && current.getDoneWhen() != null)
 		{
@@ -1271,12 +1065,6 @@ public class B0atyGuidePlugin extends Plugin
 			panelNow);
 	}
 
-	/**
-	 * Tick steps whose skill target has been reached.
-	 *
-	 * <p>Reads a level, which is a plain lookup -- safe from inside a client
-	 * script, like the diary bits and unlike the quest state.
-	 */
 	private void syncSkillCompletion()
 	{
 		if (!progressReady || !config.autoTickSkills() || guide == null
@@ -1293,11 +1081,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/**
-	 * A real skill level by name, or 0 when the guide names one this client
-	 * does not have -- which only happens if the data was built against a
-	 * newer RuneLite.
-	 */
 	private int realLevel(String skillName)
 	{
 		try
@@ -1311,12 +1094,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/**
-	 * Tick diary steps whose bit the game has set.
-	 *
-	 * <p>Safe from anywhere, including inside a running script: reading a
-	 * VarPlayer is an array lookup.
-	 */
 	private void syncDiaryCompletion()
 	{
 		if (!progressReady || !config.autoTickDiaries() || guide == null
@@ -1342,7 +1119,6 @@ public class B0atyGuidePlugin extends Plugin
 		catch (IllegalArgumentException e)
 		{
 			// The data was generated against a newer RuneLite than this build.
-			// Not an error worth bothering the player about.
 			log.debug("unknown quest constant {}", constant);
 			return null;
 		}
@@ -1445,8 +1221,8 @@ public class B0atyGuidePlugin extends Plugin
 	public void onGameTick(GameTick event)
 	{
 		if (!progressReady || guide == null || client.getGameState() != GameState.LOGGED_IN) { return; }
-		// First of all: everything below decides using where the player is, and
-		// the panel's thread reads this same snapshot rather than the client.
+		// First of all: everything below decides using where the player is, and the panel's thread reads this same
+		// snapshot rather than the client.
 		playerAt = RealPoint.of(client, client.getLocalPlayer());
 		if (config.autoTickTips() && Tips.tick(progress, guide))
 		{
@@ -1454,10 +1230,7 @@ public class B0atyGuidePlugin extends Plugin
 			selectCurrentStep();
 		}
 
-		// Order matters. Before the trackers, because a quest that moved
-		// changes what they are looking for and doing it after would leave them
-		// a tick behind; and the path and the arrows both ask the approach
-		// tracker where they are really heading.
+		// Order matters.
 		dialogueHighlighter.onTick();
 		refreshQuestInstruction();
 		sceneTracker.update();
@@ -1474,9 +1247,8 @@ public class B0atyGuidePlugin extends Plugin
 		syncDone();
 		syncBankTrip();
 		syncInventoryAction();
-		// Acquiring an explicit quest item need not move a varbit (Waterfall's
-		// book is received before it is read). Check the fresh carried snapshot
-		// each game tick as well as responding to quest progress events.
+		// Acquiring an explicit quest item need not move a varbit (Waterfall's book is received before it is
+		// read).
 		syncQuestProgress();
 		groundItems.onTick(withdrawTracker.carried());
 		approachTracker.update();
@@ -1484,8 +1256,7 @@ public class B0atyGuidePlugin extends Plugin
 		countStops(sceneTracker.getStep());
 		pathTracker.update();
 		if (pathTracker.takeRouteTurned()) { worldMapMarker.setStep(currentStep, lastInstruction); }
-		// Deferred out of onVarbitChanged, which runs inside a client script
-		// where Quest.getState is not allowed. A tick's delay is invisible.
+		// Deferred out of onVarbitChanged, which runs inside a client script where Quest.getState is not allowed.
 		if (rewardWatch.isWaiting() && rewardWatch.isOver(carriedNow(), client.getTickCount())) { questCheckPending = true; }
 		if (questCheckPending)
 		{
@@ -1502,12 +1273,6 @@ public class B0atyGuidePlugin extends Plugin
 		colourRoutes();
 	}
 
-	/**
-	 * Tell the step box which quests the step still needs finished.
-	 *
-	 * <p>From the game tick only: asking for a quest's state runs a client script.
-	 * Asked again when the step changes or a quest moves, not every tick.
-	 */
 	private void refreshQuestStatus()
 	{
 		final Step current = currentStep;
@@ -1529,7 +1294,6 @@ public class B0atyGuidePlugin extends Plugin
 		currentStepOverlay.setQuestStatus(current, unfinished, part == null ? null : part.getName());
 	}
 
-	/** Whether this finished step's lamp is still in the bag. */
 	private boolean rewardUnused(Step step)
 	{
 		return rewardWatch.holdsBack(step, progress.firstIncompleteStep(guide), carriedNow(), client.getTickCount());
@@ -1542,7 +1306,6 @@ public class B0atyGuidePlugin extends Plugin
 		return carried;
 	}
 
-	/** Whether every quest the step finishes is finished. From the game tick only. */
 	private boolean questsFinished(Step step)
 	{
 		for (String constant : step.getQuestFinish())
@@ -1553,7 +1316,6 @@ public class B0atyGuidePlugin extends Plugin
 		return true;
 	}
 
-	/** Only the current bank is scanned, once per game tick, never per frame. */
 	private void refreshQuestSideTasks()
 	{
 		Step current = currentStep;
@@ -1573,7 +1335,6 @@ public class B0atyGuidePlugin extends Plugin
 		followSideTasks(current, tasks, value);
 	}
 
-	/** Mark what errands beside the quest still want, and tick those that have it. */
 	private void followSideTasks(Step current, List<Step> tasks, int questValue)
 	{
 		final Set<Integer> wanted = new HashSet<>();
@@ -1631,13 +1392,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/**
-	 * Tick the current step once the player is standing where it sent them.
-	 *
-	 * <p>Only steps the build marked as pure travel, and only the current one.
-	 * The radius is generous because a destination is a building or a bank, not
-	 * a tile, and stopping a few squares short still means you got there.
-	 */
 	private void syncArrived()
 	{
 		if (!progressReady || !config.autoTickArrival() || guide == null
@@ -1662,16 +1416,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/**
-	 * Tick the current step once the player is holding what it told them to get.
-	 *
-	 * <p>Only the current step, deliberately. Sweeping the guide would tick any
-	 * future step whose items you happen to be carrying -- a later "Withdraw:
-	 * Coins" would complete itself the moment you picked up a coin, hundreds of
-	 * banks early.
-	 *
-	 * <p>Reads the item containers, so it needs the client thread.
-	 */
 	private void syncAcquired()
 	{
 		if (!progressReady || !config.autoTickAcquired() || guide == null
@@ -1701,7 +1445,6 @@ public class B0atyGuidePlugin extends Plugin
 		if (event.getIndex() == VarClientID.MESLAYERMODE) { clientThread.invokeLater(amountBox::changed); }
 	}
 
-	/** Keep count of what is bought, which is not the same as what is carried. */
 	private void syncBuying()
 	{
 		final ItemContainer inventory = client.getItemContainer(InventoryID.INV);
@@ -1722,7 +1465,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/** Which of a step's places is next: one is done once the game keeps it, or it has been used. */
 	private void countStops(Step step)
 	{
 		if (step == null || step.getStops().size() < 2 || step.getDoneWhen() == null) { return; }
@@ -1732,7 +1474,6 @@ public class B0atyGuidePlugin extends Plugin
 		step.setStopsDone(kept.isEmpty() ? doneProgress.getDone() : done);
 	}
 
-	/** Tick the current step once it has been seen to happen: arrived, talked, killed, made. */
 	private void syncDone()
 	{
 		if (!progressReady || guide == null || client.getGameState() != GameState.LOGGED_IN) { return; }
@@ -1813,7 +1554,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	};
 
-	/** Where in the world a menu choice points, or null for an item or a button. */
 	private WorldPoint clickedWhere(MenuOptionClicked event)
 	{
 		final NPC npc = event.getMenuEntry().getNpc();
@@ -1854,7 +1594,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/** Tick the current step once what is carried, and what no longer is, proves it done. */
 	private void syncItemGoal()
 	{
 		if (!progressReady || guide == null || client.getGameState() != GameState.LOGGED_IN) { return; }
@@ -1879,13 +1618,11 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/** Whether nothing the list has for wearing is still in the bag. Something left in the bank holds nobody up. */
 	private boolean isDressed(Step step)
 	{
 		return step.getPutOn().isEmpty() || bankHelper.getStep() == step && bankHelper.getPutOn() == null;
 	}
 
-	/** Tick a trip to the bank whose whole list was taken out, once the bank is shut. */
 	private void syncBankTrip()
 	{
 		final Step step = bankHelper.getStep();
@@ -1901,11 +1638,10 @@ public class B0atyGuidePlugin extends Plugin
 		selectCurrentStep();
 	}
 
-	/** Point at the setup part to do now, and tick the step when none is left. */
 	private void syncSetup()
 	{
-		// The step the helper read, not the current one: the panel can select
-		// another between the two, and it would be ticked on the wrong answer.
+		// The step the helper read, not the current one: the panel can select another between the two, and it
+		// would be ticked on the wrong answer.
 		final Step step = bankHelper.getStep();
 		if (step == null || step != currentStep || step.getSetup().isEmpty())
 		{
@@ -1962,7 +1698,6 @@ public class B0atyGuidePlugin extends Plugin
 		return widget != null && !widget.isHidden();
 	}
 
-	/** Recipe completion watches changes, never products already owned on selection. */
 	private void syncInventoryAction()
 	{
 		if (!progressReady || guide == null || client.getGameState() != GameState.LOGGED_IN) { return; }
@@ -1984,7 +1719,6 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/** Add a container's contents to the running count, worn equipment included. */
 	private static void tally(Map<Integer, Integer> into, ItemContainer container)
 	{
 		if (container == null)
@@ -1995,21 +1729,14 @@ public class B0atyGuidePlugin extends Plugin
 		{
 			if (item != null && item.getId() >= 0)
 			{
-				// Not "> 0". An empty slot is -1; zero is Dwarf remains, the
-				// first item in the game, and excluding it meant nobody could
-				// ever be holding one. Quest Helper's Dwarf Cannon branches on
-				// exactly that item, so the guide kept saying "get the dwarf
-				// remains at the top of the tower" to a player carrying them.
+				// Not "> 0".
 				into.merge(item.getId(), Math.max(1, item.getQuantity()),
 					(a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
 			}
 		}
 	}
 
-	/**
-	 * A line of NPC dialogue, for Quest Helper's DialogRequirement. Matched the
-	 * way it matches: DIALOG messages only, on sanitised text, "Speaker|words".
-	 */
+	/** A line of NPC dialogue, for Quest Helper's DialogRequirement. */
 	@Subscribe
 	public void onChatMessage(ChatMessage event)
 	{
@@ -2026,11 +1753,7 @@ public class B0atyGuidePlugin extends Plugin
 		}
 	}
 
-	/**
-	 * A dialogue that must still be on screen stops counting once it is not.
-	 * Checked at the end of the tick, as Quest Helper does, so a box replaced by
-	 * the next line of the same conversation is not mistaken for it closing.
-	 */
+	/** A dialogue that must still be on screen stops counting once it is not. */
 	@Subscribe
 	public void onWidgetClosed(WidgetClosed event)
 	{
@@ -2058,21 +1781,13 @@ public class B0atyGuidePlugin extends Plugin
 	}
 
 	/**
-	 * Diary bits, skill targets and quest vars all flip the moment the work is
-	 * done, so waiting for the next login would leave a finished step un-ticked.
-	 *
-	 * <p>Quest completion is the exception: it is deferred to the next game tick
-	 * because this runs inside a client script, where Quest.getState is not
-	 * allowed.
+	 * Diary bits, skill targets and quest vars all flip the moment the work is done, so waiting for the next
+	 * login would leave a finished step un-ticked.
 	 */
 	@Subscribe
 	public void onVarbitChanged(VarbitChanged event)
 	{
-		// Batch the guide-wide completion sweeps on GameTick. A burst of
-		// var updates otherwise scans every step repeatedly on the client thread.
-		// Most doors replace their scene object when opened, but an impostor can
-		// also change its actions in place when a varbit flips. The route's cached
-		// Open/Slash scan is rebuilt only if a tracked definition actually changes.
+		// Batch the guide-wide completion sweeps on GameTick.
 		pathTracker.onVariablesChanged();
 		sceneTracker.onVariablesChanged();
 		questCheckPending = true;
@@ -2103,18 +1818,6 @@ public class B0atyGuidePlugin extends Plugin
 		hit.remove(event.getNpc().getIndex());
 	}
 
-	/**
-	 * One object appeared or went away somewhere in the loaded scene.
-	 *
-	 * <p>Each tracker is shown the object and decides for itself whether it
-	 * matters. This used to throw away every tracker's answer for any object at
-	 * all, so the next tick rebuilt the door masks from every tile and walked the
-	 * whole scene three more times, on the game thread. Where something is lit,
-	 * chopped or mined every tick -- the Grand Exchange, Edgeville, the north of
-	 * Varrock -- that was every tick, and it showed as the camera stuttering.
-	 *
-	 * <p>A loading screen still discards everything, in onGameStateChanged.
-	 */
 	private void onSceneObject(TileObject object, boolean spawned)
 	{
 		pathTracker.onSceneObjectChanged(object);
@@ -2130,18 +1833,7 @@ public class B0atyGuidePlugin extends Plugin
 		onSceneObject(event.getGameObject(), true);
 	}
 
-	/**
-	 * Remember which of several identical objects the player has already tried.
-	 *
-	 * <p>So "search the roots until you find the Daconia stone" stops outlining
-	 * a root once it has been searched, and what stays lit is what is left.
-	 *
-	 * <p>Matched by position among the objects already being outlined, rather
-	 * than by object id: the id is the same for every root, and the tile is what
-	 * tells them apart. Only object menu actions count -- walking onto the tile
-	 * is not searching it -- and only while several are outlined, which is what
-	 * keeps a lone dig spot or a lone gate out of this entirely.
-	 */
+	/** Remember which of several identical objects the player has already tried. */
 	@Subscribe
 	public void onMenuOptionClicked(MenuOptionClicked event)
 	{
@@ -2230,14 +1922,6 @@ public class B0atyGuidePlugin extends Plugin
 		onSceneObject(event.getDecorativeObject(), false);
 	}
 
-	/**
-	 * Drops everything the trackers hold between sessions.
-	 *
-	 * <p>Each one caches references into the loaded scene -- NPCs, TileObjects,
-	 * decoded images, quest baselines -- and a player can toggle the plugin off
-	 * and on without the client restarting. Anything not released here is held
-	 * for the rest of the session.
-	 */
 	private void releaseTrackers()
 	{
 		automaticRoutes.reset();
@@ -2272,9 +1956,7 @@ public class B0atyGuidePlugin extends Plugin
 		{
 			return;
 		}
-		// Saving ticks emits ConfigChanged twice. They are persistence events,
-		// not navigation: selecting the earliest unchecked step here pulled a
-		// player browsing later banks back up the sidebar on every save.
+		// Saving ticks emits ConfigChanged twice.
 		if (PROGRESS_KEY.equals(event.getKey()) || MANUAL_KEY.equals(event.getKey())
 			|| "legacyProgressAccount".equals(event.getKey()))
 		{

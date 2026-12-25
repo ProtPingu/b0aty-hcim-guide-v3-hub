@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
 import com.b0atyguide.overlay.GuideIcon;
@@ -37,17 +14,10 @@ import net.runelite.client.callback.ClientThread;
 import net.runelite.client.game.SpriteManager;
 import net.runelite.client.game.SpriteOverride;
 
-/**
- * The button in the bank that switches between the step's items and everything.
- *
- * <p>Sits beside the one Quest Helper adds, and looks and works the same way.
- *
- * <p>Client thread only.
- */
+/** The button in the bank that switches between the step's items and everything. */
 @Singleton
 public class BankFilterButton
 {
-	/** Quest Helper's own button starts at 408. */
 	private static final int X = 381;
 	private static final int Y = 5;
 	private static final int SIZE = 25;
@@ -56,10 +26,8 @@ public class BankFilterButton
 	private static final int BUTTON_PRESSED = 196;
 	private static final String NAME = "<col=ff9040>Pingu's guide</col>";
 
-	/** Quest Helper and Bank Tags close their own view on this wording. */
 	private static final String ACTION = "View tag tab";
 
-	/** Ours alone: the client numbers its own overrides from the other end. */
 	private static final int ICON = -0xB0A7;
 
 	private static final class Icon implements SpriteOverride
@@ -123,7 +91,6 @@ public class BankFilterButton
 		onPress.run();
 	}
 
-	/** The bank throws its children away whenever it is rebuilt. */
 	private static boolean isIn(Widget parent, Widget child)
 	{
 		return child != null && parent.getChild(child.getIndex()) == child;

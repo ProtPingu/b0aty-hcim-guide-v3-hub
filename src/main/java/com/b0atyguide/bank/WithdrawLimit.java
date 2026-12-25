@@ -7,14 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.IntPredicate;
 
-/**
- * How many of each item a bank list lets you take.
- *
- * <p>Often the guide gives no number: "Coins, Bones, Beer (3 Inventory Spaces)".
- * Three things in three spaces is one beer, so the spaces settle it. Without
- * them "Beer" most likely means one, which is worth asking about but not sure.
- * Coins and runes without a number are the player's to judge.
- */
+/** How many of each item a bank list lets you take. */
 public final class WithdrawLimit
 {
 	/** Withdraw-X: the amount is not known until it is typed. */
@@ -34,7 +27,6 @@ public final class WithdrawLimit
 		this.oneEach = step.getInventorySlots() != null && spaces() >= step.getInventorySlots();
 	}
 
-	/** The fewest spaces the list can fill, or none when part of it has no size. */
 	private int spaces()
 	{
 		if (!plan.getOpen().isEmpty()) { return 0; }
@@ -54,7 +46,6 @@ public final class WithdrawLimit
 		return stackable.test(item.getIds().get(0));
 	}
 
-	/** The one line of the list this item is on, or null for none or several. */
 	private BankPlan.Take only(int itemId)
 	{
 		BankPlan.Take found = null;
@@ -111,12 +102,7 @@ public final class WithdrawLimit
 		return asked == ANY ? left(itemId) <= 1 : asked > left(itemId);
 	}
 
-	/**
-	 * What a bank option takes out.
-	 *
-	 * @param room how many the inventory has space for
-	 * @return {@link #ANY} when it asks, 0 when it is no withdrawal
-	 */
+	/** What a bank option takes out. */
 	public static int asked(String option, int banked, int room)
 	{
 		final String words = option == null ? "" : option.toLowerCase(Locale.ROOT).replace(",", "").trim();

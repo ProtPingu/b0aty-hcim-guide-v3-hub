@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.progress;
 
 import com.b0atyguide.data.DoneWhen;
@@ -36,13 +13,7 @@ import java.util.function.ToIntFunction;
 import javax.inject.Singleton;
 import net.runelite.api.coords.WorldPoint;
 
-/**
- * Watches the current step for what {@link DoneWhen} says will prove it.
- *
- * <p>Being somewhere, talking and killing happen and are over, so those are
- * remembered for as long as the step stays current. What is carried, worn and
- * known is asked again every time.
- */
+/** Watches the current step for what {@link DoneWhen} says will prove it. */
 @Singleton
 public final class DoneProgress
 {
@@ -75,9 +46,7 @@ public final class DoneProgress
 	}
 
 	private static final Around NOTHING = new Around();
-	/** How close to a thing somebody stops who has clicked it; the biggest are five tiles across. */
 	private static final int BESIDE = 6;
-	/** Ticks before standing still means having got there, not having yet to set off. */
 	private static final int SETTLED = 2;
 
 	private int done;
@@ -88,16 +57,13 @@ public final class DoneProgress
 
 	private Step watched;
 	private boolean arrived;
-	/** A conversation can shut between two of its pages while somebody acts something out. */
 	private static final int SHUT_FOR = 3;
 
 	private boolean spoke;
 	private int shut;
 	private boolean talked;
 	private int kills;
-	/** Experience in each skill when the step began. */
 	private final Map<String, Integer> experienceBefore = new java.util.HashMap<>();
-	/** Which of the things to use up have been seen in hand. */
 	private final Set<ItemRef> hadToUse = new HashSet<>();
 
 	public void clear()
@@ -117,11 +83,7 @@ public final class DoneProgress
 		wasThere = false;
 	}
 
-	/**
-	 * A choice from a menu.
-	 *
-	 * @param where what was clicked in the world, reached first; null for an item or a button
-	 */
+	/** A choice from a menu. */
 	public void clicked(String option, String target, WorldPoint where)
 	{
 		final DoneWhen rule = rule();
@@ -136,7 +98,6 @@ public final class DoneProgress
 		still = 0;
 	}
 
-	/** A click on something in the world counts once the player has stopped beside it. */
 	private void settle(WorldPoint here)
 	{
 		still = here != null && here.equals(stoodAt) ? still + 1 : 0;
@@ -200,10 +161,7 @@ public final class DoneProgress
 		}
 	}
 
-	/**
-	 * @param talking whether a conversation is on screen: it counts once it is over
-	 * @param carried worn included, notes counted as the item
-	 */
+	/** @param talking whether a conversation is on screen: it counts once it is over */
 	public boolean observe(WorldPoint here, boolean talking, boolean inHouse,
 		Map<Integer, Integer> carried, Map<Integer, Integer> worn, ToIntFunction<String> experience,
 		Predicate<DoneWhen.Var> reached)
@@ -234,8 +192,8 @@ public final class DoneProgress
 		boolean enough = true;
 		// Every one of them, not up to the first that falls short: each notes where it began.
 		for (DoneWhen.Xp wanted : done.getXps()) { enough &= learnt(wanted, experience); }
-		// With something the game keeps to wait for as well, been there is not enough: "Ardougne and back,
-		// twice" would end in the deep Wilderness, on the way to the second time.
+		// With something the game keeps to wait for as well, been there is not enough: "Ardougne and back, twice"
+		// would end in the deep Wilderness, on the way to the second time.
 		final boolean there = done.getVars().isEmpty() ? arrived : done.isAt(here);
 		return (!done.hasPlace() || there)
 			&& (done.getTalk().isEmpty() || talked)

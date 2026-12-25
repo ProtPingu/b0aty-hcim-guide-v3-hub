@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
 import com.b0atyguide.B0atyGuideConfig;
@@ -42,14 +19,7 @@ import net.runelite.client.ui.overlay.WidgetItemOverlay;
 import net.runelite.client.ui.overlay.tooltip.Tooltip;
 import net.runelite.client.ui.overlay.tooltip.TooltipManager;
 
-/**
- * Rings items in the bank that the current bank's withdraw list asks for and
- * the player is not carrying.
- *
- * <p>Only ever draws on things that are missing. Marking everything on the list
- * would highlight most of the bank tab and say nothing; marking only the gap is
- * the useful signal, and it disappears as the gap closes.
- */
+/** Rings items in the bank that the current bank's withdraw list asks for and the player is not carrying. */
 public class WithdrawOverlay extends WidgetItemOverlay
 {
 	private static final int PADDING = 1;
@@ -87,14 +57,11 @@ public class WithdrawOverlay extends WidgetItemOverlay
 	@Override
 	public void renderItemOverlay(Graphics2D graphics, int itemId, WidgetItem item)
 	{
-		// Several different things, drawn the same way: something still to
-		// withdraw, the item this step travels with, and what the quest is
-		// waiting on. Only the first is "missing" -- the player usually has the
-		// other two -- so they are separate questions.
+		// Several different things, drawn the same way: something still to withdraw, the item this step travels
+		// with, and what the quest is waiting on.
 		if (in(item, InterfaceID.WORNITEMS))
 		{
 			// "Ardy Cloak", when it is on the player's back: its teleport is on the worn item.
-			// Nothing else is looked for there, or what was just put on would still say "Wear".
 			if (config.showTeleportItem() && tracker.isTeleport(itemId))
 			{
 				mark(graphics, item, "Teleport", scene.getStep() == null ? "" : scene.getStep().getText());
@@ -108,28 +75,21 @@ public class WithdrawOverlay extends WidgetItemOverlay
 		}
 		final boolean travel = !inBank && config.showTeleportItem() && tracker.isTeleport(itemId);
 
-		// What Quest Helper would ring for the step the quest is on. In the
-		// inventory, where the player is about to click it, and only for the
-		// instruction in force -- the rest of the quest's shopping list is not
-		// what they need right now.
+		// What Quest Helper would ring for the step the quest is on.
 		final String quest = !inBank && config.showQuestSteps()
 			&& questMarksItems(scene.getStep())
 			? targets.questWord(scene.getInstruction(), itemId) : null;
 
-		// Explicit interaction operands only. Products and supplies do not tell
-		// the player to click an item; a completed recipe stops ringing inputs.
+		// Explicit interaction operands only.
 		final String itself = !inBank && config.highlightWithdrawItems()
 			&& !actionProgress.finished(scene.getStep())
 			? targets.useWord(scene.getStep(), itemId) : null;
 
-		// "Drop Glough's Key", "Sell Silk". Rung for as long as it is carried,
-		// whatever else the step is about.
+		// "Drop Glough's Key", "Sell Silk".
 		final String parting = !inBank && config.highlightWithdrawItems()
 			? targets.partWord(scene.getStep(), itemId) : null;
 
-		// Only in the bank. Ringing a withdraw item in the inventory too means
-		// the ones already taken out keep glowing while the player works down
-		// the list, which reads as "still missing" when it is the opposite.
+		// Only in the bank.
 		final boolean needed = config.highlightWithdrawItems()
 			&& tracker.isMissing(itemId)
 			&& (!planned() || tracker.getQuestIds().contains(itemId))
@@ -167,24 +127,17 @@ public class WithdrawOverlay extends WidgetItemOverlay
 		}
 	}
 
-	/**
-	 * Whether the quest's own items are marked as well as the step's.
-	 *
-	 * <p>"Use Knife on Banana" is about the knife and nothing else. "Complete the quest (Use page on
-	 * Kharedst's Memoirs)" is the whole quest first, and its book to read went unmarked.
-	 */
+	/** Whether the quest's own items are marked as well as the step's. */
 	static boolean questMarksItems(Step step)
 	{
 		return step == null || step.getInventoryAction() == null || step.isQuestFollow();
 	}
 
-	/** The step has a list of its own, so later steps' items can wait. */
 	private boolean planned()
 	{
 		return helper.getAdvice() != null;
 	}
 
-	/** An item to take out, with how many, or one to drag to another slot. */
 	private boolean renderBankPlan(Graphics2D graphics, int itemId, WidgetItem item)
 	{
 		if (config.highlightInterfaces() && helper.isToMove(itemId))
@@ -219,7 +172,6 @@ public class WithdrawOverlay extends WidgetItemOverlay
 		return true;
 	}
 
-	/** Something carried to a bank that this step does not need. */
 	private boolean renderDeposit(Graphics2D graphics, int itemId, WidgetItem item)
 	{
 		final int over = helper.surplus(helper.plain(itemId));
@@ -268,11 +220,6 @@ public class WithdrawOverlay extends WidgetItemOverlay
 		targets.clear();
 	}
 
-	/**
-	 * Whether this slot is in the bank, or among what is worn, rather than the inventory.
-	 *
-	 * <p>One overlay draws over all of them, so the container has to be asked.
-	 */
 	private static boolean in(WidgetItem item, int container)
 	{
 		final Widget widget = item.getWidget();

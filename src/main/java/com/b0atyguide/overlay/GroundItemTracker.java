@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
 import com.b0atyguide.data.ItemRef;
@@ -46,17 +23,7 @@ import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ItemDespawned;
 import net.runelite.api.events.ItemSpawned;
 
-/**
- * Tiles holding an item the current step tells you to pick up.
- *
- * <p>Looks over the loaded scene when a matching item spawns or despawns and
- * once a game tick. Never per frame: that would walk 104x104 tiles sixty times a
- * second for something that changes rarely.
- *
- * <p>Matching is by id, never by name: the step's items come from the pipeline
- * already resolved, so "take the tinderbox" knows which tinderbox. A step whose
- * items did not resolve highlights nothing rather than guessing.
- */
+/** Tiles holding an item the current step tells you to pick up. */
 @Singleton
 public class GroundItemTracker
 {
@@ -90,27 +57,20 @@ public class GroundItemTracker
 		}
 	}
 
-	/** Every loaded tile currently holding something wanted. */
 	private List<Pile> piles = Collections.emptyList();
 
 	private final Client client;
 
-	/** Ids the current step asks for; empty when it asks for nothing. */
 	private Set<Integer> wanted = new HashSet<>();
 
-	/** The same without what is wanted alongside. */
 	private Set<Integer> stepWanted = new HashSet<>();
 
-	/** What the quest wants off the floor, however many are already carried. */
 	private Set<Integer> questWanted = new HashSet<>();
 
-	/** What errands beside the quest still want, whatever the step itself has enough of. */
 	private Set<Integer> alongside = Collections.emptySet();
 
-	/** The step being gathered for, or null. */
 	private Step gathering;
 
-	/** What is carried, so an item already in hand stops being pointed at. */
 	private Map<Integer, Integer> held = Collections.emptyMap();
 
 	@Inject
@@ -119,26 +79,13 @@ public class GroundItemTracker
 		this.client = client;
 	}
 
-	/**
-	 * Point the tracker at a step.
-	 *
-	 * <p>Only steps the build marked as acquiring something: "Kill a Chicken.
-	 * Take Everything" wants its drops highlighted, while a step that merely
-	 * mentions an item does not.
-	 */
+	/** Point the tracker at a step. */
 	public void setStep(Step step)
 	{
 		setStep(step, null);
 	}
 
-	/**
-	 * The step, and what Quest Helper is asking for right now.
-	 *
-	 * <p>Its items belong here as much as the guide's own: "Pick up the Child's
-	 * blanket in the room to the south" is a Quest Helper step whose whole
-	 * subject is an item on the floor, and reading only the guide's list left
-	 * the blanket unmarked in a room the player was standing in.
-	 */
+	/** The step, and what Quest Helper is asking for right now. */
 	public void setStep(Step step, QuestHelperSteps.Instruction instruction)
 	{
 		final Set<Integer> ids = new HashSet<>();
@@ -155,8 +102,8 @@ public class GroundItemTracker
 			&& step.getJourney().getWhenIn().stream().anyMatch(part -> !part.getItems().isEmpty());
 		if (step != null && !byPart)
 		{
-			// A step told to acquire things wants its whole list watched --
-			// "Kill a Chicken. Take Everything" covers the bones and feather.
+			// A step told to acquire things wants its whole list watched -- "Kill a Chicken. Take Everything"
+			// covers the bones and feather.
 			if (step.isCollects() || (step.isAcquires() && !step.isWithdraw()))
 			{
 				for (ItemRef item : step.getItems())
@@ -165,18 +112,14 @@ public class GroundItemTracker
 				}
 			}
 
-			// The build knows where these lie, so they are what the step wants
-			// even when its wording is not a plain "collect": "Light both logs
-			// in the house".
+			// The build knows where these lie, so they are what the step wants even when its wording is not a
+			// plain "collect": "Light both logs in the house".
 			for (Step.Spawn spawn : step.getSpawns())
 			{
 				ids.addAll(spawn.getIds());
 			}
 
-			// And a step whose target is itself an item: "Loot the lit candle",
-			// "Collect Cheese". Those name one thing rather than a list, and
-			// without this they highlighted nothing at all -- the renderer only
-			// ever outlined NPCs and scenery.
+			// And a step whose target is itself an item: "Loot the lit candle", "Collect Cheese".
 			final Target target = step.getTarget();
 			if (target != null && Target.KIND_ITEM.equals(target.getKind()))
 			{
@@ -205,14 +148,7 @@ public class GroundItemTracker
 		rescan();
 	}
 
-	/**
-	 * Look again, once a game tick.
-	 *
-	 * <p>The spawn events alone left the picture only as good as the last one
-	 * heard. Looking is cheap, and it also lets go of an item the moment enough
-	 * of it is in the inventory: with the bones picked up, only the meat is
-	 * still marked.
-	 */
+	/** Look again, once a game tick. */
 	public void onTick(Map<Integer, Integer> carried)
 	{
 		held = carried == null ? Collections.emptyMap() : carried;
@@ -222,7 +158,6 @@ public class GroundItemTracker
 		}
 	}
 
-	/** Whether this item still has to be picked up. */
 	private boolean stillWanted(int id)
 	{
 		if (!wanted.contains(id))
@@ -260,20 +195,12 @@ public class GroundItemTracker
 		return !listed;
 	}
 
-	/** Another player's drop cannot be taken on an ironman account. */
 	private boolean markable(TileItem item)
 	{
 		return item != null && item.getOwnership() != TileItem.OWNERSHIP_OTHER && stillWanted(item.getId());
 	}
 
-	/**
-	 * Whether any of these items is on the floor, inside the box if given.
-	 *
-	 * <p>For a quest's branch conditions, which ask it to notice that something
-	 * has been dropped or has not been picked up yet. Its own scan rather than
-	 * the tracked set: the tracked set is what the current step wants, and a
-	 * condition asks about something else entirely.
-	 */
+	/** Whether any of these items is on the floor, inside the box if given. */
 	public boolean anyOf(java.util.List<Integer> ids, java.util.List<java.util.List<Integer>> zone)
 	{
 		return ids != null && !ids.isEmpty() && conditionIndex().anyOf(ids, zone);
@@ -319,9 +246,8 @@ public class GroundItemTracker
 
 	public void onItemDespawned(ItemDespawned event)
 	{
-		// The event can arrive before the client takes the item off the tile,
-		// so drop it here instead of finding it there again. The next tick looks
-		// afresh either way.
+		// The event can arrive before the client takes the item off the tile, so drop it here instead of finding
+		// it there again.
 		final TileItem item = event.getItem();
 		if (item == null || !wanted.contains(item.getId()))
 		{
@@ -352,12 +278,6 @@ public class GroundItemTracker
 		rescan(null);
 	}
 
-	/**
-	 * Walk the loaded scene for wanted items.
-	 *
-	 * <p>Needs the client thread. Most tiles hold nothing at all, so this is a
-	 * null check for each of them.
-	 */
 	private void rescan(TileItem gone)
 	{
 		piles = Collections.emptyList();

@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.data;
 
 import java.util.Collections;
@@ -33,13 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import net.runelite.api.coords.WorldPoint;
 
-/**
- * One line of the guide, and everything the pipeline could resolve about it.
- *
- * <p>{@link #getText()} is verbatim from the wiki and is the only field that
- * always exists. The rest are optional by design: most steps name no target, no
- * items and no destination, and an absent field means "not known", never "none".
- */
+/** One line of the guide, and everything the pipeline could resolve about it. */
 public class Step
 {
 	private String id;
@@ -51,18 +22,7 @@ public class Step
 	private Target target;
 	private List<Seller> sellers;
 
-	/**
-	 * Everyone who sells what this step says to buy.
-	 *
-	 * <p>The guide names a shop's goods and trusts the player to find the
-	 * counter -- "Buy 2x Bronze Med Helm in Barbarian Village" never says Peksa,
-	 * because you are standing in the village and there is one shop. So the
-	 * build offers every shop that stocks the item and the plugin marks the one
-	 * nearest the player, which is Peksa there and somebody else in Varrock
-	 * without either being written down.
-	 *
-	 * <p>Empty on a step that names its seller outright; that one is the target.
-	 */
+	/** Everyone who sells what this step says to buy. */
 	public List<Seller> getSellers()
 	{
 		return sellers == null ? Collections.emptyList() : sellers;
@@ -90,12 +50,7 @@ public class Step
 			return points == null ? Collections.emptyList() : points;
 		}
 
-		/**
-		 * Whether somebody of this name stands where this shopkeeper does.
-		 *
-		 * <p>The game keeps two of some people -- Port Sarim has a second
-		 * Gerrant, Betty, Grum and Wydin -- and the wiki lists one of them.
-		 */
+		/** Whether somebody of this name stands where this shopkeeper does. */
 		public boolean isAt(String who, net.runelite.api.coords.WorldPoint at, int reach)
 		{
 			if (who == null || at == null || !getName().replaceAll("\\s*\\(.*\\)$", "")
@@ -115,18 +70,7 @@ public class Step
 		}
 	}
 
-	/**
-	 * Where the step's items lie on the ground, from the wiki's spawn table.
-	 *
-	 * <p>"Collect 2x Purple Dye when passing" never says where. The author wrote
-	 * "when passing" because the spawn is on the way, but the step named no
-	 * place, so the dye only outlined once the player was standing on it -- a
-	 * highlight, not guidance, and 175 acquiring steps had no target at all.
-	 *
-	 * <p>Only for items that lie in a few places. A bucket spawns in forty and
-	 * marking them answers a question nobody asked; the build drops those rather
-	 * than sprinkle the map.
-	 */
+	/** Where the step's items lie on the ground, from the wiki's spawn table. */
 	public List<Spawn> getSpawns()
 	{
 		return spawns == null ? Collections.emptyList() : spawns;
@@ -165,27 +109,14 @@ public class Step
 	private List<Spawn> spawns;
 	private Travel travel;
 
-	/**
-	 * The vehicle a travelling step means, or null.
-	 *
-	 * <p>"Take the boat to Rimmington" never says Captain Barnaby. 98 of the
-	 * guide's 140 travelling steps named a place and nothing else, so the plugin
-	 * walked the player to a dock and went quiet.
-	 *
-	 * <p>Only where the step names a vehicle and the transport table has a route
-	 * of that kind to that place. "Head to Catherby" is a walk, and answering it
-	 * with a boat would be a different instruction.
-	 */
+	/** The vehicle a travelling step means, or null. */
 	public Travel getTravel()
 	{
 		return travel;
 	}
 
-	/** Further from the nearest ring than this, there is another way there. */
 	private static final int RING_NEAR = 100;
-	/** As far as the walk from where an Ardougne cloak lands to the ring by it. */
 	private static final int RING_BY_CLOAK = 64;
-	/** This near to where the ring comes out, the player has no more need of one. */
 	private static final int RING_ARRIVED = 40;
 	private static final int RING_TILE = 10;
 	private static final WorldPoint CLOAK_LANDS = new WorldPoint(2606, 3221, 0);
@@ -193,7 +124,6 @@ public class Step
 		java.util.regex.Pattern.compile("\\b(?:ardy|ardougne) (?:cloak|cape)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
 
 	private transient Travel ring;
-	/** One vehicle for each ring, so the same ring is the same answer every time. */
 	private final transient Map<WorldPoint, Travel> ringAt = new HashMap<>();
 	private final transient Set<WorldPoint> ringShut = new HashSet<>();
 
@@ -259,7 +189,6 @@ public class Step
 		});
 	}
 
-	/** Up to halfway to the next ring: the one by Canifis is 37 from where BKR comes out, with the swamp in between. */
 	private int ringArrived(WorldPoint out)
 	{
 		int reach = RING_ARRIVED;
@@ -348,8 +277,7 @@ public class Step
 			return best;
 		}
 
-		/** The source's arrival tile, not a town-centre marker. A small landing
-		 * tolerance allows the first walking tick after a loading screen. */
+		/** The source's arrival tile, not a town-centre marker. */
 		public boolean atArrival(WorldPoint at)
 		{
 			if (at == null || destination == null || destination.size() != 3) { return false; }
@@ -395,14 +323,7 @@ public class Step
 			return kind == null ? "" : kind;
 		}
 
-		/**
-		 * The npc or object to click.
-		 *
-		 * <p>Which of the two it is, is deliberately not recorded: RuneLite's
-		 * npc and object id spaces overlap -- 492 transport ids exist in both,
-		 * and 7789 is Holgart and also a calquat tree -- so naming a kind here
-		 * would be a guess. The scene is asked about both and answers.
-		 */
+		/** The npc or object to click. */
 		public int getId()
 		{
 			return id;
@@ -414,12 +335,7 @@ public class Step
 			return action == null ? "" : action;
 		}
 
-		/**
-		 * Every place this vehicle can be boarded for that destination.
-		 *
-		 * <p>Several docks sail to the same island, and which one is wanted is
-		 * wherever the player happens to be standing.
-		 */
+		/** Every place this vehicle can be boarded for that destination. */
 		public List<List<Integer>> getOrigins()
 		{
 			List<List<Integer>> points = new ArrayList<>();
@@ -445,12 +361,7 @@ public class Step
 	public String getQuestSideTaskOf() { return questSideTaskOf; }
 	public Integer getQuestSideTaskFrom() { return questSideTaskFrom; }
 
-	/**
-	 * What the quest itself uses up of this errand's items, or null.
-	 *
-	 * <p>Only an errand with this is marked and ticked while its quest runs: it
-	 * is what tells the extra rotten apple from the one for the cauldron.
-	 */
+	/** What the quest itself uses up of this errand's items, or null. */
 	public QuestUses getQuestSideTaskUses() { return questSideTaskUses; }
 
 	/** So many of them, until the quest has come to this stage. */
@@ -463,29 +374,16 @@ public class Step
 	}
 	private boolean advice;
 
-	/**
-	 * Whether the step is telling the player something rather than asking.
-	 *
-	 * <p>"MAX HITS: Ahrim 20, Dharok 29", "Turn NPC 'Attack' Options to 'Always
-	 * Right-click'", "You can get multiple Garlic by spamclicking the cupboard".
-	 * The guide is full of them, and from the outside they are indistinguishable
-	 * from a step whose extraction failed -- which made the count of steps with
-	 * no guidance meaningless as a measure of anything.
-	 *
-	 * <p>132 steps. Labelling them is what lets the silence of the other 425
-	 * mean something.
-	 */
+	/** Whether the step is telling the player something rather than asking. */
 	public boolean isAdvice()
 	{
 		return advice;
 	}
 
-	/** Key into {@link Guide#getCourses()} for a step that is laps of one, or null. */
 	private String course;
 
 	public String getCourse() { return course; }
 
-	/** For a line with nothing to do, the step it is about: above, below, both or hidden. */
 	private String tip;
 
 	/** Whether there is nothing here to wait for, so that it ticks itself. */
@@ -495,18 +393,7 @@ public class Step
 
 	public boolean isTipBelow() { return "below".equals(tip) || "both".equals(tip); }
 
-	/**
-	 * The quest this step is being done <em>inside</em>, or null.
-	 *
-	 * <p>The guide nests the errands you do on the way: "Take 1 extra Rotten
-	 * Apple" under "Start Biohazard until you get the samples". A player picking
-	 * up the apple is still running Biohazard, and the plugin went quiet as soon
-	 * as they stepped onto it -- the apple's own bracket names a quest a hundred
-	 * banks away, which is only the reason for the pickup.
-	 *
-	 * <p>Governs what is shown, never what is ticked. The apple is picked up by
-	 * hand, and Biohazard moving on says nothing about it.
-	 */
+	/** The quest this step is being done <em>inside</em>, or null. */
 	public String getQuestContext()
 	{
 		return questContext;
@@ -514,12 +401,7 @@ public class Step
 
 	private QuestLead questLead;
 
-	/**
-	 * How long the quest this step is inside goes before the step's own thing, or null.
-	 *
-	 * <p>"Walk back to Falador after you get the sword" names Falador, and there
-	 * is Thurgo to be talked to twice before that.
-	 */
+	/** How long the quest this step is inside goes before the step's own thing, or null. */
 	public QuestLead getQuestLead() { return questLead; }
 
 	/** The stretch of a step in which its {@link #getQuestContext() quest} is what to follow. */
@@ -601,12 +483,7 @@ public class Step
 		return diaryTask != null && !questStep && questLead == null;
 	}
 
-	/**
-	 * Quest coordinates only own navigation when the guide has not named its
-	 * own entity. Dialogue still uses the original instruction. Keep this rule
-	 * shared: the route, rim arrow and fallback tile previously disagreed when
-	 * a named NPC was not loaded and the quest still described an earlier task.
-	 */
+	/** Quest coordinates only own navigation when the guide has not named its own entity. */
 	public QuestHelperSteps.Instruction navigationInstruction(QuestHelperSteps.Instruction instruction)
 	{
 		// A journey is the step itself, told part by part, so its last stop never outranks it.
@@ -616,8 +493,7 @@ public class Step
 			return instruction;
 		}
 		if (byDiary && !instruction.getPoint().isEmpty()) { return instruction; }
-		// Matching authoritative IDs let the quest refine a generic chest to its
-		// exact chest. An unrelated quest actor must not replace a guide errand.
+		// Matching authoritative IDs let the quest refine a generic chest to its exact chest.
 		if (target.getKind() != null && target.getKind().equals(instruction.getKind()))
 		{
 			for (Integer id : instruction.getIds())
@@ -631,8 +507,8 @@ public class Step
 		{
 			return instruction;
 		}
-		// "Go back to the fishing platform and fish a Shrimp" names the shrimp and no place at all; the
-		// diary task it is for knows the spot. Never on a quest step, where the quest may be elsewhere.
+		// "Go back to the fishing platform and fish a Shrimp" names the shrimp and no place at all; the diary task
+		// it is for knows the spot.
 		if (isDiaryErrand() && target.getPoints().isEmpty()
 			&& getDestination() == null && getSpawns().isEmpty() && getSellers().isEmpty() && travel == null
 			&& inventoryAction == null && instruction.getPoint() != null && !instruction.getPoint().isEmpty())
@@ -660,45 +536,19 @@ public class Step
 		return questStopUnresolved;
 	}
 
-	/**
-	 * The step of Quest Helper's own list at which this guide step hands over.
-	 *
-	 * <p>For the shape the guide uses constantly: run a quest up to a stated
-	 * point, go and do something else, come back and finish it. The quest's
-	 * progress value usually cannot express that point -- "continue Sheep
-	 * Herder until all 4 Sheep bones are burnt" happens entirely inside one
-	 * value -- but Quest Helper's sidebar order can, and the step after this
-	 * one is the last entry in it.
-	 */
+	/** The step of Quest Helper's own list at which this guide step hands over. */
 	public Integer getQuestDoneAtPanel()
 	{
 		return questDoneAtPanel;
 	}
 
-	/**
-	 * The quest progress value that finishes this step, or null.
-	 *
-	 * <p>What a step is worth is the distance to the next one. "Head North East
-	 * &amp; continue Gertrude's Cat" is four of Quest Helper's steps -- the
-	 * ladder, the milk, the sardine, the kitten -- and ticking it the moment the
-	 * quest moved at all dropped the player onto the next guide step with three
-	 * still to do.
-	 *
-	 * <p>Derived at build time by placing each step on the quest's own timeline
-	 * through the ids it names, so this is where the <em>following</em> step
-	 * begins. Null where the following step named nothing placeable.
-	 */
+	/** The quest progress value that finishes this step, or null. */
 	public Integer getQuestDoneAt()
 	{
 		return questDoneAt;
 	}
 
-	/**
-	 * Whether this is the guide's last step for its quest.
-	 *
-	 * <p>Done when the quest is past everything Quest Helper describes, which is
-	 * what {@code at()} returning null already means.
-	 */
+	/** Whether this is the guide's last step for its quest. */
 	public boolean isQuestCompletes()
 	{
 		return questCompletes;
@@ -725,15 +575,9 @@ public class Step
 	private DoneWhen doneWhen;
 	private List<SetupPart> setup;
 
-	/**
-	 * The setup part being done now, which decides who this step is about.
-	 *
-	 * <p>Not guide data: set by the plugin as the parts are finished.
-	 */
 	private transient volatile SetupPart setupNow;
 	private boolean withdraw;
 	private List<Integer> arrivesAt;
-	/** Where the ships, carpets and teleports to that place set you down instead. */
 	private List<List<Integer>> arrivesAlso;
 	private boolean depositsAll;
 	private boolean banking;
@@ -757,15 +601,7 @@ public class Step
 		return ordinal;
 	}
 
-	/**
-	 * Renumber this step so it follows the ones before it in its new section.
-	 *
-	 * <p>Only {@link Section#absorb} calls this. A continuation section starts
-	 * its own count at zero, so folding one into the bank it continues would
-	 * otherwise produce 0..14 followed by 0..8 -- and WithdrawTracker reads
-	 * "ordinal below the current step" as "already done", which would quietly
-	 * drop every item the second half of the bank asks for.
-	 */
+	/** Renumber this step so it follows the ones before it in its new section. */
 	void renumber(int position)
 	{
 		ordinal = position;
@@ -810,12 +646,7 @@ public class Step
 		return teleport;
 	}
 
-	/**
-	 * Whether this step sends the player to a bank.
-	 *
-	 * <p>From the verb the guide used, not a search for the word: "Keep the
-	 * Shrimps in your bank for later" mentions one without being a trip to it.
-	 */
+	/** Whether this step sends the player to a bank. */
 	public boolean isBanking()
 	{
 		final SetupPart now = setupNow;
@@ -831,11 +662,7 @@ public class Step
 		return !withdraw && text != null && BUYING.matcher(text).find();
 	}
 
-	/**
-	 * "Trade Oronwen 2x Red, Yellow, Blue, Green dye": buying, without the word for it.
-	 *
-	 * <p>Only where the goods are what finishes the step; "Trade cat in for 200 Death Runes" is a chat.
-	 */
+	/** "Trade Oronwen 2x Red, Yellow, Blue, Green dye": buying, without the word for it. */
 	public boolean isTrading()
 	{
 		return text != null && text.startsWith("Trade ") && doneWhen != null
@@ -855,14 +682,7 @@ public class Step
 		return depositsAll;
 	}
 
-
-	/**
-	 * Where the player has to be for this step to be done, or null.
-	 *
-	 * <p>Set only for steps that are <em>purely</em> travel. "Head to the
-	 * basement and talk to Sedridor" is not one: arriving is half of it, and
-	 * ticking there would skip the talk.
-	 */
+	/** Where the player has to be for this step to be done, or null. */
 	public WorldPoint getArrivesAt()
 	{
 		return arrivesAt == null || arrivesAt.size() < 3
@@ -884,26 +704,13 @@ public class Step
 		return all;
 	}
 
-	/**
-	 * Whether this step is the trip to the bank.
-	 *
-	 * <p>Only these decide what the bank rings. A section mentions plenty
-	 * of items it never asks you to withdraw -- logs to light, a bucket to
-	 * pick up on the way, cabbages to pull from a field -- and ringing
-	 * those made the list wrong at every bank in the guide.
-	 */
+	/** Whether this step is the trip to the bank. */
 	public boolean isWithdraw()
 	{
 		return withdraw;
 	}
 
-	/**
-	 * Whether this step is finished by ending up holding its items.
-	 *
-	 * <p>Set at build time only where the step plainly says to acquire them
-	 * ("Withdraw:", "Buy", "Take") <em>and</em> every item resolved to ids, so
-	 * a partly-known list stays manual rather than ticking on half a match.
-	 */
+	/** Whether this step is finished by ending up holding its items. */
 	public boolean isCompletionManual() { return completionManual; }
 
 	/** Handed out by the step itself, which is not done until they are used: a diary's lamp. */
@@ -911,10 +718,7 @@ public class Step
 
 	public InventoryAction getInventoryAction() { return inventoryAction; }
 
-	/**
-	 * Drops to mark on the ground that the sentence does not name outright, as in
-	 * "Kill a cow & take everything". Marked only: they never tick the step.
-	 */
+	/** Drops to mark on the ground that the sentence does not name outright, as in "Kill a cow & take everything". */
 	public List<ItemRef> getPickUps()
 	{
 		return pickUps == null ? Collections.emptyList() : pickUps;
@@ -1021,27 +825,13 @@ public class Step
 		return questHelper;
 	}
 
-	/**
-	 * Whether this step <em>is</em> the quest being done, not a quest mentioned.
-	 *
-	 * <p>The build sets it from a [Quest Name] tag, or from the guide writing
-	 * "start", "continue" or "complete" immediately before the quest's name.
-	 * The distinction is the whole safety of ticking on quest progress: the
-	 * route mentions quests constantly in passing -- "keep 3 Bronze Bars for
-	 * Tourist Trap" -- and those must never complete themselves because the
-	 * quest happened to move.
-	 */
+	/** Whether this step <em>is</em> the quest being done, not a quest mentioned. */
 	public boolean isQuestStep()
 	{
 		return questStep;
 	}
 
-	/**
-	 * Key into {@link Guide#getDiaryTasks()}, or null.
-	 *
-	 * <p>"&lt;varplayer&gt;:&lt;bit&gt;" -- the same two numbers as
-	 * {@link #getCompletion()}, which is how the join is exact.
-	 */
+	/** Key into {@link Guide#getDiaryTasks()}, or null. */
 	public String getDiaryTask()
 	{
 		return diaryTask;
@@ -1049,8 +839,8 @@ public class Step
 
 	/** How to reach a target on another floor, or null. */
 	/**
-	 * Where on the map the step's own thing is: its target, or for something to
-	 * pick up with no place of its own, where that lies.
+	 * Where on the map the step's own thing is: its target, or for something to pick up with no place of its
+	 * own, where that lies.
 	 */
 	public List<List<Integer>> getPlaces()
 	{

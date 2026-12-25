@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.path;
 
 import java.awt.Point;
@@ -37,22 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import net.runelite.api.CollisionDataFlag;
 
-/**
- * A walkable route between two tiles of the loaded scene.
- *
- * <p>Breadth-first over the client's own collision flags, so the path goes
- * through doorways rather than walls. A straight line to the target is easier
- * and is what most guides draw, but it points confidently through buildings and
- * over rivers, which is worse than drawing nothing.
- *
- * <p>Scene-local coordinates throughout (0..103). Search is bounded by the
- * loaded scene and recomputed on relevant movement or scenery changes, not
- * for every rendered frame.
- *
- * <p>Deliberately free of {@code Client}: this is the one piece of the overlay
- * work with real logic in it, and it is worth being able to test on a hand-drawn
- * map.
- */
+/** A walkable route between two tiles of the loaded scene. */
 public final class PathFinder
 {
 	/** Visible in diagnostics so a live screenshot identifies this Java build. */
@@ -61,14 +23,9 @@ public final class PathFinder
 	/** Scene edge length in tiles. */
 	public static final int SCENE = 104;
 
-	/**
-	 * Cap on tiles visited. A destination walled off from the player would
-	 * otherwise flood the whole scene every time the player takes a step.
-	 */
 	private static final int MAX_VISITED = SCENE * SCENE;
 
-	// Clockwise from north. Diagonals last so a tie prefers a cardinal step,
-	// which reads more naturally when drawn.
+	// Clockwise from north.
 	private static final int[] DX = {0, 1, 0, -1, 1, 1, -1, -1};
 	private static final int[] DY = {1, 0, -1, 0, 1, -1, -1, 1};
 
@@ -76,35 +33,19 @@ public final class PathFinder
 	{
 	}
 
-	/**
-	 * @param flags scene collision flags, [x][y]
-	 * @return tiles from start to the destination inclusive, or -- when it
-	 *     cannot be reached -- to the reachable tile closest to it; empty only
-	 *     when the player cannot get anywhere nearer than where they stand
-	 */
+	/** @param flags scene collision flags, [x][y] */
 	public static List<Point> find(int[][] flags, int startX, int startY, int destX, int destY)
 	{
 		return find(flags, null, startX, startY, destX, destY);
 	}
 
-	/**
-	 * As above, but treating closed doors as passable.
-	 *
-	 * <p>A shut door sets the same wall flags as a solid wall, so a route that
-	 * honours collision alone refuses to go through one -- which is why the
-	 * line used to vanish whenever a door stood between the player and the
-	 * step. A player just opens it, so a door is a step on the route, not the
-	 * end of it.
-	 *
-	 * @param doors scene-sized mask, true where a door stands; may be null
-	 */
+	/** As above, but treating closed doors as passable. */
 	public static List<Point> find(int[][] flags, int[][] doors,
 		int startX, int startY, int destX, int destY)
 	{
 		return find(flags, doors, startX, startY, PathTarget.tile(destX, destY));
 	}
 
-	/** Search to any legal interaction tile of the actual destination bounds. */
 	private static List<Point> find(int[][] flags, int[][] doors,
 		int startX, int startY, PathTarget target)
 	{
@@ -124,9 +65,7 @@ public final class PathFinder
 		final int start = index(startX, startY);
 		cameFrom[start] = start;
 
-		// Every tile enters the queue at most once. A primitive queue avoids
-		// allocating an Integer for every visited tile. BFS layer boundaries
-		// supply walking cost without a third scene-sized distance array.
+		// Every tile enters the queue at most once.
 		final int[] queue = new int[SCENE * SCENE];
 		int head = 0;
 		int tail = 1;
@@ -134,17 +73,7 @@ public final class PathFinder
 		int layerEnd = 1;
 		int distance = 0;
 
-		// The reachable tile that ends up closest to the goal. Most of this
-		// guide's destinations are somewhere the player cannot yet stand on --
-		// past the edge of the loaded scene, inside a building, on the far bank
-		// of a river -- and returning nothing there left the route invisible on
-		// exactly the steps that are a long walk.
-		//
-		// Shortest Path settles the ties, in its order: nearest to the goal,
-		// then the shortest walk to get there, then lowest x, then lowest y.
-		// Two tiles are equally close often -- a doorway is flanked by them --
-		// and picking arbitrarily made the end of the line jump about between
-		// ticks as the scene reloaded.
+		// The reachable tile that ends up closest to the goal.
 		int nearest = start;
 		int nearestGap = target.gap(startX, startY);
 		int nearestCost = 0;
@@ -189,10 +118,7 @@ public final class PathFinder
 			}
 		}
 
-		// The goal is walled off or off the scene. Walk as far towards it as
-		// the player actually can: that part of the route is true, and it is
-		// what they need while crossing the map. Nothing is drawn when the
-		// nearest reachable tile is the one they are standing on.
+		// The goal is walled off or off the scene.
 		return nearest == start
 			? Collections.emptyList()
 			: reconstruct(cameFrom, start, nearest);
@@ -201,7 +127,6 @@ public final class PathFinder
 	/** Approximate three interaction ticks as six running tiles, in addition to crossing. */
 	static final int CLOSED_ENTRY_COST = 6;
 
-	/** Dijkstra on the augmented graph: an Open action is not a free walking edge. */
 	private static List<Point> findWithInteractionCost(int[][] flags, int[][] entries,
 		int startX, int startY, PathTarget target)
 	{
@@ -250,7 +175,6 @@ public final class PathFinder
 	/** The game blocks the outermost tiles of every scene; these are the last ones that can be stood on. */
 	static final int FIRST_OPEN = 1;
 	static final int LAST_OPEN = SCENE - 6;
-	/** How near that edge counts as leaving the scene. */
 	private static final int EDGE_BAND = 2;
 
 	/** Whether a scene tile can be routed to, or lies past what is loaded. */
@@ -259,7 +183,6 @@ public final class PathFinder
 		return x < FIRST_OPEN || y < FIRST_OPEN || x > LAST_OPEN || y > LAST_OPEN;
 	}
 
-	/** A walk this much longer than the map makes it means that something on the map's way is shut. */
 	private static final int DETOUR = 40;
 
 	/** How far it still is from a tile at the edge of the scene; negative where there is no way on. */
@@ -271,21 +194,7 @@ public final class PathFinder
 		default boolean beside(int x, int y) { return false; }
 	}
 
-	/**
-	 * The way out of the scene towards somewhere past it.
-	 *
-	 * <p>Heading for the point straight ahead sent the line into whatever stood
-	 * there: from Lumbridge to a palace in Al Kharid it ended at the fence beside
-	 * the gate, as that point was inside a building. Every tile of the edge that
-	 * can be walked to, through doors as well, is weighed instead: the walk to it
-	 * and what is left from there. Null when no edge can be reached.
-	 *
-	 * <p>Where the way is shut after all, the line goes up to that spot and stops.
-	 * Taking the next best edge instead turned round as soon as the next piece of
-	 * map loaded, and led back and forth between the two.
-	 *
-	 * @param jumps things to use that are neither walked nor opened, four numbers each: from x y, to x y
-	 */
+	/** The way out of the scene towards somewhere past it. */
 	static Route routeBeyond(int[][] flags, int[][] doors, int[][] verifiedEntries, List<int[]> jumps,
 		int startX, int startY, Remaining remaining)
 	{
@@ -407,13 +316,6 @@ public final class PathFinder
 		return new Route(through, null, beside >= 0 ? "as near as can be walked" : shut ? "up to where the way is shut" : "the way out of the scene", "edge route");
 	}
 
-	/**
-	 * Whether the way on from a tile at the edge goes past what is loaded.
-	 *
-	 * <p>Where the map knows of a gap in a fence that is not there, the way on from
-	 * the far edge came back into the scene and through it. The line went to that
-	 * edge, and turned round as soon as the next piece of map loaded.
-	 */
 	private static boolean leadsOut(Remaining remaining, int x, int y, int left, int steps)
 	{
 		for (int dir = 0; dir < DX.length; dir++)
@@ -429,7 +331,6 @@ public final class PathFinder
 		return false;
 	}
 
-	/** Primitive indexed heap; no node allocation per tile or per relaxation. */
 	private static final class TileHeap
 	{
 		private final int[] tiles = new int[SCENE * SCENE];
@@ -481,14 +382,7 @@ public final class PathFinder
 		}
 	}
 
-	/**
-	 * A route, and the way in when the destination is walled off.
-	 *
-	 * <p>A fenced paddock with the npc inside it used to produce a line to the
-	 * nearest tile of fence on the side the npc happened to be, which reads as
-	 * "walk into this fence". The player is being told where the thing is, not
-	 * how to reach it, and that is worse than no line: it is a line that lies.
-	 */
+	/** A route, and the way in when the destination is walled off. */
 	public static final class Route
 	{
 		private final List<Point> path;
@@ -510,14 +404,7 @@ public final class PathFinder
 			return path;
 		}
 
-		/**
-		 * The door, gate or stile this route stops at, or null.
-		 *
-		 * <p>Set when a closed entry is on the best route, including when a much
-		 * longer strict route could walk around the enclosure. The overlay marks
-		 * it, because a line ending at a gate says nothing on its own about which
-		 * gate.
-		 */
+		/** The door, gate or stile this route stops at, or null. */
 		public Point getEntrance()
 		{
 			return entrance;
@@ -536,15 +423,6 @@ public final class PathFinder
 		}
 	}
 
-	/**
-	 * An interactable entry and the ordinary ground from which the player can
-	 * reach it.
-	 *
-	 * <p>The object's anchor is not necessarily a tile the player can stand on.
-	 * Wall objects in particular may be anchored on the far side of their
-	 * collision edge. Keeping the approach tile separately prevents a route to
-	 * the object coordinate from falling back to an unrelated piece of wall.
-	 */
 	private static final class Entry
 	{
 		private final Point object;
@@ -557,16 +435,7 @@ public final class PathFinder
 		}
 	}
 
-	/**
-	 * The way to a destination, going through the enclosure it sits in.
-	 *
-	 * <p>Three answers. A verified closed entry on the shortest augmented route
-	 * comes first: a destination can be reachable only by taking a long walk
-	 * around a fence while the nearby gate is still the route a player should
-	 * use. Otherwise this returns the strict route to the destination, or the
-	 * nearest live-action entry into a genuinely sealed region. Only when none
-	 * of those is proven does it return the strict best-effort partial route.
-	 */
+	/** The way to a destination, going through the enclosure it sits in. */
 	public static Route routeTo(int[][] flags, int[][] doors, int[][] ways,
 		int startX, int startY, int destX, int destY)
 	{
@@ -574,15 +443,7 @@ public final class PathFinder
 			startX, startY, destX, destY);
 	}
 
-	/**
-	 * As above, with verified transport edges for loaded actionable entries.
-	 *
-	 * <p>A closed object's collision is the state before the interaction. It is
-	 * not always possible to manufacture the post-Open state by relaxing one
-	 * flag on that map. A verified transport says which two sides the action
-	 * joins, so those edges participate directly in an augmented route graph
-	 * rather than requiring invented open-state collision.
-	 */
+	/** As above, with verified transport edges for loaded actionable entries. */
 	public static Route routeTo(int[][] flags, int[][] doors, int[][] ways,
 		int[][] verifiedEntries,
 		int startX, int startY, int destX, int destY)
@@ -591,12 +452,7 @@ public final class PathFinder
 			PathTarget.location(flags, destX, destY));
 	}
 
-	/**
-	 * Route to the footprint supplied by the live scene. The exact same target
-	 * predicate is used for strict walking, transport search and final arrival;
-	 * a successful gate route cannot be rejected by a separate centre-distance
-	 * approximation after the search has finished.
-	 */
+	/** Route to the footprint supplied by the live scene. */
 	public static Route routeTo(int[][] flags, int[][] doors, int[][] ways,
 		int[][] verifiedEntries, int startX, int startY, PathTarget target)
 	{
@@ -605,24 +461,10 @@ public final class PathFinder
 		{
 			return new Route(Collections.emptyList(), null, "invalid scene target", "not run");
 		}
-		// A closed gate is an action the player must take, not ground the route
-		// may walk over. Earlier code used the door mask here, then tried to
-		// truncate the made-up route at its first artificial crossing. That
-		// loses when the collision map chooses a different outside wall as its
-		// nearest fallback, which is the live "walk to the fence" failure.
-		//
-		// Closed entries participate only in the augmented searches below; they
-		// never appear in the path returned for drawing. Defer the strict target
-		// search: when a gate is found, flooding the entire outside first would
-		// compute a partial path that is immediately discarded.
+		// A closed gate is an action the player must take, not ground the route may walk over.
 		final boolean hasEntries = anyWays(doors);
 
-		// Verified transports participate in the route before an ordinary path is
-		// accepted. A strict route may be able to walk all the way around a long
-		// fence; returning it here used to suppress a much shorter route through a
-		// closed gate. The augmented search is a superset of strict walking, so if
-		// its shortest answer uses a closed verified edge, that interaction really
-		// is the next action on the better route.
+		// Verified transports participate in the route before an ordinary path is accepted.
 		final EntrySearch verified = hasEntries
 			? entryOnAugmentedRoute(flags, verifiedEntries,
 				startX, startY, target, "verified")
@@ -634,11 +476,6 @@ public final class PathFinder
 		}
 
 		// The imported table is deliberately evidence, not a completeness claim.
-		// New game content and ordinary doors which Shortest Path's static map
-		// already treats as open may have no row in it. Give every live action the
-		// same graph test using directions derived from its current collision and
-		// orientation. Keeping this second means a guessed live orientation cannot
-		// beat an explicit verified edge when both solve the route.
 		final EntrySearch live = hasEntries
 			? entryOnAugmentedRoute(flags, doors,
 				startX, startY, target, "live-action")
@@ -659,9 +496,7 @@ public final class PathFinder
 			}
 		}
 
-		// Only worth asking when there is something to find. Both floods walk the
-		// whole scene, and this runs on every step the player takes towards an
-		// unreachable destination -- which is most of a long walk.
+		// Only worth asking when there is something to find.
 		if (!hasEntries)
 		{
 			return new Route(direct, null, "strict partial", live.result);
@@ -686,16 +521,9 @@ public final class PathFinder
 		return direction >= 0 && walkable(flags, entries, from.x, from.y, to.x, to.y, direction);
 	}
 
-	/** Talking over a counter is arriving, squared as {@link PathTarget#gap} is. */
 	private static final int OVER_A_COUNTER = 2 * 2;
 
-	/**
-	 * The line to a destination, wherever it is.
-	 *
-	 * @param target where it is in the scene, or null when it lies past it
-	 * @param jumps as in {@link #routeBeyond}
-	 * @param remaining how far each edge of the scene is from it, or null when not known
-	 */
+	/** The line to a destination, wherever it is. */
 	static Route choose(int[][] flags, int[][] doors, int[][] ways, int[][] verifiedEntries, List<int[]> jumps,
 		int startX, int startY, PathTarget target, Remaining remaining)
 	{
@@ -713,15 +541,11 @@ public final class PathFinder
 
 	private static Point last(List<Point> path) { return path.get(path.size() - 1); }
 
-	/** Draw the strict route to the proven player-side tile of an entry. */
 	private static Route routeToEntry(int[][] flags, PathTarget target,
 		int startX, int startY, Entry way, String decision, String graphCheck)
 	{
-		// Route to a tile that the strict player flood proved reachable beside the
-		// entry, not to the object's anchor. Asking find() for a blocked anchor
-		// returns its generic "closest to the destination" fallback, which can be
-		// another piece of fence and recreates the exact lie this feature exists to
-		// remove. The object coordinate remains separate for clickbox highlighting.
+		// Route to a tile that the strict player flood proved reachable beside the entry, not to the object's
+		// anchor.
 		final List<Point> toTheDoor = find(flags, null, startX, startY,
 			way.approach.x, way.approach.y);
 		if (toTheDoor.isEmpty())
@@ -736,7 +560,6 @@ public final class PathFinder
 				decision + " was not reached", graphCheck);
 	}
 
-	/** The result of putting one set of actionable entry edges in the graph. */
 	private static final class EntrySearch
 	{
 		private final Entry entry;
@@ -749,20 +572,6 @@ public final class PathFinder
 		}
 	}
 
-	/**
-	 * Select the first actionable transport on a real route to the destination.
-	 *
-	 * <p>This is the distinction that makes Shortest Path work: a verified
-	 * transport is an edge in the route graph, not a hint to compare against two
-	 * independently flooded regions. The latter rejects valid gates whenever
-	 * their anchor is not adjacent to the component guessed for the target, and
-	 * it cannot handle two closed entries in sequence at all. Route with the
-	 * supplied edges, then stop before the first one whose collision edge is
-	 * actually closed. For the first pass those edges are imported and verified;
-	 * for the second they are inferred from every live Open/Slash-like object.
-	 * The edge's object endpoint is highlighted while the tile before it is the
-	 * player's exact reachable approach.
-	 */
 	private static EntrySearch entryOnAugmentedRoute(int[][] flags, int[][] entries,
 		int startX, int startY, PathTarget target, String kind)
 	{
@@ -780,9 +589,7 @@ public final class PathFinder
 		final Point end = through.get(through.size() - 1);
 		if (!target.reached(flags, end.x, end.y))
 		{
-			// find() also returns a best-effort partial route. It proves a
-			// transport leads to this destination only when the augmented route
-			// actually arrives at the target or its interaction footprint.
+			// find() also returns a best-effort partial route.
 			return new EntrySearch(null, kind + " route partial; gap "
 				+ (int) Math.ceil(Math.sqrt(target.gap(end.x, end.y))));
 		}
@@ -800,17 +607,6 @@ public final class PathFinder
 		return new EntrySearch(null, kind + " route needed no closed edge");
 	}
 
-	/**
-	 * The closed verified edge used by one stored route step, if any.
-	 *
-	 * <p>A diagonal is legal only when both cardinal ways around its corner are
-	 * legal. A two-wide gate can therefore make one diagonal route step use the
-	 * left and right gate edges internally. Looking only for a transport from
-	 * the diagonal's start straight to its end sees neither and loses the gate.
-	 * Check the four cardinal component edges in the same shape as
-	 * {@link #walkable} and return the first interaction reachable before the
-	 * crossing.
-	 */
 	private static Entry closedTransportOnStep(int[][] flags,
 		int[][] verifiedEntries, Point from, Point to)
 	{
@@ -856,7 +652,6 @@ public final class PathFinder
 			? new Entry(object, from) : null;
 	}
 
-	/** The live object endpoint of a cardinal verified transport edge. */
 	private static Point transportObject(int[][] verifiedEntries, Point from, Point to)
 	{
 		final int direction = direction(from, to);
@@ -898,14 +693,6 @@ public final class PathFinder
 			: CollisionDataFlag.BLOCK_MOVEMENT_WEST;
 	}
 
-	/**
-	 * The cheapest tile in an object's cardinal interaction footprint that a
-	 * collision flood reaches.
-	 *
-	 * <p>Centre first only settles equal-cost ties. Closed wall anchors are
-	 * normally unreachable, so the selected point is the reachable side from
-	 * which the player can click Open, Slash, Climb-over, and similar actions.
-	 */
 	private static Point nearestAround(int[] region, int x, int y)
 	{
 		Point best = null;
@@ -938,27 +725,6 @@ public final class PathFinder
 		return !outside(x, y) && region[index(x, y)] >= 0;
 	}
 
-	/**
-	 * The nearest openable thing standing between the player and the goal.
-	 *
-	 * <p>The target region is flooded with ordinary walking rules. Each entry
-	 * candidate is then opened with its connected cluster of adjacent actionable
-	 * wall segments for a trial route. A double gate is two {@code WallObject}s,
-	 * not one: opening only its left half in the collision model still leaves
-	 * the right half sealing the crossing. A candidate counts only when that
-	 * cluster reaches the target region. This is more reliable than requiring
-	 * the candidate's anchor tile to touch both regions: large and
-	 * corner-anchored game objects commonly put that anchor beside, rather than
-	 * on, the edge a player crosses.
-	 *
-	 * <p>{@code ways} is deliberately separate from normal movement. This runs
-	 * against everything that looks like a way in, including a closed Open gate,
-	 * and the answer is marked on screen rather than walked through.
-	 *
-	 * <p>Null when there is no way in -- across a river, up a staircase, behind
-	 * something that is not a door. The caller then falls back to walking as
-	 * far as it can, which is all anyone can honestly say.
-	 */
 	private static Entry entrance(int[][] flags, int[][] doors, int[][] ways,
 		int startX, int startY, PathTarget target)
 	{
@@ -966,10 +732,7 @@ public final class PathFinder
 		{
 			return null;
 		}
-		// This flood describes the destination's sealed region. Opening every
-		// actionable object here joins that region to the outside before we test
-		// a candidate, after which an unrelated nearby door can appear to work.
-		// Keep it collision-only; each candidate is opened separately below.
+		// This flood describes the destination's sealed region.
 		final int[] fromGoal = floodToTarget(flags, target);
 		final int[] fromPlayer = floodFromPlayer(flags, startX, startY);
 		if (fromGoal == null || fromPlayer == null)
@@ -977,22 +740,12 @@ public final class PathFinder
 			return null;
 		}
 
-		// One trial per run of touching door tiles, not one per tile. openingAt
-		// floods from the tile it is given across every door tile touching it,
-		// so every tile of a run opens the same run and gets the same answer.
-		// The Wilderness Ditch offers "Cross" on every tile of a line as wide as
-		// the scene: that was a hundred-odd identical searches of the whole
-		// scene, each with a fresh 104x104 grid, on every tick the player walked
-		// north of the Grand Exchange towards somewhere beyond it -- 35 ms and
-		// 22 MB of garbage per tick, measured, and the stutter in issue #1.
+		// One trial per run of touching door tiles, not one per tile. openingAt floods from the tile it is given
+		// across every door tile touching it, so every tile of a run opens the same run and gets the same answer.
 		final int[] run = new int[SCENE * SCENE];
 		Arrays.fill(run, -1);
 		final List<Boolean> joins = new ArrayList<>();
-		// The region test below holds only for a player who starts outside the
-		// destination's region. Walls can be one-way, so from inside it a trial
-		// reaches the target through any door at all, and those doors are still
-		// offered; routeTo never gets here from inside, but this must not
-		// depend on its caller to give the same answer.
+		// The region test below holds only for a player who starts outside the destination's region.
 		final boolean outsideGoal = fromGoal[index(startX, startY)] < 0;
 
 		Entry best = null;
@@ -1001,9 +754,7 @@ public final class PathFinder
 		{
 			for (int x = 0; x < SCENE; x++)
 			{
-				// Names such as "Fence" are useful diagnostics, but an Inspect-only
-				// wall is not a way through. Only a live object with an allowed
-				// crossing action is eligible to become the next step.
+				// Names such as "Fence" are useful diagnostics, but an Inspect-only wall is not a way through.
 				if (ways[x][y] == 0 || doors == null || doors[x][y] == 0)
 				{
 					continue;
@@ -1012,19 +763,7 @@ public final class PathFinder
 				if (run[here] < 0)
 				{
 					final List<Integer> tiles = labelRun(doors, run, x, y, joins.size());
-					// A run nowhere near the destination's region cannot let the
-					// route into it. An opening only changes a step whose two
-					// tiles include one of its own -- passable() consults the mask
-					// on exactly those -- and a diagonal is four such steps, all
-					// beside the tile it lands on. The region is closed under
-					// ordinary steps except where a tile is solid: the flood never
-					// enters one, yet a step *out* of one is ordinary, since
-					// passable() reads only the tile being entered. An opening is
-					// the only way onto a solid tile, so at most one lies between
-					// the run and the region -- two tiles, not one. One was the
-					// first version of this, and it chose a different door.
-					// Asked of the region already flooded above: a door across
-					// town costs a few array reads, not a search of the scene.
+					// A run nowhere near the destination's region cannot let the route into it.
 					joins.add((!outsideGoal || touches(fromGoal, tiles))
 						&& entersGoal(flags, doors, ways, x, y, startX, startY, target, fromGoal));
 				}
@@ -1033,9 +772,7 @@ public final class PathFinder
 					continue;
 				}
 
-				// Pick the entry that can be approached most cheaply without
-				// opening anything. The route itself remains collision-only and
-				// stops on the player-facing side for the Open action.
+				// Pick the entry that can be approached most cheaply without opening anything.
 				final Point approach = nearestAround(fromPlayer, x, y);
 				if (approach == null)
 				{
@@ -1052,16 +789,6 @@ public final class PathFinder
 		return best;
 	}
 
-	/**
-	 * Whether opening this run -- and nothing else -- lets the route into the
-	 * destination's region.
-	 *
-	 * <p>Do not pretend every closed entry is ground: open only this actionable
-	 * entry and its touching halves. Adjacency is not enough either, since the
-	 * tile nearest the target is often on the wrong side of the very wall being
-	 * crossed, so the trial has to genuinely enter the destination's
-	 * collision-connected region.
-	 */
 	private static boolean entersGoal(int[][] flags, int[][] doors, int[][] ways,
 		int x, int y, int startX, int startY, PathTarget target, int[] fromGoal)
 	{
@@ -1075,11 +802,6 @@ public final class PathFinder
 		return fromGoal[index(reached.x, reached.y)] >= 0;
 	}
 
-	/**
-	 * Mark every door tile touching this one with the same run number, and
-	 * return them. The same flood openingAt makes, so a run is exactly what
-	 * opening any one of its tiles would open.
-	 */
 	private static List<Integer> labelRun(int[][] doors, int[] run, int startX, int startY,
 		int label)
 	{
@@ -1113,10 +835,6 @@ public final class PathFinder
 		return tiles;
 	}
 
-	/**
-	 * Whether the region comes within two tiles of any of these, diagonals
-	 * included. Why two is at the call site.
-	 */
 	private static boolean touches(int[] region, List<Integer> tiles)
 	{
 		for (int at : tiles)
@@ -1137,14 +855,6 @@ public final class PathFinder
 		return false;
 	}
 
-	/**
-	 * Collision relaxations for one interactable entry, including a double gate
-	 * or a run of wall segments that are one physical opening.
-	 *
-	 * <p>Only {@code doors} participates in the expansion. {@code ways} also
-	 * contains name-only fallbacks such as a fence or archway; joining those
-	 * would create an imaginary opening across ordinary scenery.
-	 */
 	private static int[][] openingAt(int[][] doors, int[][] ways, int startX, int startY)
 	{
 		final int[][] opening = new int[SCENE][SCENE];
@@ -1184,7 +894,6 @@ public final class PathFinder
 		return opening;
 	}
 
-	/** Whether the scene holds anything that could be a way in at all. */
 	private static boolean anyWays(int[][] ways)
 	{
 		if (ways == null)
@@ -1204,12 +913,6 @@ public final class PathFinder
 		return false;
 	}
 
-	/**
-	 * Reverse reachability from all legal interaction tiles. A blocked centre
-	 * and its four neighbours are not seeds: all five can be inside a large
-	 * object. Test predecessor-to-current movement when reversing the graph,
-	 * since collision flags are read on the tile being entered.
-	 */
 	private static int[] floodToTarget(int[][] flags, PathTarget target)
 	{
 		final int[] cost = new int[SCENE * SCENE];
@@ -1253,11 +956,7 @@ public final class PathFinder
 		return flood(flags, null, fromX, fromY);
 	}
 
-	/**
-	 * Walking cost to every tile reachable from one, or -1 where it is not.
-	 *
-	 * @param doors closed doors to walk through as if they were open, or null
-	 */
+	/** Walking cost to every tile reachable from one, or -1 where it is not. */
 	static int[] flood(int[][] flags, int[][] doors, int fromX, int fromY)
 	{
 		if (outside(fromX, fromY))
@@ -1271,9 +970,7 @@ public final class PathFinder
 		cost[start] = 0;
 		queue.add(start);
 
-		// Never seed neighbouring tiles: the first player step must respect
-		// collision just like every later step. Goal interaction tiles are
-		// handled separately by floodToTarget, using the actual footprint.
+		// Never seed neighbouring tiles: the first player step must respect collision just like every later step.
 		int visited = 0;
 		while (!queue.isEmpty() && visited++ < MAX_VISITED)
 		{
@@ -1305,15 +1002,6 @@ public final class PathFinder
 		return flood == null || outside(x, y) ? -1 : flood[index(x, y)];
 	}
 
-	/**
-	 * Whether one reachable tile is a better place to stop than another.
-	 *
-	 * <p>Shortest Path's order, and the order matters: closest to the goal
-	 * first, because that is what the player is being pointed at; then the
-	 * shortest walk, so the line does not wander to reach an equally close
-	 * tile; then x and then y, which decide nothing except that the same input
-	 * always gives the same answer.
-	 */
 	private static boolean closer(int candidate, int candidateCost,
 		int best, int bestGap, int bestCost, PathTarget target)
 	{
@@ -1335,13 +1023,7 @@ public final class PathFinder
 		return candidate / SCENE < best / SCENE;
 	}
 
-	/**
-	 * One step's legality, for a test.
-	 *
-	 * <p>The whole route is emergent, so a rule about a single edge is only
-	 * testable by asking about that edge. Direction is an index into
-	 * {@link #DX} / {@link #DY}: 0 north, 1 east, 2 south, 3 west.
-	 */
+	/** One step's legality, for a test. */
 	public static boolean walkableForTest(int[][] flags, int[][] doors,
 		int x, int y, int nx, int ny, int dir)
 	{
@@ -1419,34 +1101,19 @@ public final class PathFinder
 			return true;
 		}
 
-		// RuneLite's WorldArea movement contract reads the tile being entered:
-		// moving north is blocked by SOUTH on the northern tile, east by WEST
-		// on the eastern tile, and so on. Reading only the tile being left made
-		// collision asymmetric; a player flood could stop at a fence while the
-		// reverse target flood leaked through the same edge.
+		// RuneLite's WorldArea movement contract reads the tile being entered: moving north is blocked by SOUTH on
+		// the northern tile, east by WEST on the eastern tile, and so on.
 		final int destinationMask = CollisionDataFlag.BLOCK_MOVEMENT_FULL
 			| opposite(movement);
 		return (flags[nx][ny] & destinationMask) == 0;
 	}
 
-	/**
-	 * Whether a door on this edge opens the way through it.
-	 *
-	 * <p>The direction matters. A doorway tile in the corner of a room has a
-	 * door on one side and solid wall on another, and treating "there is a door
-	 * somewhere on this tile" as permission to leave in any direction put the
-	 * route through the stonework beside the door.
-	 *
-	 * <p>Both tiles are asked, because the game records a wall against the tile
-	 * on each side of it under opposite flags.
-	 */
 	private static boolean door(int[][] doors, int x, int y, int nx, int ny, int blocking)
 	{
 		return doors != null
 			&& ((doors[x][y] & blocking) != 0 || (doors[nx][ny] & opposite(blocking)) != 0);
 	}
 
-	/** The same edge, seen from the tile on the other side of it. */
 	private static int opposite(int blocking)
 	{
 		switch (blocking)

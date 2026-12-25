@@ -1,42 +1,9 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.path;
 
 import net.runelite.api.CollisionDataFlag;
 
-/**
- * The scene tiles occupied by a destination, and how the player reaches it.
- *
- * <p>A game object's world location is its centre, not an interaction tile.
- * Reducing a 3x3 object to that point makes every walkable tile at least two
- * tiles away. The former one-tile arrival test consequently rejected the
- * correct route through a gate and returned the outside-wall fallback. Keep
- * the actual scene bounds supplied by the client and search for an accessible
- * edge of them. Never expand a radius or flood all touching blocked scenery:
- * either would include the enclosure wall we are meant to respect.
- */
+/** The scene tiles occupied by a destination, and how the player reaches it. */
 public final class PathTarget
 {
 	private final int minX;
@@ -69,10 +36,7 @@ public final class PathTarget
 		return new PathTarget(minX, minY, maxX, maxY, true, false);
 	}
 
-	/**
-	 * A wall is itself the thing to click, so its own blocked edge is allowed
-	 * for interaction. This exception never applies to scenery behind that wall.
-	 */
+	/** A wall is itself the thing to click, so its own blocked edge is allowed for interaction. */
 	public static PathTarget wall(int x, int y)
 	{
 		return new PathTarget(x, y, x, y, true, true);
@@ -93,11 +57,7 @@ public final class PathTarget
 			&& maxX < PathFinder.SCENE && maxY < PathFinder.SCENE;
 	}
 
-	/**
-	 * A legal place to stand and interact, without crossing a wall at the final
-	 * edge. Only the object's occupancy is ignored; walls on both sides of the
-	 * interaction edge are still checked. Diagonal corner-touching is not access.
-	 */
+	/** A legal place to stand and interact, without crossing a wall at the final edge. */
 	boolean reached(int[][] flags, int x, int y)
 	{
 		if (!interaction)

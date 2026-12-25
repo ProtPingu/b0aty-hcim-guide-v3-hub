@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.ui;
 
 import com.b0atyguide.data.Section;
@@ -49,16 +26,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-/**
- * One bank: a clickable header, and its steps once opened.
- *
- * <p>These are constructed once and reused for the life of the panel.
- * Filtering toggles visibility instead of recreating them, because rebuilding
- * 236 panels per keystroke was the bulk of the search lag.
- *
- * <p>Step rows stay lazy: built the first time a section is expanded, and under
- * a search only the rows that matched are built at all.
- */
+/** One bank: a clickable header, and its steps once opened. */
 public class SectionPanel extends JPanel
 {
 	private static final LineIcon OPEN = new LineIcon(LineIcon.Kind.DOWN, 10, Look.MIST);
@@ -71,7 +39,6 @@ public class SectionPanel extends JPanel
 	private final IntSupplier fontSize;
 	private final BooleanSupplier collapseCompleted;
 
-	/** Lowercased title plus every step, built once. The search scans this. */
 	private final String haystack;
 
 	private final Slab header = new Slab(new BorderLayout(8, 0), Look.FLOE);
@@ -88,7 +55,6 @@ public class SectionPanel extends JPanel
 	private boolean holdsCurrent;
 	private Runnable onRoute;
 
-	/** Null in tests, which have no injector and no business fetching images. */
 	private final SectionImages images;
 	private final BooleanSupplier showImages;
 	private JLabel imageLabel;
@@ -142,8 +108,7 @@ public class SectionPanel extends JPanel
 		bankBox.setToolTipText(
 			"Complete every step in this bank. Un-ticking keeps the steps you "
 				+ "ticked yourself.");
-		// Consumed here so clicking the box does not also fire the header's
-		// jump/expand behaviour.
+		// Consumed here so clicking the box does not also fire the header's jump/expand behaviour.
 		bankBox.addActionListener(e -> onSectionToggle.accept(section, bankBox.isSelected()));
 
 		header.add(bankBox, BorderLayout.WEST);
@@ -154,8 +119,8 @@ public class SectionPanel extends JPanel
 			@Override
 			public void mouseClicked(MouseEvent e)
 			{
-				// The panel decides what a header click means: toggle normally,
-				// jump out of a search when one is active.
+				// The panel decides what a header click means: toggle normally, jump out of a search when one is
+				// active.
 				onHeaderClicked.accept(SectionPanel.this);
 			}
 
@@ -199,13 +164,7 @@ public class SectionPanel extends JPanel
 		return filter.isEmpty() || haystack.contains(filter);
 	}
 
-	/**
-	 * Point this section at a new search term.
-	 *
-	 * <p>Existing rows are discarded rather than filtered in place, because
-	 * which rows should exist depends on the term. Discarding is cheap; they are
-	 * only rebuilt if the section ends up expanded.
-	 */
+	/** Point this section at a new search term. */
 	void applyFilter(String filter)
 	{
 		if (this.filter.equals(filter))
@@ -240,10 +199,7 @@ public class SectionPanel extends JPanel
 		repaint();
 	}
 
-	/**
-	 * The sidebar changed width, so every wrapped row has to re-derive its
-	 * height. Cheap and a no-op for a section whose rows were never built.
-	 */
+	/** The sidebar changed width, so every wrapped row has to re-derive its height. */
 	public void onWidthChanged()
 	{
 		if (!built)
@@ -264,13 +220,6 @@ public class SectionPanel extends JPanel
 		setExpanded(!expanded);
 	}
 
-	/**
-	 * The bank's setup screenshot, above its steps.
-	 *
-	 * <p>Requested only when the bank is opened, so a player who never expands
-	 * one makes no network requests at all. Nothing is shown until it arrives,
-	 * and nothing at all if it never does.
-	 */
 	private void buildImage()
 	{
 		if (images == null || showImages == null || !showImages.getAsBoolean())
@@ -300,17 +249,12 @@ public class SectionPanel extends JPanel
 		});
 	}
 
-	/** The sidebar's width, less the room the panel's own borders take. */
 	private int imageWidth()
 	{
 		final int available = getWidth() - 12;
 		return available > 40 ? available : 200;
 	}
 
-	/**
-	 * Scale to the panel width, never up. Enlarging a screenshot past its own
-	 * size just blurs it.
-	 */
 	private static Image scaleToWidth(BufferedImage image, int width)
 	{
 		if (image.getWidth() <= width)
@@ -328,9 +272,7 @@ public class SectionPanel extends JPanel
 		matchedSteps = 0;
 		for (Step step : section.getSteps())
 		{
-			// Under a search, show only the steps that actually matched. "a"
-			// otherwise expands every bank into ~2,900 rows nobody asked for,
-			// and buries the hits.
+			// Under a search, show only the steps that actually matched.
 			if (!filter.isEmpty()
 				&& !step.getText().toLowerCase(Locale.ROOT).contains(filter))
 			{
@@ -375,15 +317,14 @@ public class SectionPanel extends JPanel
 		}
 		else
 		{
-			// Under a search the header is a jump target, so it says so rather
-			// than showing a completion count the search has nothing to do with.
+			// Under a search the header is a jump target, so it says so rather than showing a completion count the
+			// search has nothing to do with.
 			countLabel.setText(matchedSteps + (matchedSteps == 1 ? " hit" : " hits"));
 			countLabel.setIcon(SHUT);
 			countLabel.setForeground(Look.ICE);
 		}
 	}
 
-	/** Header type follows the body size so the panel scales as one thing. */
 	private void applyFonts()
 	{
 		final int size = fontSize.getAsInt();
@@ -421,8 +362,7 @@ public class SectionPanel extends JPanel
 			else if (expanded && !holdsCurrent && collapseCompleted.getAsBoolean()
 				&& progress.isSectionComplete(section))
 			{
-				// A finished bank left open pushes the one you are now on off the
-				// bottom of the panel.
+				// A finished bank left open pushes the one you are now on off the bottom of the panel.
 				setExpanded(false);
 			}
 		}

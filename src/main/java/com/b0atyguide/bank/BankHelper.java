@@ -1,27 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
 import com.b0atyguide.B0atyGuideConfig;
@@ -55,29 +32,17 @@ import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 
-/**
- * What the current step's bank trip needs, read once a tick for the overlays.
- *
- * <p>Reads the game and works out advice. It never clicks, moves or withdraws
- * anything: every action in the bank stays the player's own. The most it does
- * is not pass on a click that takes more than the step's list asks for.
- *
- * <p>Client thread only.
- */
+/** What the current step's bank trip needs, read once a tick for the overlays. */
 @Singleton
 public class BankHelper
 {
-	/** Inventory spaces. */
 	private static final int BAG = 28;
 
-	/** Far enough to be on the way, not just stepping round a banker. */
 	private static final int LEFT_TILES = 10;
 
-	/** The guide's lists often leave these out just before a fairy ring that needs one. */
 	private static final List<Integer> FAIRY_RING_STAVES =
 		Arrays.asList(ItemID.DRAMEN_STAFF, ItemID.LUNAR_MOONCLAN_LIMINAL_STAFF);
 
-	/** What {@link VarbitID#BANK_CURRENTTAB} reads while the potion store is open. */
 	private static final int POTION_STORE = 15;
 
 	private static final int[] TABS = {
@@ -104,13 +69,11 @@ public class BankHelper
 	@Inject
 	private BankFilterButton button;
 
-	/** Noted and placeholder ids to the item they stand for. */
 	private final Map<Integer, Integer> plain = new HashMap<>();
 
 	private Step step;
 	private BankAdvice advice;
 	private WithdrawLimit limit;
-	/** Items the player clicked a second time after being asked. */
 	private final Set<Integer> insisted = new HashSet<>();
 	private final JustTook justTook = new JustTook();
 	private List<Fetch> fetch = Collections.emptyList();
@@ -121,17 +84,11 @@ public class BankHelper
 	private boolean bankOpen;
 	private boolean visited;
 	private boolean boxOpen;
-	/** When the bank or the deposit box was last seen open, nothing was left to put away. */
 	private boolean putAway;
-	/** What the bank held when it was last open on this step: the game may forget it once the bank is shut. */
 	private Map<Integer, Integer> lastSeen;
 	private WorldPoint bankedAt;
 
-	/**
-	 * Called each game tick with the step being guided.
-	 *
-	 * @param quest what the quest on it is asking for now, or null
-	 */
+	/** Called each game tick with the step being guided. */
 	public void update(Step current, QuestHelperSteps.Instruction quest)
 	{
 		final boolean wasOpen = current == step && (bankOpen || boxOpen);
@@ -170,8 +127,8 @@ public class BankHelper
 		final ItemContainer bank = client.getItemContainer(InventoryID.BANK);
 		if (!step.getSetup().isEmpty())
 		{
-			// Shut, the bank says nothing new, and coins taken out to spend would
-			// look like coins never put in their slot.
+			// Shut, the bank says nothing new, and coins taken out to spend would look like coins never put in
+			// their slot.
 			updateSetup(bankOpen ? bank : null, inventory.keySet());
 		}
 		final Map<Integer, Integer> worn = count(client.getItemContainer(InventoryID.WORN), 1);
@@ -221,7 +178,6 @@ public class BankHelper
 		}
 	}
 
-	/** The player pressed the button in the bank. */
 	private void toggleView()
 	{
 		if (step == null || !isOpen(InterfaceID.Bankmain.ITEMS)) { return; }
@@ -268,7 +224,6 @@ public class BankHelper
 		client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "Pingu's guide: " + message, null);
 	}
 
-	/** What to show for this step, or null when it needs nothing from the bank. */
 	private IntPredicate wanted()
 	{
 		final BankAdvice shown = advice;
@@ -279,10 +234,7 @@ public class BankHelper
 		return id -> ids.contains(plain(id)) || shown != null && shown.isChoice(plain(id));
 	}
 
-	/**
-	 * A step with a list of its own needs that list. Any other, such as the
-	 * deposit before the list, needs what is still to come out at this bank.
-	 */
+	/** A step with a list of its own needs that list. */
 	static Set<Integer> neededIds(Step step, Set<Integer> quest, Set<Integer> missing, Set<Integer> later)
 	{
 		final Set<Integer> ids = new HashSet<>(quest);
@@ -297,7 +249,6 @@ public class BankHelper
 		return ids;
 	}
 
-	/** Show only this step's items, unless some of them are the player's to choose. */
 	private void updateView()
 	{
 		if (bankOpen && view.getAsked() != null)
@@ -322,7 +273,6 @@ public class BankHelper
 		showList(wanted());
 	}
 
-	/** Never an empty bank: with nothing of the list in it, the whole bank stays up. */
 	private void showList(IntPredicate wanted)
 	{
 		if (view.isFor(step.getId())) { return; }
@@ -357,8 +307,7 @@ public class BankHelper
 			}
 			bank = new SetupProgress.Bank(slots, elsewhere);
 		}
-		// Only that screen says whether there is a PIN, and nothing but the
-		// player ever types one.
+		// Only that screen says whether there is a PIN, and nothing but the player ever types one.
 		final boolean pinSet = isOpen(InterfaceID.BankpinSettings.BUTTONS_HASPIN)
 			|| isOpen(InterfaceID.BankpinSettings.BUTTONS_PENDINGPIN);
 		part = setup.observe(step, client::getVarbitValue, bank, carried, pinSet);
@@ -380,18 +329,13 @@ public class BankHelper
 		return limit == null || !config.limitWithdrawals() || isWantedElsewhere(itemId) ? 0 : limit.surplus(itemId);
 	}
 
-	/** The player's own choice, or the quest under this step has its own say in how many. */
 	private boolean isWantedElsewhere(int itemId)
 	{
 		return advice != null && advice.isChoice(itemId) || tracker.getQuestIds().contains(itemId)
 			|| fetch.stream().anyMatch(item -> item.getIds().contains(itemId));
 	}
 
-	/**
-	 * The player clicked an option on an item in the bank.
-	 *
-	 * @return whether that takes more than the step's list asks for, and should not go through
-	 */
+	/** The player clicked an option on an item in the bank. */
 	public boolean isTooMany(String option, int shownId, int banked)
 	{
 		if (!config.limitWithdrawals() || step == null || step.getBankPlan() == null || shownId < 0) { return false; }
@@ -531,7 +475,6 @@ public class BankHelper
 		return advice.getOpen().isEmpty() || advice.isChosen() && hasLeft();
 	}
 
-	/** "Bank 7 bars, keep 3" cannot be marked, so a list of things to put away need not be all of it. */
 	private boolean isPartOnly() { return BankPlan.ITEMS.equals(step.getBankPlan().getDeposit()); }
 
 	private boolean hasLeft()
@@ -541,12 +484,6 @@ public class BankHelper
 		return here != null && bankedAt != null && here.distanceTo(bankedAt) > LEFT_TILES;
 	}
 
-	/**
-	 * Whether an item is one of these kinds, by what the game lets you do with it.
-	 *
-	 * <p>Generous on purpose: calling a teleport tablet a rune costs a deposit
-	 * mark, and not doing so would tell the player to bank their way home.
-	 */
 	private boolean isAnyKind(int itemId, List<String> kinds)
 	{
 		final ItemComposition item = client.getItemDefinition(itemId);
@@ -590,7 +527,6 @@ public class BankHelper
 		});
 	}
 
-	/** @param least what an empty stack counts as: a bank placeholder is none, a worn item one */
 	private Map<Integer, Integer> count(ItemContainer container, int least)
 	{
 		final Map<Integer, Integer> counts = new HashMap<>();

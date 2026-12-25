@@ -1,19 +1,4 @@
-/*
- * Copyright (c) 2026, Previn <https://github.com/previns>
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice,
- *    this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES ARE DISCLAIMED.
- */
+// Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.path;
 
 import java.io.BufferedInputStream;
@@ -31,14 +16,7 @@ import java.util.Set;
 import java.util.zip.InflaterInputStream;
 import net.runelite.api.coords.WorldPoint;
 
-/**
- * Which ground joins up beyond what the client has loaded.
- *
- * <p>The ground floor of Shortest Path's collision map, with its doors and gates
- * counted as open; see pipeline/walk_map.py for how it is written. It only ever
- * says how far one tile is from another: every line drawn still follows the walls
- * and doors that are really there.
- */
+/** Which ground joins up beyond what the client has loaded. */
 public final class WalkMap
 {
 	private static final String RESOURCE = "/com/b0atyguide/walk-map.bin";
@@ -47,19 +25,13 @@ public final class WalkMap
 	private static final int[] DX = {0, 1, 0, -1, 1, 1, -1, -1};
 	private static final int[] DY = {1, 0, -1, 0, 1, -1, -1, 1};
 
-	/** How far from a place that cannot be stood on somebody may still be there. */
 	private static final int NEAR = 3;
-	/** Ground smaller than this with no way out is a cage, a cell or the inside of a pyramid. */
 	private static final int POCKET = 100;
-	/** How far round such a place to look for ground that leads there. */
 	private static final int AROUND = 15;
 
 	private final Map<Integer, byte[]> squares = new HashMap<>();
-	/** By where a crossing ends, since distances are worked out backwards. */
 	private final Map<Integer, List<Crossing>> crossings = new HashMap<>();
-	/** The same, for a level, a quest or an item. */
 	private final Map<Integer, List<Crossing>> needing = new HashMap<>();
-	/** Ladders, trapdoors and cave mouths, both kinds: only for a place below ground. */
 	private final Map<Integer, List<Crossing>> down = new HashMap<>();
 	private final Map<Integer, List<Crossing>> downNeeding = new HashMap<>();
 
@@ -196,7 +168,6 @@ public final class WalkMap
 		return step(x, y, dx, 0) && step(x + dx, y, 0, dy) && step(x, y, 0, dy) && step(x, y + dy, dx, 0);
 	}
 
-	/** Something to stand on, or where a way down comes out: the Nature Grotto is all on an upper floor. */
 	private boolean footing(int x, int y, boolean below)
 	{
 		return ground(x, y) || below && (down.containsKey(tile(x, y)) || downNeeding.containsKey(tile(x, y)));
@@ -226,13 +197,11 @@ public final class WalkMap
 			};
 		}
 
-		/** The few tiles that are all there is to walk on around the place, or null where it is not shut in. */
 		private Set<Integer> pen;
 
 		/** Whether the place is fenced off from there: {@link #from} then leads to the fence, as near as can be. */
 		boolean fencedOff(int x, int y) { return from(x, y) < 0 || pen != null && !pen.contains(tile(x, y)); }
 
-		/** Which of several places is the nearest to walk to, by square; null where there is only one. */
 		private Map<Integer, byte[]> whose;
 
 		/** Which of the places asked for is the shortest walk from there, or negative where none can be walked to. */
@@ -281,12 +250,7 @@ public final class WalkMap
 		}
 	}
 
-	/**
-	 * Outwards from the place until everywhere that leads there is known.
-	 *
-	 * <p>Only places the open ways never reach are tried by the ones that need
-	 * something, and the Wilderness is never on the way to anywhere outside it.
-	 */
+	/** Outwards from the place until everywhere that leads there is known. */
 	Distances to(int toX, int toY)
 	{
 		final Distances found = new Distances();
