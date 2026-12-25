@@ -85,7 +85,7 @@ public class PathOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		if (!config.showPath() || tracker.isQuiet())
+		if (!config.showPath())
 		{
 			return null;
 		}

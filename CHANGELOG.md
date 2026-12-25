@@ -1,4 +1,43 @@
-# 1.0
+# 1.0, Plugin Hub version
+
+This is the [full version 1.0](https://github.com/ProtPingu/b0aty-hcim-guide-v3/releases/tag/v1.0) with four things taken out, so that it fits the
+rules of RuneLite's Plugin Hub. The full version is unchanged and stays available.
+
+## Why options are removed
+
+RuneLite has [its own list of things a Plugin Hub plugin may not do][rl], and it is stricter than
+Jagex's. Four parts of the full version are on it, or close enough that I expect them to be turned down:
+
+| Removed here | Why RuneLite does not take it | What you do instead |
+| --- | --- | --- |
+| **Opening and closing quests in Quest Helper for you** ("Let Quest Helper guide quests") | It needs Java reflection to reach into another plugin. Reflection is on RuneLite's forbidden list, for security, stability and because it makes code hard to review. | Nothing. The plugin shows its own quest steps for all 161 quests. You can still open Quest Helper yourself. |
+| **Putting Bank Tags back on your last tab** after the guide's list was open | It writes a setting of another plugin, and "Plugins which modify other plugin's configs" are refused. | The bank list still works. Bank Tags may forget which tab you had open last. |
+| **Shift-click the right amount** in the bank and shops | It changes the menu depending on what the step needs. RuneLite refuses removing menu options on a condition. This only reorders them, but I expect the same answer. | Right-click and pick the amount. The number you need is still shown. |
+| **Offering to install a plugin the guide recommends** | A plugin that installs other plugins. It is not named on the list; I took it out so it cannot hold up the review. | The guide's text still names the plugin. Install it from the Plugin Hub yourself. |
+
+[rl]: https://github.com/runelite/runelite/wiki/Rejected-or-Rolled-Back-Features
+
+**Want those options? Use the [full version 1.0](https://github.com/ProtPingu/b0aty-hcim-guide-v3).** What blocks them is RuneLite's rules for
+the Plugin Hub, not Jagex's. None of the four is on the list of banned features in
+[Jagex's guidelines for third-party clients][jx]. RuneLite, which the full version runs in, is one of the
+clients Jagex approves. That page does not mention the Plugin Hub or running a plugin yourself, so
+this is my reading of it and not an answer from Jagex.
+
+[jx]: https://secure.runescape.com/m=news/third-party-client-guidelines?oldschool=1
+
+## Also changed here
+
+- Quest Helper no longer takes over on a quest. This plugin's own line, highlights and answers stay on.
+- The setting for the bank setup images now says where they really come from: GitHub.
+
+## What was tested
+
+The full version 1.0 was tested as described below. After taking the four things out, all 265 automatic
+code tests passed and the bank list was tried again in the game. The whole guide was not played through a second time.
+
+# Everything in 1.0
+
+These are the patch notes of the full version 1.0. All of it is in this version too.
 
 The whole guide has now been tested from start to finish. Below is everything changed and fixed since 0.7: first what is new since 0.8, then what came with 0.8. The guide's own words are never edited.
 
@@ -11,7 +50,7 @@ The whole guide has now been tested from start to finish. Below is everything ch
 - 18 are yours to tick. The game gives no sign for them, or the list has something only you can judge, such as "tick manipulation items".
 - 50 could not be tested, as the test copy is older than the live game or lacks something. What they are is at the bottom.
 
-**What this does not say.** The test copy has the map, the people and the items, but not the quests themselves. Quest stages, levels and most items were given to the character, not earned. On a real account the guide has been played up to Bank 11. On a hardcore, still check where an arrow leads before you follow it. The test game also ran out of memory and closed once near the end of the testing. The cause is not known, nor whether the plugin had a part in it. If a step ticks too early, does not tick or points to the wrong place, please [open an issue](https://github.com/ProtPingu/b0aty-hcim-guide-v3/issues).
+**What this does not say.** The test copy has the map, the people and the items, but not the quests themselves. Quest stages, levels and most items were given to the character, not earned. On a real account the guide has been played up to Bank 11. On a hardcore, still check where an arrow leads before you follow it. The test game also ran out of memory and closed once near the end of the testing. The cause is not known, nor whether the plugin had a part in it. If a step ticks too early, does not tick or points to the wrong place, please [open an issue](https://github.com/ProtPingu/b0aty-hcim-guide-v3-hub/issues).
 
 ## New and fixed since 0.8
 
@@ -126,7 +165,7 @@ A few steps have no line or mark, because the guide does not say exactly where o
 ## Credits
 
 - **Previn** and contributors, for the [original B0aty HCIM Guide v3 plugin](https://github.com/previns/b0aty-hcim-guide-v3) this one is built on.
-- **Zoinkwiz** and contributors, for [Quest Helper](https://github.com/Zoinkwiz/quest-helper), which guides the quests.
+- **Zoinkwiz** and contributors, for [Quest Helper](https://github.com/Zoinkwiz/quest-helper), whose quest steps are used here.
 - The **[OSRS Wiki](https://oldschool.runescape.wiki)** and its contributors, for [the guide](https://oldschool.runescape.wiki/w/Guide:B0aty_HCIM_Guide_V3) and much of the game information.
 
 Notes for earlier versions are on the [releases page](https://github.com/ProtPingu/b0aty-hcim-guide-v3/releases).

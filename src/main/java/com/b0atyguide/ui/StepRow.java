@@ -32,7 +32,6 @@ import com.b0atyguide.look.Penguin;
 import com.b0atyguide.progress.Progress;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.FlowLayout;

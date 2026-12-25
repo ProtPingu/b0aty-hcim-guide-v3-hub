@@ -46,7 +46,8 @@ import net.runelite.client.plugins.banktags.TagManager;
 public class GuideBankView
 {
 	private static final String TAG = "guide list";
-	private static final String TAB_KEY = "tab";
+	/** Where Bank Tags keeps the last tab opened. Read, never written. */
+	private static final String REMEMBERED_TAB = "tab";
 
 	@Inject
 	private PluginManager plugins;
@@ -105,10 +106,7 @@ public class GuideBankView
 		if (theirs) { return; }
 
 		tags.registerTag(TAG, wanted::test);
-		// Bank Tags remembers the last tab opened. That should stay the player's.
-		final String remembered = configManager.getConfiguration(BankTagsPlugin.CONFIG_GROUP, TAB_KEY);
 		service.openBankTag(TAG, BankTagsService.OPTION_NO_LAYOUT);
-		configManager.setConfiguration(BankTagsPlugin.CONFIG_GROUP, TAB_KEY, remembered == null ? "" : remembered);
 	}
 
 	/** Next time the bank opens, start from the list again. */
@@ -116,6 +114,22 @@ public class GuideBankView
 	{
 		shownFor = null;
 		asked = null;
+		letGo();
+	}
+
+	/**
+	 * Bank Tags remembers the last tab opened, and would open on ours where the
+	 * step has no list, or on nothing once this plugin is off. Its settings are
+	 * its own, so it is asked to close the tab, which is how it forgets one.
+	 */
+	private void letGo()
+	{
+		final BankTagsService service = service();
+		if (service != null
+			&& TAG.equals(configManager.getConfiguration(BankTagsPlugin.CONFIG_GROUP, REMEMBERED_TAB)))
+		{
+			service.closeBankTag();
+		}
 	}
 
 	/** Give the whole bank back, if it is ours that is showing. */
@@ -129,6 +143,7 @@ public class GuideBankView
 	public void shutDown(boolean bankOpen)
 	{
 		close(bankOpen);
+		letGo();
 		asked = null;
 		tags.unregisterTag(TAG);
 	}

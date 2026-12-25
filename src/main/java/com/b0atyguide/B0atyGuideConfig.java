@@ -275,27 +275,13 @@ public interface B0atyGuideConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "runQuestHelper",
-		name = "Let Quest Helper guide quests",
-		description =
-			"On a quest step, open that quest in Quest Helper by itself and close it where the "
-				+ "guide moves on. Needs Quest Helper installed and turned on; without it the "
-				+ "plugin shows its own copy of the quest steps.",
-		section = highlightSection,
-		position = 1
-	)
-	default boolean runQuestHelper()
-	{
-		return true;
-	}
-
-	@ConfigItem(
 		keyName = "showQuestSteps",
 		name = "Show Quest Helper's next quest step",
 		description =
 			"On steps that name a quest, also show what Quest Helper says to do at your "
 				+ "current progress. Dimmed and marked \"(varies)\" where Quest Helper would "
-				+ "choose between branches, which this plugin does not evaluate.",
+				+ "choose between branches, which this plugin does not evaluate. Turn this off on a "
+				+ "quest you would rather follow in Quest Helper itself.",
 		section = highlightSection,
 		position = 1
 	)
@@ -465,20 +451,6 @@ public interface B0atyGuideConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "shiftClickAmount",
-		name = "Shift-click the right amount",
-		description =
-			"Holding shift in a shop or the bank makes a click on an item this step needs use the "
-				+ "biggest amount the game offers that is not too many. You make every click yourself.",
-		section = bankSection,
-		position = 10
-	)
-	default boolean shiftClickAmount()
-	{
-		return true;
-	}
-
-	@ConfigItem(
 		keyName = "offerAmount",
 		name = "Show the amount to type",
 		description =
@@ -497,7 +469,7 @@ public interface B0atyGuideConfig extends Config
 		name = "Show only what you need",
 		description =
 			"Open the bank on this step's items. Click any bank tab to see the rest. Your own "
-				+ "bank tags are not changed. Needs RuneLite's Bank Tags plugin switched on.",
+				+ "bank tags are not changed, but Bank Tags may forget which tab you had open last. Needs RuneLite's Bank Tags plugin switched on.",
 		section = bankSection,
 		position = 7
 	)
@@ -540,7 +512,7 @@ public interface B0atyGuideConfig extends Config
 		keyName = "showSectionImages",
 		name = "Show bank setup images",
 		description =
-			"Load the guide's bank setup screenshots from the wiki's image host. "
+			"Load the guide's bank setup screenshots from GitHub. "
 				+ "Turning this off means the plugin makes no image requests.",
 		section = panelSection,
 		position = 2
@@ -603,20 +575,6 @@ public interface B0atyGuideConfig extends Config
 		position = 9
 	)
 	default boolean autoTickArrival()
-	{
-		return true;
-	}
-
-	@ConfigItem(
-		keyName = "offerPlugins",
-		name = "Offer plugins the guide recommends",
-		description =
-			"On a step where the guide recommends a Plugin Hub plugin you do not have, ask once in the "
-				+ "chatbox whether to install it. Nothing is installed unless you say yes.",
-		section = panelSection,
-		position = 30
-	)
-	default boolean offerPlugins()
 	{
 		return true;
 	}

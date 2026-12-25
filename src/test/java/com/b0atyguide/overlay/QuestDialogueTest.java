@@ -1,8 +1,6 @@
 package com.b0atyguide.overlay;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import com.b0atyguide.data.Guide;
@@ -15,7 +13,7 @@ import java.util.Map;
 import net.runelite.api.coords.WorldPoint;
 import org.junit.Test;
 
-/** Options are marked by the guide too while Quest Helper runs the quest. */
+/** Options are marked by what the quest itself asks for, in its own words. */
 public class QuestDialogueTest
 {
 	private static final int BEER = 1917;
@@ -47,16 +45,6 @@ public class QuestDialogueTest
 	public void withoutABeerTheBartenderComesFirst() throws Exception
 	{
 		assertTrue(harlow(Collections.emptyMap()).getDialogue().get(0).contains("finest ale"));
-	}
-
-	@Test
-	public void theQuestSpeaksWhenTheGuideShowsNothing() throws Exception
-	{
-		final QuestHelperSteps.Instruction quest = harlow(Collections.singletonMap(BEER, 1));
-		final QuestHelperSteps.Instruction own = harlow(Collections.emptyMap());
-		assertSame(quest, DialogueHighlighter.speaking(null, quest));
-		assertSame(own, DialogueHighlighter.speaking(own, quest));
-		assertNull(DialogueHighlighter.speaking(null, null));
 	}
 
 	/** The guide's text says (3,1); Quest Helper takes the first. Only its words are gone by. */

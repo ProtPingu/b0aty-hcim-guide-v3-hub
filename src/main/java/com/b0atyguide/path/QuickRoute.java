@@ -93,12 +93,11 @@ public final class QuickRoute
 	 * @param on whether Shortest Path is there and the setting is
 	 * @param places where to go
 	 * @param shown what Shortest Path's line leads to now, whoever asked for it
-	 * @param draw whether the line is this plugin's to draw; during a quest it is Quest Helper's
 	 * @param carried anything that changes when what is carried does
 	 * @return a message to send, or null
 	 */
 	public PluginMessage tick(boolean on, Collection<WorldPoint> places, WorldPoint shown,
-		boolean draw, WorldPoint player, String carried)
+		WorldPoint player, String carried)
 	{
 		if (!on || player == null)
 		{
@@ -136,7 +135,7 @@ public final class QuickRoute
 			final WorldPoint target = toShow;
 			toShow = null;
 			// Never over a route the player asked for themselves.
-			if (draw && !target.equals(shown) && (shown == null || shown.equals(sent) || near(goals, shown)))
+			if (!target.equals(shown) && (shown == null || shown.equals(sent) || near(goals, shown)))
 			{
 				sent = target;
 				return new PluginMessage(NAMESPACE, "path", Collections.singletonMap("target", target));

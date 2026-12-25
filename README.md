@@ -1,11 +1,15 @@
-# Pingu's B0aty HCIM Guide v3
+# Pingu's B0aty HCIM Guide v3 (Plugin Hub version)
 
 A RuneLite plugin that walks you through [B0aty's HCIM Guide V3][guide] in game.
 It shows you where to go, who to talk to and what to click, one step at a time,
 in the style of Quest Helper.
 
 This is Dev Pingu's version of [Previn's B0aty HCIM Guide v3][original].
-**[What is new in this version](CHANGELOG.md)** and [every version so far](https://github.com/ProtPingu/b0aty-hcim-guide-v3/releases).
+**[Patch notes](CHANGELOG.md)**
+
+> **This is the version made to fit RuneLite's Plugin Hub rules.** Four things are taken out for
+> that, see [what is different](#what-is-different-from-the-full-version). It has not been sent in to
+> the Plugin Hub yet. The **[full version 1.0](https://github.com/ProtPingu/b0aty-hcim-guide-v3)** has every option and stays available.
 
 > **98% of the guide is tested**, by an automatic character on a local test copy of
 > the game. On a real account it has been played up to Bank 11. On a hardcore, check
@@ -18,6 +22,30 @@ This is Dev Pingu's version of [Previn's B0aty HCIM Guide v3][original].
 
 *The current step, its target and a route to it. You can change the highlight
 colour.*
+
+## What is different from the full version
+
+RuneLite has [its own list of things a Plugin Hub plugin may not do][rl], and it is stricter than
+Jagex's. Four parts of the full version are on it, or close enough that I expect them to be turned down:
+
+| Removed here | Why RuneLite does not take it | What you do instead |
+| --- | --- | --- |
+| **Opening and closing quests in Quest Helper for you** ("Let Quest Helper guide quests") | It needs Java reflection to reach into another plugin. Reflection is on RuneLite's forbidden list, for security, stability and because it makes code hard to review. | Nothing. The plugin shows its own quest steps for all 161 quests. You can still open Quest Helper yourself. |
+| **Putting Bank Tags back on your last tab** after the guide's list was open | It writes a setting of another plugin, and "Plugins which modify other plugin's configs" are refused. | The bank list still works. Bank Tags may forget which tab you had open last. |
+| **Shift-click the right amount** in the bank and shops | It changes the menu depending on what the step needs. RuneLite refuses removing menu options on a condition. This only reorders them, but I expect the same answer. | Right-click and pick the amount. The number you need is still shown. |
+| **Offering to install a plugin the guide recommends** | A plugin that installs other plugins. It is not named on the list; I took it out so it cannot hold up the review. | The guide's text still names the plugin. Install it from the Plugin Hub yourself. |
+
+[rl]: https://github.com/runelite/runelite/wiki/Rejected-or-Rolled-Back-Features
+
+Everything else is the same: the same guide, lines, highlights, bank lists and ticking.
+
+**Want those options? Use the [full version 1.0](https://github.com/ProtPingu/b0aty-hcim-guide-v3).** What blocks them is RuneLite's rules for
+the Plugin Hub, not Jagex's. None of the four is on the list of banned features in
+[Jagex's guidelines for third-party clients][jx]. RuneLite, which the full version runs in, is one of the
+clients Jagex approves. That page does not mention the Plugin Hub or running a plugin yourself, so
+this is my reading of it and not an answer from Jagex.
+
+[jx]: https://secure.runescape.com/m=news/third-party-client-guidelines?oldschool=1
 
 <!-- stats: counted from guide.json, refresh with each version -->
 ## How far along it is
@@ -38,8 +66,10 @@ Both are counted the same way, from the data inside each plugin. Quests include 
 and the parts of Recipe for Disaster. Tips, notes and optional steps are left out. The
 step totals differ because this version uses a newer copy of the guide and sorts out more
 of those tips. Quest lines that are only a cutscene or a wait are left out too, since there is
-nothing to mark. The steps were tested on a test copy of the game that has no quests of its
-own: quest stages were given, not earned. So [tell me](https://github.com/ProtPingu/b0aty-hcim-guide-v3/issues) if something is off.
+nothing to mark. The testing was done on the full version 1.0, which has the same guide in it. Quest
+Helper was not installed there, so the quest steps tested are the ones this version shows. After taking
+the four things out, the bank list was tried again in the game, not the whole guide. The steps were tested on a test copy of the game that has no quests of its
+own: quest stages were given, not earned. So [tell me](https://github.com/ProtPingu/b0aty-hcim-guide-v3-hub/issues) if something is off.
 
 This version is built on [Previn's original][original], so much of it is Previn's work. The
 quest instructions in both come from [Quest Helper](https://github.com/Zoinkwiz/quest-helper).
@@ -61,9 +91,9 @@ Alfred Grimhand's Barcrawl, Animal Magnetism, The Ascent of Arceuus, At First Li
 - Points out the ladder or stairs when you need to leave a basement, dungeon or
   upper floor.
 
-**Runs your quests**
-- Opens the right quest in Quest Helper when the guide reaches it, closes it
-  where the guide says to stop, then carries on with the next step.
+**Guides your quests**
+- Shows what to do next in 161 quests, with the person, object or item marked. It stops where the guide
+  says to stop, then carries on with the next step.
 
 **Lights up agility courses**
 - Marks the next obstacle on the rooftop courses, and every obstacle on the
@@ -89,7 +119,7 @@ It never clicks, moves or banks for you. You do everything yourself.
 
 ## Install
 
-It is not on the Plugin Hub, so for now you run it from source.
+It is not on the Plugin Hub yet, so for now you run it from source.
 
 1. Install **Java JDK 21**, for example from [Adoptium](https://adoptium.net).
    Versions 11 to 23 work.
@@ -114,11 +144,13 @@ character and press **Play Now**. RuneLite explains this [on its wiki][jagex].
 
 [jagex]: https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts
 
+**Use one version at a time.** This one, the full version and Previn's original keep their settings and
+progress in the same place. So your progress carries over when you switch, but turn the others off.
+
 **Plugins to turn on**
 
 | Plugin | What it is for |
 | --- | --- |
-| Quest Helper (Plugin Hub) | Guiding you through quests. Without it, the plugin shows its own copy of the quest steps. |
 | Bank Tags (built in) | Opening the bank on just the items you need |
 | Shortest Path (Plugin Hub, optional) | Routes across the whole map, and the quickest teleport or fairy ring to use |
 
@@ -136,12 +168,10 @@ with the one you are on highlighted.
 
 Handy settings:
 
-<img src="docs/settings.png" alt="The plugin's settings in RuneLite" width="235">
-
 | Setting | What it does |
 | --- | --- |
 | Highlight colour | Changes the colour of every highlight |
-| Let Quest Helper guide quests | Opens and closes quests for you |
+| Show Quest Helper's next quest step | Shows the quest steps. Turn it off on a quest you would rather follow in Quest Helper |
 | Mark what to deposit | Marks items a bank step does not need |
 | Show only what you need | Opens the bank on just the step's items |
 | Stop me taking too many | Ignores a click that takes more of an item than the step needs |
@@ -159,10 +189,9 @@ Handy settings:
 - what happened, and what you expected
 - a screenshot, if you can
 
-Wrong arrows, steps that tick too early or not at all, and quests that open or
-close at the wrong time are the most useful reports.
+Wrong arrows, and steps that tick too early or not at all, are the most useful reports.
 
-[issues]: https://github.com/ProtPingu/b0aty-hcim-guide-v3/issues
+[issues]: https://github.com/ProtPingu/b0aty-hcim-guide-v3-hub/issues
 
 ## Known limits
 

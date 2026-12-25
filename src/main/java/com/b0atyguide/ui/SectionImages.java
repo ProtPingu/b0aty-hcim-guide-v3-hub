@@ -53,8 +53,8 @@ import okhttp3.Response;
 /**
  * Fetches the guide's bank setup screenshots, off the event thread.
  *
- * <p>The images are the guide author's own uploads and are hotlinked from where
- * the wiki already points, never re-hosted. Nothing is requested until a bank is
+ * <p>The images are the guide author's own uploads and are served from the
+ * images branch of the original plugin's repository on GitHub. Nothing is requested until a bank is
  * expanded, so a player who never opens one makes no requests at all, and the
  * whole thing is behind a config switch.
  *

@@ -29,7 +29,7 @@ public class QuickRouteTest
 
 	private PluginMessage tick(WorldPoint goal, WorldPoint player)
 	{
-		final PluginMessage message = route.tick(true, Set.of(goal), shown, true, player, "");
+		final PluginMessage message = route.tick(true, Set.of(goal), shown, player, "");
 		if (message != null)
 		{
 			route.onMessage(message);
@@ -136,7 +136,7 @@ public class QuickRouteTest
 	@Test
 	public void withoutShortestPathNothingIsAsked()
 	{
-		assertNull(route.tick(false, Set.of(CANIFIS), null, true, LUMBRIDGE, ""));
+		assertNull(route.tick(false, Set.of(CANIFIS), null, LUMBRIDGE, ""));
 	}
 
 	@Test

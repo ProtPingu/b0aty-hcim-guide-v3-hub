@@ -383,16 +383,16 @@ public class CurrentStepOverlay extends OverlayPanel
 		{
 			card.say("Slayer task", slayerTask.left(step), accent);
 		}
-		else if (approachTracker.getLeavingBy() != null && !tracker.isQuiet() && !quickRoute.isLeading())
+		else if (approachTracker.getLeavingBy() != null && !quickRoute.isLeading())
 		{
 			card.say("First", approachTracker.getLeavingBy(), accent);
 		}
-		else if (step.getJourney() != null && pathTracker.getEntranceName() != null && !tracker.isQuiet())
+		else if (step.getJourney() != null && pathTracker.getEntranceName() != null)
 		{
 			card.say("Next door", pathTracker.getEntranceName(), accent);
 		}
 		// On a journey the place at its end is not what to look for yet.
-		else if (canBeFound(target) && !tracker.isQuiet() && step.getJourney() == null
+		else if (canBeFound(target) && step.getJourney() == null
 			&& !step.isQuestFollow())
 		{
 			final boolean visible = onScreen();

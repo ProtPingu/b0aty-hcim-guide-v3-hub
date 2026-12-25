@@ -18107,10 +18107,6 @@
       "pointSource": "wiki",
       "scattered": false
      },
-     "hubPlugin": {
-      "id": "mahogany-homes",
-      "name": "Mahogany Homes"
-     },
      "setup": [
       {
        "say": "Ask Amy for a beginner contract",
@@ -73057,8 +73053,7 @@
         ]
        }
       ]
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "4d73959a9c",
@@ -76455,8 +76450,7 @@
         "value": 10
        }
       ]
-     },
-     "questRun": "recipefordisasterwartfaceandbentnoze"
+     }
     },
     {
      "id": "80bddb69c7",
@@ -76519,8 +76513,7 @@
      "questFollow": true,
      "questFinish": [
       "RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE"
-     ],
-     "questRun": "recipefordisasterwartfaceandbentnoze"
+     ]
     }
    ]
   },
@@ -78425,11 +78418,7 @@
       "I'd like a construction contract.",
       "What's my current contract?",
       "Beginner Contract"
-     ],
-     "hubPlugin": {
-      "id": "mahogany-homes",
-      "name": "Mahogany Homes"
-     }
+     ]
     },
     {
      "id": "4f2a3d08cc",
@@ -108067,8 +108056,7 @@
        "id": 1891,
        "value": 1
       }
-     },
-     "questRun": "recipefordisasterdwarf"
+     }
     },
     {
      "id": "008005a0e7",
@@ -129463,8 +129451,7 @@
         "count": 2
        }
       ]
-     },
-     "questRun": "recipefordisasterpiratepete"
+     }
     },
     {
      "id": "482b78fcc1",
@@ -158337,8 +158324,7 @@
        "id": 1876,
        "value": 1
       }
-     },
-     "questRun": "recipefordisasterpiratepete"
+     }
     },
     {
      "id": "a766bc9523",
@@ -158605,8 +158591,7 @@
        "id": 1904,
        "value": 30
       }
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "d604af59ab",
@@ -158982,8 +158967,7 @@
        "id": 1904,
        "value": 50
       }
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "f7e5957af3",
@@ -159081,8 +159065,7 @@
        28217,
        28220
       ]
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "a8a4772fff",
@@ -159136,8 +159119,7 @@
        "id": 1904,
        "value": 80
       }
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "dba14b8ca1",
@@ -159166,8 +159148,7 @@
         ]
        }
       ]
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "2b31e505a9",
@@ -164990,8 +164971,7 @@
        "id": 1904,
        "value": 90
       }
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "8d890bf342",
@@ -201534,8 +201514,7 @@
         ]
        }
       ]
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "8d7337c661",
@@ -201589,8 +201568,7 @@
        "id": 1904,
        "value": 110
       }
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "207cb8f91d",
@@ -201626,8 +201604,7 @@
         ]
        }
       ]
-     },
-     "questRun": "recipefordisasterskrachuglogwee"
+     }
     },
     {
      "id": "f7b962a71c",
@@ -206274,8 +206251,7 @@
      "questStep": true,
      "questFinish": [
       "RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE"
-     ],
-     "questRun": "recipefordisasterskrachuglogwee"
+     ]
     },
     {
      "id": "1d1a442c41",
@@ -206307,8 +206283,7 @@
         "value": 5
        }
       ]
-     },
-     "questRun": "recipefordisastermonkeyambassador"
+     }
     },
     {
      "id": "be61343f5f",
@@ -206348,8 +206323,7 @@
        "id": 1910,
        "value": 10
       }
-     },
-     "questRun": "recipefordisastersiramikvarze"
+     }
     },
     {
      "id": "84a87776bc",
@@ -206524,8 +206498,7 @@
        "id": 1919,
        "value": 1
       }
-     },
-     "questRun": "recipefordisastersiramikvarze"
+     }
     },
     {
      "id": "ac33227ba0",
@@ -214627,8 +214600,7 @@
         }
        }
       ]
-     },
-     "questRun": "recipefordisastersiramikvarze"
+     }
     },
     {
      "id": "97701afb03",
@@ -214689,8 +214661,7 @@
         31
        ]
       ]
-     },
-     "questRun": "recipefordisastersiramikvarze"
+     }
     },
     {
      "id": "c5f5d0dbcf",
@@ -214732,8 +214703,7 @@
         ]
        }
       ]
-     },
-     "questRun": "recipefordisastersiramikvarze"
+     }
     },
     {
      "id": "8fa06b9788",

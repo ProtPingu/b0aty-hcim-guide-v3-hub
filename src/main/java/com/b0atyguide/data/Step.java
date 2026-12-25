@@ -723,7 +723,6 @@ public class Step
 	private List<Integer> buttons;
 	private boolean slayerTask;
 	private DoneWhen doneWhen;
-	private String questRun;
 	private List<SetupPart> setup;
 
 	/**
@@ -745,7 +744,6 @@ public class Step
 	private List<Tag> tags;
 	private List<List<Integer>> dialogue;
 	private List<String> answers;
-	private HubPlugin hubPlugin;
 	private List<String> videoIds;
 	private List<String> urls;
 
@@ -997,9 +995,6 @@ public class Step
 	/** What the game shows once this step is done, or null when nothing else says. */
 	public DoneWhen getDoneWhen() { return doneWhen; }
 
-	/** Quest Helper's name for the quest to run: its own where the guide's quest is a part of another. */
-	public String getQuestRun() { return questRun == null ? questHelper : questRun; }
-
 	/** The things this step sets up, in order. */
 	public List<SetupPart> getSetup() { return setup == null ? Collections.emptyList() : setup; }
 
@@ -1096,23 +1091,6 @@ public class Step
 	public List<String> getAnswers()
 	{
 		return answers == null ? Collections.emptyList() : answers;
-	}
-
-	/** A Plugin Hub plugin the guide recommends for this step, or null. */
-	public HubPlugin getHubPlugin()
-	{
-		return hubPlugin;
-	}
-
-	public static final class HubPlugin
-	{
-		private String id;
-		private String name;
-
-		/** The hub's own name for it, as in its address. */
-		public String getId() { return id; }
-
-		public String getName() { return name; }
 	}
 
 	public List<List<Integer>> getDialogue()

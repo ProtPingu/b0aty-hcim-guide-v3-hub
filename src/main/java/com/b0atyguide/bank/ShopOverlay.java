@@ -41,6 +41,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -143,10 +144,17 @@ public class ShopOverlay extends Overlay
 		return Math.max(0, -justBought.counted(itemId, -left, client.getTickCount()));
 	}
 
+	/** How many a shop's option buys, or 0 when it is not for buying. */
+	static int amount(String option)
+	{
+		final String words = option == null ? "" : option.toLowerCase(Locale.ROOT).trim();
+		return words.matches("buy[ -][0-9]{1,6}") ? Integer.parseInt(words.substring(4)) : 0;
+	}
+
 	/** The player chose to buy some of it. */
 	public void buying(String option, int itemId)
 	{
-		final int amount = ShiftAmount.bought(option);
+		final int amount = amount(option);
 		final int left = amount > 0 ? left(itemId) : 0;
 		if (left > 0) { justBought.took(itemId, amount, -left, client.getTickCount()); }
 	}

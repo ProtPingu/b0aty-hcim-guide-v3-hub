@@ -137,10 +137,6 @@ public class MinimapOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		if (tracker.isQuiet())
-		{
-			return null;
-		}
 		// Under the arrow, and there without it.
 		if (config.showPath() && config.showMinimapPath()) { drawRoute(graphics); }
 		if (!config.showMinimapArrow())

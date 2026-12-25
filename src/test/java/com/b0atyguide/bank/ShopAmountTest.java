@@ -7,47 +7,18 @@ import static org.junit.Assert.assertTrue;
 import com.b0atyguide.data.Step;
 import com.google.gson.Gson;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import org.junit.Test;
 
-public class ShiftAmountTest
+public class ShopAmountTest
 {
-	private static final List<String> SHOP = List.of("Cancel", "Examine", "Buy 50", "Buy 10", "Buy 5", "Buy 1", "Value");
-	private static final List<String> BANK = List.of("Cancel", "Examine", "Withdraw-All-but-1", "Withdraw-All", "Withdraw-X",
-		"Withdraw-10", "Withdraw-5", "Withdraw-1");
-
-	private static String shop(int left)
-	{
-		final int at = ShiftAmount.pick(SHOP, left, ShiftAmount::bought);
-		return at < 0 ? "" : SHOP.get(at);
-	}
-
-	private static String bank(int left, int banked, int room)
-	{
-		final int at = ShiftAmount.pick(BANK, left, option -> WithdrawLimit.asked(option, banked, room));
-		return at < 0 ? "" : BANK.get(at);
-	}
-
 	@Test
-	public void theBiggestThatIsNotTooMany()
+	public void aBuyOptionSaysHowMany()
 	{
-		assertEquals("Buy 50", shop(200));
-		assertEquals("Buy 50", shop(50));
-		assertEquals("Buy 10", shop(49));
-		assertEquals("Buy 5", shop(8));
-		assertEquals("Buy 1", shop(3));
-		assertEquals("nothing left, so the click stays as it was", "", shop(0));
-	}
-
-	@Test
-	public void theBankTakesAllOnlyWhenAllIsNotTooMany()
-	{
-		assertEquals("Withdraw-1", bank(1, 500, 28));
-		assertEquals("Withdraw-5", bank(8, 500, 28));
-		assertEquals("Withdraw-All", bank(454, 454, 28000));
-		assertEquals("typed once instead of 45 clicks", "Withdraw-X", bank(454, 9000, Integer.MAX_VALUE));
-		assertEquals("", bank(0, 9000, 28));
+		assertEquals(50, ShopOverlay.amount("Buy 50"));
+		assertEquals(1, ShopOverlay.amount("Buy-1"));
+		assertEquals(0, ShopOverlay.amount("Value"));
+		assertEquals(0, ShopOverlay.amount(null));
 	}
 
 	@Test

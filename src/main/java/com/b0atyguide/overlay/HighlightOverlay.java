@@ -144,11 +144,6 @@ public class HighlightOverlay extends Overlay
 			return null;
 		}
 
-		if (tracker.isQuiet())
-		{
-			drawGroundItems(graphics);
-			return null;
-		}
 		// On the quickest route the next thing to click is Shortest Path's to show: a teleport, not these stairs.
 		if (!quickRoute.isLeading()) { drawApproach(graphics); }
 		drawBanks(graphics);

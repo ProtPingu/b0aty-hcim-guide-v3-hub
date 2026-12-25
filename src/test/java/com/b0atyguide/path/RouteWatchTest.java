@@ -27,7 +27,7 @@ public class RouteWatchTest
 
 	private PluginMessage tick(Collection<WorldPoint> places)
 	{
-		final PluginMessage sent = watch.tick(true, true, true, places, PLAYER, 5, false);
+		final PluginMessage sent = watch.tick(true, true, places, PLAYER, 5, false);
 		if (sent != null) { watch.onMessage(sent); }
 		return sent;
 	}
@@ -44,7 +44,7 @@ public class RouteWatchTest
 	public void withoutShortestPathTheGuideKeepsItsOwnLine()
 	{
 		asksFor(URHNEY);
-		assertNull(watch.tick(false, true, true, Collections.singleton(URHNEY), PLAYER, 5, false));
+		assertNull(watch.tick(false, true, Collections.singleton(URHNEY), PLAYER, 5, false));
 		assertFalse(watch.isCovering());
 	}
 
@@ -52,36 +52,17 @@ public class RouteWatchTest
 	public void theGuidesLineReturnsWhereShortestPathStops()
 	{
 		asksFor(URHNEY);
-		watch.tick(true, true, true, Collections.singleton(URHNEY), new WorldPoint(3146, 3177, 0), 5, false);
+		watch.tick(true, true, Collections.singleton(URHNEY), new WorldPoint(3146, 3177, 0), 5, false);
 		assertFalse(watch.isCovering());
 	}
 
 	@Test
-	public void aRouteToTheQuestsNextStopIsCleared()
+	public void aRouteToSomewhereElseIsLeftToWhoeverAskedForIt()
 	{
 		asksFor(COFFIN);
-		assertEquals("clear", tick(Collections.singleton(URHNEY)).getName());
+		assertNull(tick(Collections.singleton(URHNEY)));
 		assertFalse(watch.isCovering());
-	}
-
-	@Test
-	public void closingAQuestClearsAgainOnTheNextTickNotTheSameOne()
-	{
-		asksFor(COFFIN);
-		watch.onMessage(ShortestPathBridge.clearMessage());
-		watch.questClosed();
-		assertNull("overtaken by the queued route", tick(NOWHERE));
-		assertEquals("clear", tick(NOWHERE).getName());
-		assertNull(tick(NOWHERE));
-	}
-
-	@Test
-	public void aNewRouteIsNotWipedByTheOldQuestsClear()
-	{
-		watch.questClosed();
-		tick(NOWHERE);
-		asksFor(URHNEY);
-		assertNull(tick(NOWHERE));
+		assertEquals(COFFIN, watch.getTarget());
 	}
 
 	/** The roof of Varrock Castle: a ladder in one corner, the marked staircase in the other. */
@@ -120,7 +101,7 @@ public class RouteWatchTest
 
 	private PluginMessage stairs(Collection<WorldPoint> places, WorldPoint player, boolean toStairs)
 	{
-		final PluginMessage sent = watch.tick(true, true, true, places, player, 5, toStairs);
+		final PluginMessage sent = watch.tick(true, true, places, player, 5, toStairs);
 		if (sent != null) { watch.onMessage(sent); }
 		return sent;
 	}

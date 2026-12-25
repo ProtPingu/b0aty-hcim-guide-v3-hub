@@ -40,7 +40,6 @@ import com.b0atyguide.bank.BankButtonOverlay;
 import com.b0atyguide.bank.BankHelper;
 import com.b0atyguide.bank.GuideBankTags;
 import com.b0atyguide.bank.SetupReminder;
-import com.b0atyguide.bank.ShiftAmount;
 import com.b0atyguide.bank.ShopOverlay;
 import com.b0atyguide.bank.WithdrawOverlay;
 import com.b0atyguide.bank.WithdrawTracker;
@@ -97,7 +96,6 @@ import com.b0atyguide.progress.AutoTick;
 import com.b0atyguide.progress.BuyProgress;
 import com.b0atyguide.progress.CourseProgress;
 import com.b0atyguide.progress.DoneProgress;
-import com.b0atyguide.quest.QuestGuide;
 import com.b0atyguide.data.DoneWhen;
 import com.b0atyguide.progress.InventoryActionProgress;
 import com.b0atyguide.progress.ItemGoalProgress;
@@ -140,12 +138,7 @@ import net.runelite.api.NPC;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.MenuOptionClicked;
-import net.runelite.api.events.PostMenuSort;
 import net.runelite.api.events.VarClientIntChanged;
-import net.runelite.api.KeyCode;
-import net.runelite.api.Menu;
-import net.runelite.api.MenuAction;
-import net.runelite.api.MenuEntry;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.GroundObjectDespawned;
 import net.runelite.api.events.GroundObjectSpawned;
@@ -378,9 +371,6 @@ public class B0atyGuidePlugin extends Plugin
 	private AmountBox amountBox;
 
 	@Inject
-	private HubOffer hubOffer;
-
-	@Inject
 	private RewardWatch rewardWatch;
 
 	@Inject
@@ -388,9 +378,6 @@ public class B0atyGuidePlugin extends Plugin
 
 	@Inject
 	private HouseRooms houseRooms;
-
-	@Inject
-	private QuestGuide questGuide;
 
 	@Inject
 	private RouteWatch routeWatch;
@@ -745,41 +732,6 @@ public class B0atyGuidePlugin extends Plugin
 		});
 	}
 
-	/** Have Quest Helper open for the quest the guide is on, and for nothing else. */
-	private void followQuest()
-	{
-		final Step step = currentStep;
-		questGuide.follow(config.runQuestHelper() ? questToRun(step) : null);
-		if (questGuide.takeClosed()) { routeWatch.questClosed(); }
-		// The guide's own errand inside a quest keeps its marks: Quest Helper
-		// may be waiting on somebody else entirely.
-		final boolean quiet = questGuide.isGuiding() && step != null && (step.isQuestStep()
-			? step.isQuestFollow() || step.getTarget() == null || step.getTarget().getIds().isEmpty()
-			: step.getQuestLead() != null && !questWaits(step));
-		if (quiet == sceneTracker.isQuiet()) { return; }
-		sceneTracker.setQuiet(quiet);
-		if (quiet)
-		{
-			worldMapMarker.clear();
-		}
-		else if (step != null)
-		{
-			worldMapMarker.setStep(step, lastInstruction);
-		}
-	}
-
-	/** Null where the step is not the quest, or its part of the quest is over. */
-	private String questToRun(Step step)
-	{
-		if (step == null || guide == null || QuestProgress.explicitGoalSatisfied(guide, step,
-			client::getVarbitValue, client::getVarpValue, withdrawTracker.carried()))
-		{
-			return null;
-		}
-		if (step.isQuestStep()) { return step.getQuestRun(); }
-		return questWaits(step) ? null : step.getQuestContext();
-	}
-
 	/** Whether the step's own thing is what to do now, and not the quest it is inside. */
 	private boolean questWaits(Step step)
 	{
@@ -793,7 +745,7 @@ public class B0atyGuidePlugin extends Plugin
 		// Auto-completion can queue a new selection during this tick. Never pair
 		// that step with the previous step's instruction while the callback waits.
 		if (sceneTracker.getStep() != currentStep) { return; }
-		final PluginMessage message = automaticRoutes.next(config.alwaysUseShortestPath() && !sceneTracker.isQuiet(),
+		final PluginMessage message = automaticRoutes.next(config.alwaysUseShortestPath(),
 			currentStep, sceneTracker.getInstruction());
 		if (message != null) { eventBus.post(message); }
 	}
@@ -833,8 +785,8 @@ public class B0atyGuidePlugin extends Plugin
 		final Set<WorldPoint> places = new HashSet<>(WorldMapMarker.locate(step, sceneTracker.getInstruction()));
 		if (step.getArrivesAt() != null) { places.add(step.getArrivesAt()); }
 		final Integer finish = configManager.getConfiguration("shortestpath", "finishDistance", Integer.class);
-		final PluginMessage message = routeWatch.tick(shortestPathOn(), questGuide.isGuiding(),
-			!sceneTracker.isQuiet() && config.showPath(), places, playerAt, finish == null ? 5 : finish,
+		final PluginMessage message = routeWatch.tick(shortestPathOn(),
+			config.showPath(), places, playerAt, finish == null ? 5 : finish,
 			approachTracker.getApproach() != null && pathTracker.getPath().size() >= 2 && !quickRoute.isLeading());
 		if (message != null) { eventBus.post(message); }
 	}
@@ -844,21 +796,15 @@ public class B0atyGuidePlugin extends Plugin
 	{
 		final Step step = currentStep;
 		if (step == null || sceneTracker.getStep() != step) { return; }
-		// While a quest runs, Quest Helper says where to go and draws the way itself.
-		final boolean quest = sceneTracker.isQuiet();
 		final Set<WorldPoint> places = new HashSet<>();
-		if (quest)
-		{
-			if (routeWatch.getTarget() != null) { places.add(routeWatch.getTarget()); }
-		}
-		else if (QuickRoute.mayChoose(step))
+		if (QuickRoute.mayChoose(step))
 		{
 			places.addAll(WorldMapMarker.locate(step, sceneTracker.getInstruction()));
 			if (step.getArrivesAt() != null) { places.add(step.getArrivesAt()); }
 			if (places.isEmpty()) { places.addAll(step.getDoneWhenPlaces()); }
 		}
 		final PluginMessage message = quickRoute.tick(config.quickestRoute() && config.showPath() && shortestPathOn(),
-			places, routeWatch.getTarget(), !quest, playerAt, withdrawTracker.carried().keySet().hashCode() + "");
+			places, routeWatch.getTarget(), playerAt, withdrawTracker.carried().keySet().hashCode() + "");
 		if (message != null) { eventBus.post(message); }
 	}
 
@@ -955,7 +901,7 @@ public class B0atyGuidePlugin extends Plugin
 			resolvedPanel = null;
 			return obstacle;
 		}
-		return config.showQuestSteps() && !questGuide.isGuiding() ? resolveInstruction(step) : null;
+		return config.showQuestSteps() ? resolveInstruction(step) : null;
 	}
 
 	/** The game's own progress values and nothing else, which is all a journey asks about. */
@@ -1161,7 +1107,7 @@ public class B0atyGuidePlugin extends Plugin
 		// The instruction moving can change what is on the floor to look for,
 		// and where the map should be pointing.
 		groundItems.setStep(current, now);
-		if (!sceneTracker.isQuiet()) { worldMapMarker.setStep(current, now); }
+		worldMapMarker.setStep(current, now);
 		sceneTracker.setStep(current, labelFor(current), now);
 		pathTracker.clear();
 		// A root is only worth remembering while the guide is still asking
@@ -1445,10 +1391,8 @@ public class B0atyGuidePlugin extends Plugin
 			|| event.getGameState() == GameState.HOPPING)
 		{
 			automaticRoutes.reset();
-			questGuide.forget();
 			routeWatch.reset();
 			quickRoute.reset();
-			sceneTracker.setQuiet(false);
 			buyProgress.pause();
 			if (event.getGameState() == GameState.HOPPING) { doneProgress.hopped(); }
 			else { doneProgress.clear(); }
@@ -1514,13 +1458,12 @@ public class B0atyGuidePlugin extends Plugin
 		// changes what they are looking for and doing it after would leave them
 		// a tick behind; and the path and the arrows both ask the approach
 		// tracker where they are really heading.
-		dialogueHighlighter.onTick(questGuide.isGuiding() ? resolveInstruction(currentStep) : null);
-		followQuest();
+		dialogueHighlighter.onTick();
 		refreshQuestInstruction();
 		sceneTracker.update();
 		sceneTracker.updateTravel(playerAt);
 		refreshQuestSideTasks();
-		// What the quest needs is worth taking out whoever is showing its steps.
+		// What the quest needs is worth taking out even when its steps are not shown.
 		bankHelper.update(currentStep, currentStep != null && currentStep.isQuestStep()
 			? resolveInstruction(currentStep) : null);
 		syncSetup();
@@ -1531,7 +1474,6 @@ public class B0atyGuidePlugin extends Plugin
 		syncDone();
 		syncBankTrip();
 		syncInventoryAction();
-		hubOffer.onTick(currentStep, dialogueHighlighter.talking() || atBank() || shopOverlay.isOpen());
 		// Acquiring an explicit quest item need not move a varbit (Waterfall's
 		// book is received before it is read). Check the fresh carried snapshot
 		// each game tick as well as responding to quest progress events.
@@ -1540,11 +1482,8 @@ public class B0atyGuidePlugin extends Plugin
 		approachTracker.update();
 		bankTracker.update(sceneTracker.getStep());
 		countStops(sceneTracker.getStep());
-		if (!sceneTracker.isQuiet())
-		{
-			pathTracker.update();
-			if (pathTracker.takeRouteTurned()) { worldMapMarker.setStep(currentStep, lastInstruction); }
-		}
+		pathTracker.update();
+		if (pathTracker.takeRouteTurned()) { worldMapMarker.setStep(currentStep, lastInstruction); }
 		// Deferred out of onVarbitChanged, which runs inside a client script
 		// where Quest.getState is not allowed. A tick's delay is invisible.
 		if (rewardWatch.isWaiting() && rewardWatch.isOver(carriedNow(), client.getTickCount())) { questCheckPending = true; }
@@ -1781,43 +1720,6 @@ public class B0atyGuidePlugin extends Plugin
 		{
 			configManager.setConfiguration(B0atyGuideConfig.GROUP, progressProfile, BUYING_KEY, buyProgress.save());
 		}
-	}
-
-	/**
-	 * With shift held, a click on something this step needs takes the right amount.
-	 *
-	 * <p>Only brings one of the game's own options to the top: one click is
-	 * still one action, and the player's.
-	 */
-	@Subscribe(priority = -1)
-	public void onPostMenuSort(PostMenuSort event)
-	{
-		// The menu on screen is not to change under the pointer.
-		if (!progressReady || !config.shiftClickAmount() || client.isMenuOpen()
-			|| !client.isKeyPressed(KeyCode.KC_SHIFT)) { return; }
-		final Menu menu = client.getMenu();
-		final MenuEntry[] entries = menu.getMenuEntries();
-		final Widget slot = entries.length == 0 ? null : entries[entries.length - 1].getWidget();
-		if (slot == null) { return; }
-		final List<String> options = new ArrayList<>();
-		for (MenuEntry entry : entries) { options.add(Text.removeTags(entry.getOption())); }
-		final int best;
-		if (slot.getId() == InterfaceID.Bankmain.ITEMS)
-		{
-			best = bankHelper.bestOption(options, slot.getItemId(), slot.getItemQuantity());
-		}
-		else if (slot.getId() == InterfaceID.Shopmain.ITEMS)
-		{
-			best = ShiftAmount.pick(options, shopOverlay.left(slot.getItemId()), ShiftAmount::bought);
-		}
-		else { return; }
-		if (best < 0) { return; }
-		final MenuEntry chosen = entries[best];
-		// The later options are marked as ones a left click skips.
-		if (chosen.getType() == MenuAction.CC_OP_LOW_PRIORITY) { chosen.setType(MenuAction.CC_OP); }
-		System.arraycopy(entries, best + 1, entries, best, entries.length - best - 1);
-		entries[entries.length - 1] = chosen;
-		menu.setMenuEntries(entries);
 	}
 
 	/** Which of a step's places is next: one is done once the game keeps it, or it has been used. */
@@ -2341,8 +2243,6 @@ public class B0atyGuidePlugin extends Plugin
 		automaticRoutes.reset();
 		final PluginMessage ownColours = routeColour.restore(ownRouteColours());
 		if (ownColours != null) { eventBus.post(ownColours); }
-		clientThread.invokeLater(questGuide::close);
-		sceneTracker.setQuiet(false);
 		doneProgress.clear();
 		rewardWatch.clear();
 		bankTags.clear();

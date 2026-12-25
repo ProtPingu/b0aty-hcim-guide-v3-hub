@@ -14,7 +14,9 @@ The museum quiz questions and answers in `guide.json` are from
 [Natural history quiz](https://oldschool.runescape.wiki/w/Natural_history_quiz), under the same licence.
 
 Step text is reproduced verbatim and never rewritten. Screenshots are loaded
-from their original host (i.ibb.co) and are not re-hosted.
+from the `images` branch of
+[Previn's repository](https://github.com/previns/b0aty-hcim-guide-v3), copied
+there from their original host (i.ibb.co).
 
 Game IDs and `{{Map}}` coordinates in `guide.json` come from the same wiki's
 infoboxes.

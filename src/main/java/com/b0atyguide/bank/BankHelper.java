@@ -431,22 +431,6 @@ public class BankHelper
 		return false;
 	}
 
-	/**
-	 * Which option on an item in the bank takes out what the step still needs.
-	 *
-	 * @return its place in the list, or -1 when the list sets no number for it
-	 */
-	public int bestOption(List<String> options, int shownId, int banked)
-	{
-		final int left = stillNeeded(shownId);
-		if (left < 0) { return -1; }
-		final int itemId = plain(shownId);
-		final boolean oneSpace = client.getVarbitValue(VarbitID.BANK_WITHDRAWNOTES) != 0
-			|| client.getItemDefinition(itemId).isStackable();
-		final int room = oneSpace ? Integer.MAX_VALUE : BAG - filled(client.getItemContainer(InventoryID.INV));
-		return ShiftAmount.pick(options, left, option -> WithdrawLimit.asked(option, banked, room));
-	}
-
 	/** How many more of an item in the bank the step's list wants, or -1 when it sets no number. */
 	public int stillNeeded(int shownId)
 	{

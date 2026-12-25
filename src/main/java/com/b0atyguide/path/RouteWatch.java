@@ -34,10 +34,8 @@ import net.runelite.client.events.PluginMessage;
  * Knows what route Shortest Path was last asked for, by anyone, so that only one
  * line leads to a place.
  *
- * <p>Quest Helper can send its own routes there. This plugin's line to the same
- * spot then ran beside it, and a route Quest Helper asked for as it was being
- * closed stayed behind: Shortest Path draws a request a moment later but clears
- * at once, so a clear in the same moment is overtaken by the route it was for.
+ * <p>The player, this plugin and Quest Helper can all ask for one. This plugin's
+ * line to the same spot would otherwise run beside it.
  *
  * <p>Client thread only.
  */
@@ -82,24 +80,17 @@ public final class RouteWatch
 		}
 	}
 
-	/** The guide closed a quest this tick: a route it had just asked for is drawn after this one. */
-	public void questClosed()
-	{
-		clearIn = target == null ? 2 : 0;
-	}
-
 	/**
 	 * Once a tick.
 	 *
 	 * @param drawn whether Shortest Path is there to draw anything
-	 * @param questRunning whether Quest Helper is open for the guide
-	 * @param guideLeads whether this plugin, not Quest Helper, is showing the way
+	 * @param guideLeads whether this plugin is drawing its own way
 	 * @param places where the guide's own step is
 	 * @param finish how near Shortest Path counts as arrived
 	 * @param toStairs whether this plugin marks stairs to take and draws the way to them
 	 * @return a message to send, or null
 	 */
-	public PluginMessage tick(boolean drawn, boolean questRunning, boolean guideLeads,
+	public PluginMessage tick(boolean drawn, boolean guideLeads,
 		Collection<WorldPoint> places, WorldPoint player, int finish, boolean toStairs)
 	{
 		covering = false;
@@ -153,15 +144,8 @@ public final class RouteWatch
 			clearIn = 1;
 			return clear();
 		}
-		if (!questRunning)
-		{
-			return null;
-		}
-		// Quest Helper is already leading on to its next stop, and the guide
-		// wants something done here first.
-		target = null;
-		clearIn = 1;
-		return clear();
+		// A route to somewhere else is the player's own.
+		return null;
 	}
 
 	private PluginMessage clear()

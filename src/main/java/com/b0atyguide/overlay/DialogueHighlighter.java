@@ -114,29 +114,8 @@ public class DialogueHighlighter
 		this.guide = guide;
 	}
 
-	/**
-	 * Whose words to look for.
-	 *
-	 * <p>While Quest Helper runs the quest the guide shows no instruction of its
-	 * own, and used to leave the options to Quest Helper as well. That wants them
-	 * to the letter: Dr Harlow is offered "Yes, here you go." where it waits for
-	 * "Yes. Here you go.", and neither plugin marked anything.
-	 *
-	 * @param shown what the guide is showing, or null
-	 * @param quest what the quest being run is asking for, or null
-	 */
-	static QuestHelperSteps.Instruction speaking(QuestHelperSteps.Instruction shown,
-		QuestHelperSteps.Instruction quest)
-	{
-		return shown == null ? quest : shown;
-	}
-
-	/**
-	 * Called each game tick, on the client thread.
-	 *
-	 * @param quest what the quest Quest Helper is running asks for now, or null
-	 */
-	public void onTick(QuestHelperSteps.Instruction quest)
+	/** Called each game tick, on the client thread. */
+	public void onTick()
 	{
 		final Widget options = client.getWidget(InterfaceID.Chatmenu.OPTIONS);
 		final boolean open = options != null && !options.isHidden();
@@ -176,7 +155,7 @@ public class DialogueHighlighter
 		// option says it. That is why it never loses its place in a
 		// conversation, and it is 2,789 options across the quests and diaries
 		// this guide touches.
-		final QuestHelperSteps.Instruction instruction = speaking(tracker.getInstruction(), quest);
+		final QuestHelperSteps.Instruction instruction = tracker.getInstruction();
 		List<String> said =
 			instruction == null ? Collections.emptyList() : instruction.getDialogue();
 		if (instruction != null && !instruction.getDialogueRules().isEmpty())
@@ -197,16 +176,13 @@ public class DialogueHighlighter
 			// see would leave it off by one for the rest of the conversation.
 			diagnoseMenu(options, instruction, said);
 			final boolean marked = colourMatching(options, said);
-			if (marked || tracker.getInstruction() != null)
-			{
-				// Quest Helper's way through a conversation need not be the
-				// guide's: "(3,1)" to Romeo against its first option. One answer
-				// is marked, and the numbers are no use for the rest of it.
-				ledByWords |= marked;
-				shutFor = 0;
-				if (!marked) { colourForPerson(options); }
-				return;
-			}
+			// Quest Helper's way through a conversation need not be the
+			// guide's: "(3,1)" to Romeo against its first option. One answer
+			// is marked, and the numbers are no use for the rest of it.
+			ledByWords |= marked;
+			shutFor = 0;
+			if (!marked) { colourForPerson(options); }
+			return;
 		}
 
 		final Step step = tracker.getStep();
