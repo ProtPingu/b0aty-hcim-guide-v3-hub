@@ -54,6 +54,7 @@ public class SectionPanel extends JPanel
 	private boolean built;
 	private boolean holdsCurrent;
 	private Runnable onRoute;
+	private Runnable onReport;
 
 	private final SectionImages images;
 	private final BooleanSupplier showImages;
@@ -298,6 +299,7 @@ public class SectionPanel extends JPanel
 			final StepRow row =
 				new StepRow(step, progress, onToggle, onSelect, filter, fontSize.getAsInt());
 			row.setRouteAction(onRoute);
+			row.setReportAction(onReport);
 			rows.add(row);
 			stepsPanel.add(row);
 			matchedSteps++;
@@ -347,6 +349,11 @@ public class SectionPanel extends JPanel
 		final int size = fontSize.getAsInt();
 		titleLabel.setFont(Look.bold(size));
 		countLabel.setFont(Look.font(size - 2));
+	}
+
+	void setReportAction(Runnable action)
+	{
+		onReport = action;
 	}
 
 	void setRouteAction(Runnable action)
