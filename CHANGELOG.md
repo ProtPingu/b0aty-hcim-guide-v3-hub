@@ -1,3 +1,19 @@
+# 1.0.4, Plugin Hub version
+
+Fixes for Bank 13 and more answers in quests.
+
+- **"Bank 7 Bronze Bars [keep 3 for Tourist Trap] & 10 Ropes" (Bank 13) never ticked**, and only the ropes were
+  marked. The bars now say "Bank 7", or however many are left, and the step ticks once 3 bars and no ropes are
+  left in your bag.
+- **"Buy Desert Robes & wear them" (Bank 13) lost its marks too early.** The shirt, robe and boots counted as one
+  item, so with any one of them in your bag the shop stopped marking the other two. Each is now marked until you
+  have it, and the step ticks once all three are worn.
+- **Doses and charges read as something to say.** "Waterskin (4)" or "Duelling Rings (8)" showed as "chat 4" and
+  "chat 8". Fixed in 20 steps.
+- **More answers in quests.** 69 quest stages in 16 quests now mark what to say, such as in The Lost Tribe,
+  Wanted!, Shadow of the Storm, Ratcatchers and At First Light. Only answers that are clear from the wiki's
+  transcripts are marked. They have not been seen in the game yet.
+
 # 1.0.3, Plugin Hub version
 
 RuneLite has [rules for submissions][agents] that the last version did not meet. These changes are for that.

@@ -22557,13 +22557,22 @@
      },
      "items": [
       {
-       "name": "Desert Robes",
+       "name": "Desert shirt",
        "ids": [
-        1833,
-        1835,
+        1833
+       ]
+      },
+      {
+       "name": "Desert robe",
+       "ids": [
+        1835
+       ]
+      },
+      {
+       "name": "Desert boots",
+       "ids": [
         1837
-       ],
-       "collection": "Desert shirt, Desert robe, Desert boots"
+       ]
       }
      ],
      "sellers": [
@@ -23370,12 +23379,37 @@
       "deposit": "items",
       "items": [
        {
+        "name": "Bronze bar",
+        "ids": [
+         2349
+        ],
+        "keep": 3
+       },
+       {
         "name": "Rope",
         "ids": [
          954
         ]
        }
       ]
+     },
+     "itemGoal": {
+      "gone": [
+       {
+        "name": "Bronze bar",
+        "ids": [
+         2349
+        ],
+        "keep": 3
+       },
+       {
+        "name": "Rope",
+        "ids": [
+         954
+        ]
+       }
+      ],
+      "deposit": true
      },
      "destination": {
       "name": "Nearest bank",
@@ -24348,11 +24382,6 @@
         ]
        ]
       }
-     ],
-     "dialogue": [
-      [
-       4
-      ]
      ],
      "itemGoal": {
       "have": [
@@ -48579,11 +48608,6 @@
        ]
       }
      ],
-     "dialogue": [
-      [
-       4
-      ]
-     ],
      "doneWhen": {
       "owned": [
        {
@@ -56519,11 +56543,6 @@
         ]
        ]
       }
-     ],
-     "dialogue": [
-      [
-       3
-      ]
      ]
     },
     {
@@ -59578,11 +59597,6 @@
        "name": "decant into 4 dose potion",
        "ids": []
       }
-     ],
-     "dialogue": [
-      [
-       1
-      ]
      ],
      "collects": true,
      "destination": {
@@ -120639,11 +120653,6 @@
      ],
      "withdraw": true,
      "acquires": true,
-     "dialogue": [
-      [
-       4
-      ]
-     ],
      "bankPlan": {
       "open": [
        "Teleport runes"
@@ -141402,11 +141411,6 @@
        ]
       }
      ],
-     "dialogue": [
-      [
-       4
-      ]
-     ],
      "itemGoal": {
       "have": [
        {
@@ -141510,11 +141514,6 @@
       }
      ],
      "withdraw": true,
-     "dialogue": [
-      [
-       4
-      ]
-     ],
      "bankPlan": {
       "loadout": true,
       "open": [
@@ -164413,14 +164412,6 @@
       "confidence": "wiki-redirect",
       "scattered": false
      },
-     "dialogue": [
-      [
-       3
-      ],
-      [
-       4
-      ]
-     ],
      "inventoryAction": {
       "kind": "interact",
       "highlightIds": [
@@ -165728,11 +165719,6 @@
       }
      ],
      "acquires": true,
-     "dialogue": [
-      [
-       3
-      ]
-     ],
      "target": {
       "name": "Jiminua",
       "names": [
@@ -165759,11 +165745,6 @@
      "depth": 1,
      "kind": "step",
      "text": "Decant the potions into 3 (4)",
-     "dialogue": [
-      [
-       4
-      ]
-     ],
      "inventoryAction": {
       "kind": "interact",
       "highlightIds": [
@@ -171563,11 +171544,6 @@
      ],
      "withdraw": true,
      "inventorySlots": 26,
-     "dialogue": [
-      [
-       4
-      ]
-     ],
      "bankPlan": {
       "loadout": true,
       "open": [
@@ -187090,11 +187066,6 @@
       }
      ],
      "withdraw": true,
-     "dialogue": [
-      [
-       2
-      ]
-     ],
      "bankPlan": {
       "open": [
        "Teleport runes",
@@ -222600,14 +222571,6 @@
      ],
      "withdraw": true,
      "inventorySlots": 13,
-     "dialogue": [
-      [
-       3
-      ],
-      [
-       4
-      ]
-     ],
      "bankPlan": {
       "loadout": true,
       "open": [
@@ -227897,14 +227860,6 @@
      "depth": 1,
      "kind": "step",
      "text": "Make 3x Duelling Rings (8), 3x games necklace (8)",
-     "dialogue": [
-      [
-       8
-      ],
-      [
-       8
-      ]
-     ],
      "inventoryAction": {
       "kind": "interact",
       "highlightIds": [
@@ -233145,14 +233100,6 @@
      ],
      "withdraw": true,
      "acquires": true,
-     "dialogue": [
-      [
-       8
-      ],
-      [
-       8
-      ]
-     ],
      "bankPlan": {
       "open": [
        "Teleport runes"
@@ -236037,17 +235984,6 @@
      "depth": 1,
      "kind": "step",
      "text": "Boost if needed and make 10 Stamina Potions (4), 10 Super Restores (4), 10 Prayer Potions (4)",
-     "dialogue": [
-      [
-       4
-      ],
-      [
-       4
-      ],
-      [
-       4
-      ]
-     ],
      "inventoryAction": {
       "kind": "interact",
       "highlightIds": [
@@ -236572,11 +236508,6 @@
      ],
      "withdraw": true,
      "acquires": true,
-     "dialogue": [
-      [
-       4
-      ]
-     ],
      "bankPlan": {
       "loadout": true,
       "open": [
@@ -237153,14 +237084,6 @@
       }
      ],
      "withdraw": true,
-     "dialogue": [
-      [
-       4
-      ],
-      [
-       4
-      ]
-     ],
      "itemGoal": {
       "have": [
        {
@@ -244647,11 +244570,6 @@
       }
      ],
      "withdraw": true,
-     "dialogue": [
-      [
-       3
-      ]
-     ],
      "bankPlan": {
       "open": [
        "Combat gear",
@@ -246864,11 +246782,6 @@
      ],
      "withdraw": true,
      "inventorySlots": 22,
-     "dialogue": [
-      [
-       2
-      ]
-     ],
      "bankPlan": {
       "loadout": true,
       "open": [
@@ -258717,6 +258630,9 @@
      "text": "Talk to Commander Fullore east of the Kourend Castle.",
      "ids": [
       10922
+     ],
+     "dialogue": [
+      "I need some help with Lady Lovakengj."
      ]
     },
     "10": {
@@ -259407,6 +259323,9 @@
      "panel": 7,
      "ids": [
       10922
+     ],
+     "dialogue": [
+      "I need some help with Lady Lovakengj."
      ]
     },
     "22": {
@@ -259421,6 +259340,9 @@
      "panel": 7,
      "ids": [
       10922
+     ],
+     "dialogue": [
+      "I need some help with Lady Lovakengj."
      ]
     },
     "24": {
@@ -259435,6 +259357,9 @@
      "panel": 8,
      "ids": [
       10922
+     ],
+     "dialogue": [
+      "I need some help with Lady Lovakengj."
      ]
     },
     "26": {
@@ -261167,6 +261092,9 @@
      ],
      "ids": [
       10922
+     ],
+     "dialogue": [
+      "I need some help with Lady Lovakengj."
      ]
     },
     "110": {
@@ -296303,6 +296231,9 @@
      "panel": 67,
      "ids": [
       10922
+     ],
+     "dialogue": [
+      "I need some help with Lady Lovakengj."
      ]
     },
     "142": {
@@ -296966,6 +296897,9 @@
      "panel": 71,
      "ids": [
       10922
+     ],
+     "dialogue": [
+      "I need some help with Lady Lovakengj."
      ]
     },
     "150": {
@@ -296980,6 +296914,9 @@
      "panel": 71,
      "ids": [
       10922
+     ],
+     "dialogue": [
+      "I need some help with Lady Lovakengj."
      ]
     }
    }
@@ -301958,6 +301895,9 @@
        },
        "ids": [
         12932
+       ],
+       "dialogue": [
+        "I think I've got them both."
        ]
       }
      ],
@@ -302008,6 +301948,9 @@
        },
        "ids": [
         12932
+       ],
+       "dialogue": [
+        "I think I've got them both."
        ]
       },
       {
@@ -302162,6 +302105,9 @@
      "panel": 16,
      "ids": [
       12932
+     ],
+     "dialogue": [
+      "I think I've got them both."
      ]
     },
     "7": {
@@ -302212,6 +302158,9 @@
      ],
      "ids": [
       12932
+     ],
+     "dialogue": [
+      "I think I've got them both."
      ]
     },
     "8": {
@@ -302374,6 +302323,9 @@
        },
        "ids": [
         12932
+       ],
+       "dialogue": [
+        "I think I've got them both."
        ]
       }
      ],
@@ -302738,6 +302690,9 @@
        },
        "ids": [
         12932
+       ],
+       "dialogue": [
+        "I think I've got them both."
        ]
       }
      ],
@@ -302786,6 +302741,9 @@
      ],
      "ids": [
       13120
+     ],
+     "dialogue": [
+      "Are you free to talk about my quest?"
      ]
     }
    }
@@ -344607,6 +344565,9 @@
      "panel": 8,
      "ids": [
       688
+     ],
+     "dialogue": [
+      "Yes, I will go get those for you."
      ]
     },
     "10": {
@@ -344620,6 +344581,9 @@
      "text": "Talk to Eblis at the mirrors south east of the Bandit Camp.",
      "ids": [
       689
+     ],
+     "dialogue": [
+      "Yes, I will go get those for you."
      ]
     },
     "11": {
@@ -521684,6 +521648,9 @@
        },
        "ids": [
         3836
+       ],
+       "dialogue": [
+        "About the potion you wanted me to make..."
        ]
       },
       {
@@ -526322,6 +526289,9 @@
           }
          ]
         }
+       ],
+       "dialogue": [
+        "Suppose I may as well have a go."
        ]
       },
       {
@@ -577042,6 +577012,10 @@
      "panel": 1,
      "ids": [
       14957
+     ],
+     "dialogue": [
+      "I guess so...",
+      "I guess I'm ready..."
      ]
     },
     "6": {
@@ -577300,6 +577274,10 @@
      ],
      "ids": [
       14957
+     ],
+     "dialogue": [
+      "I guess so...",
+      "I guess I'm ready..."
      ]
     },
     "10": {
@@ -577512,6 +577490,10 @@
      ],
      "ids": [
       14957
+     ],
+     "dialogue": [
+      "I guess so...",
+      "I guess I'm ready..."
      ]
     },
     "12": {
@@ -577724,6 +577706,10 @@
      ],
      "ids": [
       14957
+     ],
+     "dialogue": [
+      "I guess so...",
+      "I guess I'm ready..."
      ]
     },
     "14": {
@@ -577936,6 +577922,10 @@
      ],
      "ids": [
       14957
+     ],
+     "dialogue": [
+      "I guess so...",
+      "I guess I'm ready..."
      ]
     },
     "16": {
@@ -595395,6 +595385,9 @@
        },
        "ids": [
         4274
+       ],
+       "dialogue": [
+        "I might be able to get him drunk."
        ]
       },
       {
@@ -595822,6 +595815,9 @@
        },
        "ids": [
         4274
+       ],
+       "dialogue": [
+        "I might be able to get him drunk."
        ]
       },
       {
@@ -596084,6 +596080,9 @@
        },
        "ids": [
         4274
+       ],
+       "dialogue": [
+        "I might be able to get him drunk."
        ]
       },
       {
@@ -596346,6 +596345,9 @@
        },
        "ids": [
         4274
+       ],
+       "dialogue": [
+        "I might be able to get him drunk."
        ]
       },
       {
@@ -596608,6 +596610,9 @@
        },
        "ids": [
         4274
+       ],
+       "dialogue": [
+        "I might be able to get him drunk."
        ]
       },
       {
@@ -596842,6 +596847,9 @@
        },
        "ids": [
         4274
+       ],
+       "dialogue": [
+        "I might be able to get him drunk."
        ]
       },
       {
@@ -597191,6 +597199,9 @@
        },
        "ids": [
         4274
+       ],
+       "dialogue": [
+        "I might be able to get him drunk."
        ]
       },
       {
@@ -597750,6 +597761,9 @@
      "panel": 5,
      "ids": [
       4589
+     ],
+     "dialogue": [
+      "Yes, let's get out of here!"
      ]
     },
     "25": {
@@ -598163,6 +598177,9 @@
      "panel": 12,
      "ids": [
       4589
+     ],
+     "dialogue": [
+      "Yes, let's get out of here!"
      ]
     },
     "40": {
@@ -598200,6 +598217,10 @@
      "panel": 13,
      "ids": [
       4588
+     ],
+     "dialogue": [
+      "Can you make me some rat poison?",
+      "I've finished the job."
      ]
     },
     "45": {
@@ -598237,6 +598258,10 @@
      "panel": 13,
      "ids": [
       4588
+     ],
+     "dialogue": [
+      "Can you make me some rat poison?",
+      "I've finished the job."
      ]
     },
     "50": {
@@ -598630,6 +598655,10 @@
      ],
      "ids": [
       4588
+     ],
+     "dialogue": [
+      "Can you make me some rat poison?",
+      "I've finished the job."
      ]
     },
     "57": {
@@ -598673,6 +598702,10 @@
      ],
      "ids": [
       4588
+     ],
+     "dialogue": [
+      "Can you make me some rat poison?",
+      "I've finished the job."
      ]
     },
     "60": {
@@ -598778,6 +598811,10 @@
      "panel": 19,
      "ids": [
       4588
+     ],
+     "dialogue": [
+      "Can you make me some rat poison?",
+      "I've finished the job."
      ]
     },
     "75": {
@@ -598800,6 +598837,10 @@
      ],
      "ids": [
       4588
+     ],
+     "dialogue": [
+      "Can you make me some rat poison?",
+      "I've finished the job."
      ]
     },
     "80": {
@@ -598953,6 +598994,10 @@
      ],
      "ids": [
       4588
+     ],
+     "dialogue": [
+      "Can you make me some rat poison?",
+      "I've finished the job."
      ]
     },
     "90": {
@@ -625604,6 +625649,9 @@
      "panel": 13,
      "ids": [
       7780
+     ],
+     "dialogue": [
+      "I'm ready now."
      ]
     }
    }
@@ -633848,6 +633896,9 @@
      "panel": 4,
      "ids": [
       11434
+     ],
+     "dialogue": [
+      "Anything useful in that package I gave you?"
      ]
     },
     "5": {
@@ -633891,6 +633942,9 @@
        },
        "ids": [
         11434
+       ],
+       "dialogue": [
+        "Anything useful in that package I gave you?"
        ]
       },
       {
@@ -644832,6 +644886,11 @@
        },
        "ids": [
         895
+       ],
+       "dialogue": [
+        "I managed to get into the group.",
+        "Did you see anything happen here last night?",
+        "I don't think Denath is being honest with his wizards."
        ]
       },
       {
@@ -645496,6 +645555,11 @@
        },
        "ids": [
         895
+       ],
+       "dialogue": [
+        "I managed to get into the group.",
+        "Did you see anything happen here last night?",
+        "I don't think Denath is being honest with his wizards."
        ]
       },
       {
@@ -647797,6 +647861,9 @@
        },
        "ids": [
         1399
+       ],
+       "dialogue": [
+        "I'm here about the Shield of Arrav."
        ]
       },
       {
@@ -648038,6 +648105,9 @@
        },
        "ids": [
         1399
+       ],
+       "dialogue": [
+        "I'm here about the Shield of Arrav."
        ]
       },
       {
@@ -714945,6 +715015,9 @@
        },
        "ids": [
         2583
+       ],
+       "dialogue": [
+        "What do I need to do with this energy?"
        ]
       }
      ],
@@ -715070,6 +715143,9 @@
        },
        "ids": [
         2583
+       ],
+       "dialogue": [
+        "What do I need to do with this energy?"
        ]
       }
      ],
@@ -715593,6 +715669,10 @@
        },
        "ids": [
         11433
+       ],
+       "dialogue": [
+        "Are the others through the portal?",
+        "Sedridor! Something's gone wrong!"
        ]
       }
      ],
@@ -716178,6 +716258,10 @@
        },
        "ids": [
         11433
+       ],
+       "dialogue": [
+        "Are the others through the portal?",
+        "Sedridor! Something's gone wrong!"
        ]
       }
      ],
@@ -783781,6 +783865,9 @@
        },
        "ids": [
         13766
+       ],
+       "dialogue": [
+        "About that passphrase..."
        ]
       }
      ],
@@ -783904,6 +783991,9 @@
        },
        "ids": [
         13766
+       ],
+       "dialogue": [
+        "About that passphrase..."
        ]
       }
      ],
@@ -784552,11 +784642,17 @@
        },
        "ids": [
         13766
+       ],
+       "dialogue": [
+        "About that passphrase..."
        ]
       }
      ],
      "ids": [
       13714
+     ],
+     "dialogue": [
+      "About that passphrase..."
      ]
     },
     "48": {
@@ -789402,6 +789498,12 @@
        },
        "ids": [
         815
+       ],
+       "dialogue": [
+        "What happened in the cellar?",
+        "I found out about the symbol...",
+        "I spoke to the generals in the goblin village...",
+        "Did you know Sigmund is a member of HAM?"
        ]
       },
       {
@@ -790577,6 +790679,12 @@
        },
        "ids": [
         815
+       ],
+       "dialogue": [
+        "What happened in the cellar?",
+        "I found out about the symbol...",
+        "I spoke to the generals in the goblin village...",
+        "Did you know Sigmund is a member of HAM?"
        ]
       },
       {
@@ -790711,6 +790819,12 @@
          },
          "ids": [
           815
+         ],
+         "dialogue": [
+          "What happened in the cellar?",
+          "I found out about the symbol...",
+          "I spoke to the generals in the goblin village...",
+          "Did you know Sigmund is a member of HAM?"
          ]
         },
         {
@@ -851174,6 +851288,9 @@
        },
        "ids": [
         4687
+       ],
+       "dialogue": [
+        "Ask about the Wanted! Quest"
        ]
       },
       {
@@ -851243,6 +851360,9 @@
      "panel": 2,
      "ids": [
       4687
+     ],
+     "dialogue": [
+      "Ask about the Wanted! Quest"
      ]
     },
     "5": {
@@ -851324,6 +851444,9 @@
      "panel": 4,
      "ids": [
       4687
+     ],
+     "dialogue": [
+      "Ask about the Wanted! Quest"
      ]
     },
     "7": {
@@ -851512,6 +851635,9 @@
      ],
      "ids": [
       4687
+     ],
+     "dialogue": [
+      "Ask about the Wanted! Quest"
      ]
     },
     "8": {
@@ -854157,6 +854283,10 @@
        },
        "ids": [
         4397
+       ],
+       "dialogue": [
+        "I am now ready for the shamans.",
+        "I have found another crystal!"
        ]
       },
       {
@@ -854711,6 +854841,9 @@
        },
        "ids": [
         4364
+       ],
+       "dialogue": [
+        "I have your gold."
        ]
       },
       {
@@ -854960,6 +855093,9 @@
        },
        "ids": [
         4366
+       ],
+       "dialogue": [
+        "I seek another task."
        ]
       },
       {
@@ -856389,6 +856525,10 @@
        },
        "ids": [
         4397
+       ],
+       "dialogue": [
+        "I am now ready for the shamans.",
+        "I have found another crystal!"
        ]
       },
       {
@@ -856629,6 +856769,10 @@
        },
        "ids": [
         4397
+       ],
+       "dialogue": [
+        "I am now ready for the shamans.",
+        "I have found another crystal!"
        ]
       },
       {
@@ -856883,6 +857027,10 @@
        },
        "ids": [
         4397
+       ],
+       "dialogue": [
+        "I am now ready for the shamans.",
+        "I have found another crystal!"
        ]
       },
       {
@@ -857177,6 +857325,10 @@
        },
        "ids": [
         4397
+       ],
+       "dialogue": [
+        "I am now ready for the shamans.",
+        "I have found another crystal!"
        ]
       },
       {
@@ -934798,6 +934950,6 @@
   "7c396bee61": "ea173ac709",
   "366fc46af3": "024da5ddc7"
  },
- "contentHash": "f51e400e8a01e5bc",
- "generatedAt": "2026-12-25T21:17:27+00:00"
+ "contentHash": "c172a428bdd10516",
+ "generatedAt": "2026-12-25T21:30:48+00:00"
 }
