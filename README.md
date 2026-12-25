@@ -7,7 +7,7 @@ in the style of Quest Helper.
 This is Dev Pingu's version of [Previn's B0aty HCIM Guide v3][original].
 **[Patch notes](CHANGELOG.md)**
 
-> **This is the version made to fit RuneLite's Plugin Hub rules.** Four things are taken out for
+> **This is the version made to fit RuneLite's Plugin Hub rules.** Some things are taken out for
 > that, see [what is different](#what-is-different-from-the-full-version). It has not been sent in to
 > the Plugin Hub yet. The **[full version 1.0](https://github.com/ProtPingu/b0aty-hcim-guide-v3)** has every option and stays available.
 
@@ -37,7 +37,14 @@ Jagex's. Four parts of the full version are on it, or close enough that I expect
 
 [rl]: https://github.com/runelite/runelite/wiki/Rejected-or-Rolled-Back-Features
 
-Everything else is the same: the same guide, lines, highlights, bank lists and ticking.
+Since 1.0.3 this version also does not say which prayer to use in a fight, and no longer marks the two tiles to
+stand on in the Kruk fight. RuneLite's [rules for submissions][agents] do not allow either. **On a hardcore, look
+a fight up before you start it**: Quest Helper has the prayers for the quest fights, and the [wiki guide][guide]
+has B0aty's own tips.
+
+[agents]: https://github.com/runelite/example-plugin/blob/master/AGENTS.md
+
+Everything else is the same: the same steps, lines, highlights, bank lists and ticking.
 
 **Want those options? Use the [full version 1.0](https://github.com/ProtPingu/b0aty-hcim-guide-v3).** What blocks them is RuneLite's rules for
 the Plugin Hub, not Jagex's. None of the four is on the list of banned features in
@@ -144,8 +151,9 @@ character and press **Play Now**. RuneLite explains this [on its wiki][jagex].
 
 [jagex]: https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts
 
-**Use one version at a time.** This one, the full version and Previn's original keep their settings and
-progress in the same place. So your progress carries over when you switch, but turn the others off.
+**Use one version at a time.** Since 1.0.3 this version keeps its own settings and progress, apart from the full
+version and Previn's original. Coming from one of those, or from 1.0.2 and older? Your progress does not carry
+over: pick your bank at the top of the sidebar, and turn the other one off.
 
 **Plugins to turn on**
 
@@ -179,6 +187,7 @@ Handy settings:
 | Highlight agility courses | Marks the obstacles on agility steps |
 | Quickest route | Names the teleport or fairy ring code to use when it beats walking (needs Shortest Path) |
 | Colour Shortest Path's line too | Draws its route in your highlight colour |
+| Show bank setup images | Off until you turn it on. Loads the guide's screenshot of each bank setup from GitHub, which then sees your IP address |
 | Auto-tick tips | Ticks lines that only tell you something |
 | Say what to do with ringed items | Shows the Use, Drop, Sell and Wear labels |
 

@@ -1,3 +1,29 @@
+# 1.0.3, Plugin Hub version
+
+RuneLite has [rules for submissions][agents] that the last version did not meet. These changes are for that.
+
+**Your progress and settings start fresh in this version.** Pick your bank at the top of the sidebar to carry on.
+
+[agents]: https://github.com/runelite/example-plugin/blob/master/AGENTS.md
+
+- **Osman's answer, and 19 more like it.** "Talk to Osman" (Bank 12) marked Osman but none of his options.
+  It now marks "No. I think I know everything I need to.", in Prince Ali Rescue as well. 19 other "talk to"
+  steps had the same gap, such as Bob, Captain Cain, Zahur, Safta Doc and Brother Tranquility. The answers
+  come from the wiki's transcripts and have not all been seen in the game yet. My testing missed these,
+  because the people on the test copy do not have the real game's conversations.
+- **Prayer tips in fights.** 45 instructions no longer say what to pray. "Pray Melee on Kamil and eat/restore
+  accordingly" is now "Kill Kamil and eat/restore accordingly". The steps themselves are all still here, and so
+  is everything about altars, prayer potions and prayer levels.
+- **The two marked tiles to stand on in the Kruk fight** (Monkey Madness II) are gone.
+- **Setup pictures are off until you turn them on.** "Show bank setup images" loads them from GitHub, which then
+  sees your IP address, so RuneLite shows a warning first. The chat reminder to look at the picture only comes
+  while they are on. Turning the setting on or off now works at once.
+- **Its own settings.** This version shared its settings, progress and on/off switch with the full version and
+  Previn's original. It now has its own.
+
+**On a hardcore, look a fight up before you start it.** Quest Helper has the prayers for the quest fights, and
+the [wiki guide](https://oldschool.runescape.wiki/w/Guide:B0aty_HCIM_Guide_V3) has B0aty's own tips.
+
 # 1.0.2, Plugin Hub version
 
 Nothing changes in the game: every feature is still here. The source code is about a third smaller, so that

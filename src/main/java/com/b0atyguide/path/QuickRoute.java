@@ -237,7 +237,7 @@ public final class QuickRoute
 
 	private String id()
 	{
-		return "b0atyguide-" + asked;
+		return "pingus-b0aty-hcim-guide-v3-" + asked;
 	}
 
 	private static String text(Object value)

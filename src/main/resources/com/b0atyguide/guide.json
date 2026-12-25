@@ -2506,6 +2506,9 @@
       "pointSource": "wiki",
       "scattered": true
      },
+     "answers": [
+      "I'd like to trade with you."
+     ],
      "itemGoal": {
       "have": [
        {
@@ -3263,6 +3266,9 @@
        ],
        "count": 5
       }
+     ],
+     "answers": [
+      "Yes, what are you selling?"
      ],
      "itemGoal": {
       "have": [
@@ -4145,7 +4151,10 @@
        ]
       }
      ],
-     "acquires": true
+     "acquires": true,
+     "answers": [
+      "Have you anything to sell?"
+     ]
     },
     {
      "id": "64c83f7e13",
@@ -16223,6 +16232,9 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "Thank you, I'll be on my way"
+     ],
      "doneWhen": {
       "talk": [
        "Luthas"
@@ -21649,6 +21661,10 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "No. I think I know everything I need to.",
+      "I'll get going."
+     ],
      "doneWhen": {
       "talk": [
        "Osman"
@@ -27908,6 +27924,9 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "Let's skip the training, I'm an expert already."
+     ],
      "doneWhen": {
       "talk": [
        "Captain Cain"
@@ -60363,6 +60382,9 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "I have some information which might be of use in your displays."
+     ],
      "inventoryAction": {
       "kind": "interact",
       "highlightIds": [
@@ -90263,7 +90285,7 @@
      "ordinal": 5,
      "depth": 1,
      "kind": "step",
-     "text": "Plant Hespori asap with Garden Pie. When this is fully grown the next day come in, pray magic (You may not have protect magic prayer unlocked yet by the time its grown. If so wait until you get the prayer level), and start the fight with your bronze/iron/steel knives and kill all 4 flowers for a hard CA. You will not be ready to actually kill the hespori so just get the CA and quick-escape on the cave exit. Hespori is VERY dangerous at this stage so be careful.",
+     "text": "Plant Hespori asap with Garden Pie. When this is fully grown the next day come in and start the fight with your bronze/iron/steel knives and kill all 4 flowers for a hard CA. You will not be ready to actually kill the hespori so just get the CA and quick-escape on the cave exit. Hespori is VERY dangerous at this stage so be careful.",
      "target": {
       "name": "Hespori patch",
       "names": [
@@ -91227,6 +91249,9 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "Could you tan something for me?"
+     ],
      "doneWhen": {
       "have": [
        {
@@ -108013,7 +108038,11 @@
        "count": 4
       }
      ],
-     "acquires": true
+     "acquires": true,
+     "answers": [
+      "What ales are you serving?",
+      "One Asgarnian Ale, please."
+     ]
     },
     {
      "id": "37ae9cfc04",
@@ -120343,6 +120372,9 @@
        "diary": true
       }
      ],
+     "answers": [
+      "Please clean all my herbs."
+     ],
      "questContext": "spiritsoftheelid"
     },
     {
@@ -123346,6 +123378,10 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "I'll be back soon.",
+      "Okay, I'll be back soon."
+     ],
      "doneWhen": {
       "talk": [
        "Strange Old Man"
@@ -123409,7 +123445,7 @@
      "ordinal": 11,
      "depth": 1,
      "kind": "step",
-     "text": "Kill Ahrim with protect from magic, bring jangerberries to restore 1 prayer point if you get drained and 1-tick/lazy flick.",
+     "text": "Kill Ahrim, bring jangerberries to restore 1 prayer point if you get drained.",
      "target": {
       "name": "Ahrim",
       "names": [
@@ -125719,6 +125755,9 @@
        "tag": "Falador Easy Diary",
        "diary": true
       }
+     ],
+     "answers": [
+      "If you're a security guard, let's talk about security."
      ],
      "approach": {
       "ids": [
@@ -147146,6 +147185,10 @@
        "tag": "Kourend Easy Diary",
        "diary": true
       }
+     ],
+     "answers": [
+      "Can you take me somewhere?",
+      "I'd like to travel to Land's End, please."
      ]
     },
     {
@@ -148652,6 +148695,9 @@
       "confidence": "manual",
       "scattered": false
      },
+     "answers": [
+      "I have some information which might be of use in your displays."
+     ],
      "inventoryAction": {
       "kind": "interact",
       "highlightIds": [
@@ -149362,6 +149408,11 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "Gauntlets",
+      "Can you change my gauntlets for me?",
+      "Great thanks!"
+     ],
      "doneWhen": {
       "have": [
        {
@@ -166108,6 +166159,12 @@
        "tag": "Karamja Medium Diary",
        "diary": true
       }
+     ],
+     "answers": [
+      "What do you do here?",
+      "Yes, I'd like to get a machete.",
+      "Red Topaz machete.",
+      "Order the Red Topaz machete."
      ]
     }
    ]
@@ -168046,7 +168103,7 @@
      "ordinal": 13,
      "depth": 1,
      "kind": "step",
-     "text": "Collect 3x Goutweed with Protect from Missiles for 0 damage",
+     "text": "Collect 3x Goutweed",
      "items": [
       {
        "name": "Goutweed with Protect",
@@ -171223,7 +171280,7 @@
      "ordinal": 4,
      "depth": 1,
      "kind": "step",
-     "text": "Use Protect from Missiles on the Giant Roc",
+     "text": "Kill the Giant Roc",
      "target": {
       "name": "Giant Roc",
       "names": [
@@ -174357,7 +174414,7 @@
      "ordinal": 5,
      "depth": 1,
      "kind": "step",
-     "text": "YOU WILL GET STALLED AND THE TERRORDOGS WILL hit a couple times so have Pray Melee on. (Safespot the terrordogs, the rest doesn't hit much)",
+     "text": "YOU WILL GET STALLED AND THE TERRORDOGS WILL hit a couple times. (Safespot the terrordogs, the rest doesn't hit much)",
      "advice": true,
      "tip": "both"
     },
@@ -183222,7 +183279,7 @@
      "ordinal": 14,
      "depth": 1,
      "kind": "step",
-     "text": "You can take significant damage here so keep the correct prayers on and heal accordingly and you won't have a problem. Probably want about 10 Karambwans. Quest helper for the diary will tell you what to pray in advance.",
+     "text": "You can take significant damage here so heal accordingly. Probably want about 10 Karambwans. Look at Quest helper for the diary before you go in.",
      "advice": true,
      "tip": "above"
     },
@@ -184988,7 +185045,7 @@
      "ordinal": 18,
      "depth": 1,
      "kind": "step",
-     "text": "Enter the Abyss [Eat a jangerberry for 1 prayer point to 1 tick flick melee prayer]",
+     "text": "Enter the Abyss [Eat a jangerberry for 1 prayer point]",
      "target": {
       "name": "Abyss",
       "names": [
@@ -185020,7 +185077,7 @@
      },
      "tags": [
       {
-       "tag": "Eat a jangerberry for 1 prayer point to 1 tick flick melee prayer"
+       "tag": "Eat a jangerberry for 1 prayer point"
       }
      ],
      "questHelper": "entertheabyss",
@@ -188954,7 +189011,7 @@
      "ordinal": 24,
      "depth": 1,
      "kind": "step",
-     "text": "IMPORTANT WARNING: Before Nezikchened spawns use Pray Melee. Keep pray melee on during the last fight with him!!! (Use Ibans to kill)",
+     "text": "IMPORTANT WARNING: Be ready before Nezikchened spawns, and for the last fight with him!!! (Use Ibans to kill)",
      "target": {
       "name": "Nezikchened",
       "names": [
@@ -202331,7 +202388,7 @@
      "ordinal": 6,
      "depth": 1,
      "kind": "step",
-     "text": "Wear: Monk Robes, Holy Symbol, Damaged Book, for prayer bonus. Camp prayer Melee entire quest. Take 4x Karambwans & 6x Prayer Potions",
+     "text": "Wear: Monk Robes, Holy Symbol, Damaged Book, for prayer bonus. Take 4x Karambwans & 6x Prayer Potions",
      "inventoryAction": {
       "kind": "interact",
       "highlightIds": [
@@ -208139,7 +208196,7 @@
      "ordinal": 9,
      "depth": 1,
      "kind": "step",
-     "text": "Kill Dessous (Alternate between Pray Melee & Range and you take 0 damage) [Desert Treasure]",
+     "text": "Kill Dessous [Desert Treasure]",
      "target": {
       "name": "Dessous",
       "names": [
@@ -210818,7 +210875,7 @@
      "ordinal": 3,
      "depth": 1,
      "kind": "step",
-     "text": "Pray Melee on Kamil and eat/restore accordingly. No real tricks & only hard fight",
+     "text": "Kill Kamil and eat/restore accordingly. No real tricks & only hard fight",
      "target": {
       "name": "Kamil",
       "names": [
@@ -224235,6 +224292,9 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "Can you make some armour for me?"
+     ],
      "inventoryAction": {
       "kind": "interact",
       "highlightIds": [
@@ -227980,6 +228040,9 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "Do you sell souvenirs?"
+     ],
      "doneWhen": {
       "have": [
        {
@@ -228136,6 +228199,9 @@
       "pointSource": "wiki",
       "scattered": false
      },
+     "answers": [
+      "Have you got any symbols of your god?"
+     ],
      "doneWhen": {
       "have": [
        {
@@ -244317,7 +244383,7 @@
      "ordinal": 4,
      "depth": 1,
      "kind": "step",
-     "text": "Complete While Guthix Sleeps (If you’re worried about Praying the Assassins at the start of the Quest wrong, camp prayer melee (or click prayer melee when the 0 hitsplat from range appears). During the Elemental Boss Fight focus your prayers before gear as he attacks faster and hits harder towards the end of the fight. The Tormented Demons are easy",
+     "text": "Complete While Guthix Sleeps (The Tormented Demons are easy",
      "questHelper": "whileguthixsleeps",
      "questStep": true,
      "questCompletes": true,
@@ -245582,6 +245648,9 @@
       "pointSource": "wiki",
       "scattered": true
      },
+     "answers": [
+      "Yes, please."
+     ],
      "doneWhen": {
       "at": [
        [
@@ -258097,7 +258166,7 @@
      "ordinal": 0,
      "depth": 1,
      "kind": "step",
-     "text": "To be updated as I haven’t done Doom yet on HCIM. Probably waves 1-7 then claim and repeat. Angler to 121 and flick rapid heal. Possibly very low supply boss.",
+     "text": "To be updated as I haven’t done Doom yet on HCIM. Probably waves 1-7 then claim and repeat. Angler to 121. Possibly very low supply boss.",
      "tip": "above"
     }
    ]
@@ -324937,7 +325006,7 @@
         4365,
         2
        ],
-       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks, and use protection prayers against the monsters.",
+       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks.",
        "panel": 4,
        "linePoints": [
         [
@@ -325473,7 +325542,7 @@
         4365,
         2
        ],
-       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks, and use protection prayers against the monsters.",
+       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks.",
        "panel": 4,
        "linePoints": [
         [
@@ -325925,7 +325994,7 @@
         4323,
         0
        ],
-       "text": "Kill the Giant Scarab near the chasm. It can extinguish your light source and poison you, so be careful. Pray melee if you are meleeing it, range if you are attacking it from a distance.",
+       "text": "Kill the Giant Scarab near the chasm. It can extinguish your light source and poison you, so be careful.",
        "panel": 13,
        "when": {
         "zone": [
@@ -325959,7 +326028,7 @@
         4365,
         2
        ],
-       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks, and use protection prayers against the monsters.",
+       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks.",
        "panel": 12,
        "linePoints": [
         [
@@ -326376,7 +326445,7 @@
         4323,
         0
        ],
-       "text": "Kill the Giant Scarab near the chasm. It can extinguish your light source and poison you, so be careful. Pray melee if you are meleeing it, range if you are attacking it from a distance.",
+       "text": "Kill the Giant Scarab near the chasm. It can extinguish your light source and poison you, so be careful.",
        "panel": 13,
        "when": {
         "zone": [
@@ -326410,7 +326479,7 @@
         4365,
         2
        ],
-       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks, and use protection prayers against the monsters.",
+       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks.",
        "panel": 12,
        "linePoints": [
         [
@@ -326827,7 +326896,7 @@
         4323,
         0
        ],
-       "text": "Kill the Giant Scarab near the chasm. It can extinguish your light source and poison you, so be careful. Pray melee if you are meleeing it, range if you are attacking it from a distance.",
+       "text": "Kill the Giant Scarab near the chasm. It can extinguish your light source and poison you, so be careful.",
        "panel": 13,
        "when": {
         "zone": [
@@ -326861,7 +326930,7 @@
         4365,
         2
        ],
-       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks, and use protection prayers against the monsters.",
+       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks.",
        "panel": 12,
        "linePoints": [
         [
@@ -327336,7 +327405,7 @@
         4365,
         2
        ],
-       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks, and use protection prayers against the monsters.",
+       "text": "Be careful of traps, and follow the path to the south west ladder. Disarm traps where the path breaks.",
        "panel": 12,
        "linePoints": [
         [
@@ -344903,7 +344972,7 @@
           3757,
           0
          ],
-         "text": "Continue along the path until you find Kamil. Kill him with fire spells. Get into melee distance and protect from melee.",
+         "text": "Continue along the path until you find Kamil. Kill him with fire spells. Get into melee distance.",
          "panel": 36,
          "when": {
           "zone": [
@@ -391749,7 +391818,7 @@
       2925,
       0
      ],
-     "text": "Before you begin, ensure that you have enough prayer points to use Protect from Melee for around five seconds (you will need this later in the temple). Talk to Lazim in the quarry south of the Bandit Camp.",
+     "text": "Talk to Lazim in the quarry south of the Bandit Camp.",
      "items": [
       {
        "name": "Any pickaxe",
@@ -394065,7 +394134,7 @@
         9297,
         1
        ],
-       "text": "Put on Protect from Melee, then talk to the Boneguard.",
+       "text": "Talk to the Boneguard.",
        "panel": 36,
        "when": {
         "zone": [
@@ -477246,7 +477315,7 @@
         9196,
         0
        ],
-       "text": "Kill the possessed priest. Pray protect from magic against the priest.",
+       "text": "Kill the possessed priest.",
        "panel": 27,
        "when": {
         "all": [
@@ -477576,7 +477645,7 @@
         9196,
         0
        ],
-       "text": "Kill the possessed priest. Pray protect from magic against the priest.",
+       "text": "Kill the possessed priest.",
        "panel": 27,
        "when": {
         "all": [
@@ -477769,7 +477838,7 @@
         9196,
         0
        ],
-       "text": "Kill the possessed priest. Pray protect from magic against the priest.",
+       "text": "Kill the possessed priest.",
        "panel": 27,
        "when": {
         "all": [
@@ -477962,7 +478031,7 @@
         9196,
         0
        ],
-       "text": "Kill the possessed priest. Pray protect from magic against the priest.",
+       "text": "Kill the possessed priest.",
        "panel": 27,
        "when": {
         "all": [
@@ -478155,7 +478224,7 @@
         9196,
         0
        ],
-       "text": "Kill the possessed priest. Pray protect from magic against the priest.",
+       "text": "Kill the possessed priest.",
        "panel": 27,
        "when": {
         "all": [
@@ -478348,7 +478417,7 @@
         9196,
         0
        ],
-       "text": "Kill the possessed priest. Pray protect from magic against the priest.",
+       "text": "Kill the possessed priest.",
        "panel": 27,
        "when": {
         "all": [
@@ -491513,7 +491582,7 @@
         4598,
         1
        ],
-       "text": "Activate Protect from Magic and jump across the pillars. Go down the stairs.",
+       "text": "Jump across the pillars. Go down the stairs.",
        "when": {
         "zone": [
          [
@@ -492459,7 +492528,7 @@
         4598,
         1
        ],
-       "text": "Activate Protect from Magic and jump across the pillars. Go down the stairs.",
+       "text": "Jump across the pillars. Go down the stairs.",
        "when": {
         "zone": [
          [
@@ -493405,7 +493474,7 @@
         4598,
         1
        ],
-       "text": "Activate Protect from Magic and jump across the pillars. Go down the stairs.",
+       "text": "Jump across the pillars. Go down the stairs.",
        "when": {
         "zone": [
          [
@@ -510977,7 +511046,7 @@
       2917,
       0
      ],
-     "text": "Put Protect from Melee on, and use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
+     "text": "Use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
      "items": [
       {
        "name": "Yommi totem",
@@ -511189,7 +511258,7 @@
       2917,
       0
      ],
-     "text": "Put Protect from Melee on, and use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
+     "text": "Use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
      "items": [
       {
        "name": "Yommi totem",
@@ -511401,7 +511470,7 @@
       2917,
       0
      ],
-     "text": "Put Protect from Melee on, and use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
+     "text": "Use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
      "items": [
       {
        "name": "Yommi totem",
@@ -511613,7 +511682,7 @@
       2917,
       0
      ],
-     "text": "Put Protect from Melee on, and use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
+     "text": "Use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
      "items": [
       {
        "name": "Yommi totem",
@@ -511825,7 +511894,7 @@
       2917,
       0
      ],
-     "text": "Put Protect from Melee on, and use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
+     "text": "Use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
      "items": [
       {
        "name": "Yommi totem",
@@ -530059,7 +530128,7 @@
         3105,
         0
        ],
-       "text": "Fight the Minotaur. Protect from Melee to avoid most damage. When it shouts Moo! switch to Protect from Magic for one attack.",
+       "text": "Fight the Minotaur.",
        "panel": 13,
        "when": {
         "zone": [
@@ -530148,7 +530217,7 @@
         3105,
         0
        ],
-       "text": "Fight the Minotaur. Protect from Melee to avoid most damage. When it shouts Moo! switch to Protect from Magic for one attack.",
+       "text": "Fight the Minotaur.",
        "panel": 13,
        "when": {
         "zone": [
@@ -532877,7 +532946,7 @@
           2750,
           0
          ],
-         "text": "Head west and enter the valley going north WITH PROTECT FROM RANGED ON. Be wary of poison and taking damage.",
+         "text": "Head west and enter the valley going north. Be wary of poison and taking damage.",
          "panel": 27,
          "when": {
           "zone": [
@@ -534609,7 +534678,7 @@
         2750,
         0
        ],
-       "text": "Head west and enter the valley going north WITH PROTECT FROM RANGED ON. Be wary of poison and taking damage.",
+       "text": "Head west and enter the valley going north. Be wary of poison and taking damage.",
        "panel": 11,
        "when": {
         "zone": [
@@ -535823,7 +535892,7 @@
        "kind": "npc",
        "constant": null,
        "point": null,
-       "text": "Kill the Jungle Demon. Use Protect from Magic and keep your distance to kill it safely.",
+       "text": "Kill the Jungle Demon. Keep your distance.",
        "panel": 57,
        "when": {
         "zone": [
@@ -537837,7 +537906,7 @@
         9264,
         1
        ],
-       "text": "Climb up the rope to the north west and use Protect from Melee.",
+       "text": "Climb up the rope to the north west.",
        "whenIn": [
         {
          "kind": "object",
@@ -537870,18 +537939,6 @@
           1
          ],
          "text": "Kill Kruk. He can be flinched on a corner in the room by keeping him on a north east tile to you.",
-         "tiles": [
-          [
-           2528,
-           9220,
-           1
-          ],
-          [
-           2529,
-           9221,
-           1
-          ]
-         ],
          "when": {
           "zone": [
            [
@@ -537927,7 +537984,7 @@
           9266,
           1
          ],
-         "text": "Traverse the next section of the dungeon. PROTECT FROM MISSILE if you fall.",
+         "text": "Traverse the next section of the dungeon.",
          "questRoute": true,
          "when": {
           "zone": [
@@ -538013,7 +538070,7 @@
           9189,
           1
          ],
-         "text": "Climb up the rope to the south east and use Protect from Ranged.",
+         "text": "Climb up the rope to the south east.",
          "when": {
           "zone": [
            [
@@ -538039,7 +538096,7 @@
           9264,
           1
          ],
-         "text": "Climb up the rope to the north west and use Protect from Melee.",
+         "text": "Climb up the rope to the north west.",
          "when": {
           "zone": [
            [
@@ -538467,7 +538524,7 @@
         3031,
         0
        ],
-       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him and pray Protect from Melee.",
+       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him.",
        "items": [
         {
          "name": "Coins",
@@ -538551,7 +538608,7 @@
         10060,
         2
        ],
-       "text": "Talk to Kob with Protect from Melee on, ready to fight.",
+       "text": "Talk to Kob, ready to fight.",
        "panel": 19,
        "dialogue": [
         "I know about your deal with the monkeys.",
@@ -538610,7 +538667,7 @@
         3031,
         0
        ],
-       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him and pray Protect from Melee.",
+       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him.",
        "items": [
         {
          "name": "Coins",
@@ -538694,7 +538751,7 @@
         10060,
         2
        ],
-       "text": "Talk to Kob with Protect from Melee on, ready to fight.",
+       "text": "Talk to Kob, ready to fight.",
        "panel": 19,
        "dialogue": [
         "I know about your deal with the monkeys.",
@@ -538753,7 +538810,7 @@
         3031,
         0
        ],
-       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him and pray Protect from Melee.",
+       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him.",
        "items": [
         {
          "name": "Coins",
@@ -538837,7 +538894,7 @@
         10060,
         2
        ],
-       "text": "Talk to Kob with Protect from Melee on, ready to fight.",
+       "text": "Talk to Kob, ready to fight.",
        "panel": 19,
        "dialogue": [
         "I know about your deal with the monkeys.",
@@ -538896,7 +538953,7 @@
         3031,
         0
        ],
-       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him and pray Protect from Melee.",
+       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him.",
        "items": [
         {
          "name": "Coins",
@@ -538980,7 +539037,7 @@
         10060,
         2
        ],
-       "text": "Talk to Kob with Protect from Melee on, ready to fight.",
+       "text": "Talk to Kob, ready to fight.",
        "panel": 19,
        "dialogue": [
         "I know about your deal with the monkeys.",
@@ -539039,7 +539096,7 @@
         3031,
         0
        ],
-       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him and pray Protect from Melee.",
+       "text": "Talk to Keef in Gu'Tanoth. Be prepared to fight him.",
        "items": [
         {
          "name": "Coins",
@@ -539123,7 +539180,7 @@
         10060,
         2
        ],
-       "text": "Talk to Kob with Protect from Melee on, ready to fight.",
+       "text": "Talk to Kob, ready to fight.",
        "panel": 19,
        "dialogue": [
         "I know about your deal with the monkeys.",
@@ -542142,7 +542199,7 @@
         5677,
         0
        ],
-       "text": "Defeat Glough. He has 3 phases, changing rooms each time. You can safe spot the first 2 phases. Protect from Melee if you're next to him, or Protect from Magic if not in the third phase.",
+       "text": "Defeat Glough. He has 3 phases, changing rooms each time. You can safe spot the first 2 phases.",
        "spread": true,
        "panel": 42,
        "when": {
@@ -565230,7 +565287,7 @@
        "kind": "npc",
        "constant": "MYARM_GIANT_ROC",
        "point": null,
-       "text": "Kill the Giant Roc. Use protect from missiles, and keep your distance. You can dodge the boulders it throws.",
+       "text": "Kill the Giant Roc. Keep your distance. You can dodge the boulders it throws.",
        "panel": 22,
        "when": {
         "here": {
@@ -595197,6 +595254,10 @@
      "panel": 1,
      "ids": [
       4286
+     ],
+     "dialogue": [
+      "No. I think I know everything I need to.",
+      "I'll get going."
      ]
     },
     "20": {
@@ -646234,7 +646295,7 @@
       9753,
       0
      ],
-     "text": "Talk to Antos in the eastern part of the cave, ready to fight three Strange creatures. Protect from Melee works to avoid all damage.",
+     "text": "Talk to Antos in the eastern part of the cave, ready to fight three Strange creatures.",
      "panel": 14,
      "conditional": true,
      "branches": 3,
@@ -646272,7 +646333,7 @@
         9753,
         0
        ],
-       "text": "Kill the strange creatures. Protect from Melee works to avoid most damage.",
+       "text": "Kill the strange creatures.",
        "spread": true,
        "when": {
         "var": {
@@ -646300,7 +646361,7 @@
       9753,
       0
      ],
-     "text": "Talk to Antos in the eastern part of the cave, ready to fight three Strange creatures. Protect from Melee works to avoid all damage.",
+     "text": "Talk to Antos in the eastern part of the cave, ready to fight three Strange creatures.",
      "panel": 14,
      "conditional": true,
      "branches": 1,
@@ -695884,7 +695945,7 @@
         6179,
         0
        ],
-       "text": "Defeat Arianwyn. Protect from Ranged. Move when he shoots orange arrows.",
+       "text": "Defeat Arianwyn. Move when he shoots orange arrows.",
        "panel": 104,
        "when": {
         "zone": [
@@ -698507,7 +698568,7 @@
         6094,
         0
        ],
-       "text": "Defeat Essyllt. Protect from melee. He can drain your stats, so drink super restores when needed.",
+       "text": "Defeat Essyllt. He can drain your stats, so drink super restores when needed.",
        "panel": 125,
        "when": {
         "zone": [
@@ -698629,7 +698690,7 @@
         6094,
         0
        ],
-       "text": "Defeat Essyllt. Protect from melee. He can drain your stats, so drink super restores when needed.",
+       "text": "Defeat Essyllt. He can drain your stats, so drink super restores when needed.",
        "panel": 125,
        "when": {
         "zone": [
@@ -699026,7 +699087,7 @@
       3217,
       0
      ],
-     "text": "Defeat the Fragment of Seren with magic. Protect from Ranged, and keep your distance.",
+     "text": "Defeat the Fragment of Seren with magic. Keep your distance.",
      "conditional": true,
      "branches": 4,
      "whenIn": [
@@ -699034,7 +699095,7 @@
        "kind": "npc",
        "constant": "DARK_SEREN",
        "point": null,
-       "text": "Defeat the Fragment of Seren with magic. Protect from Ranged, and keep your distance.",
+       "text": "Defeat the Fragment of Seren with magic. Keep your distance.",
        "when": {
         "zone": [
          [
@@ -742219,7 +742280,7 @@
         9355,
         2
        ],
-       "text": "Defeat Ennius. Protect from Melee. Stand on the circles to avoid damage when they appear. Avoid the lines of yellow star icons on the floor when they appear. When they reach 0 health, they'll gain some back and do more damage.",
+       "text": "Defeat Ennius. Stand on the circles to avoid damage when they appear. Avoid the lines of yellow star icons on the floor when they appear. When they reach 0 health, they'll gain some back and do more damage.",
        "panel": 70,
        "when": {
         "zone": [
@@ -742263,7 +742324,7 @@
         9355,
         2
        ],
-       "text": "Defeat Ennius. Protect from Melee. Stand on the circles to avoid damage when they appear. Avoid the lines of yellow star icons on the floor when they appear. When they reach 0 health, they'll gain some back and do more damage.",
+       "text": "Defeat Ennius. Stand on the circles to avoid damage when they appear. Avoid the lines of yellow star icons on the floor when they appear. When they reach 0 health, they'll gain some back and do more damage.",
        "panel": 70,
        "when": {
         "zone": [
@@ -742307,7 +742368,7 @@
         9355,
         2
        ],
-       "text": "Defeat Ennius. Protect from Melee. Stand on the circles to avoid damage when they appear. Avoid the lines of yellow star icons on the floor when they appear. When they reach 0 health, they'll gain some back and do more damage.",
+       "text": "Defeat Ennius. Stand on the circles to avoid damage when they appear. Avoid the lines of yellow star icons on the floor when they appear. When they reach 0 health, they'll gain some back and do more damage.",
        "panel": 70,
        "when": {
         "zone": [
@@ -742351,7 +742412,7 @@
         9355,
         2
        ],
-       "text": "Defeat Ennius. Protect from Melee. Stand on the circles to avoid damage when they appear. Avoid the lines of yellow star icons on the floor when they appear. When they reach 0 health, they'll gain some back and do more damage.",
+       "text": "Defeat Ennius. Stand on the circles to avoid damage when they appear. Avoid the lines of yellow star icons on the floor when they appear. When they reach 0 health, they'll gain some back and do more damage.",
        "panel": 70,
        "when": {
         "zone": [
@@ -783625,7 +783686,7 @@
         3225,
         2
        ],
-       "text": "Defeat the waves of enemies. Use Protect from Melee. You can heal yourself and the prince using bandages from the chests in the area.",
+       "text": "Defeat the waves of enemies. You can heal yourself and the prince using bandages from the chests in the area.",
        "spread": true,
        "panel": 18,
        "when": {
@@ -783748,7 +783809,7 @@
         3225,
         2
        ],
-       "text": "Defeat the waves of enemies. Use Protect from Melee. You can heal yourself and the prince using bandages from the chests in the area.",
+       "text": "Defeat the waves of enemies. You can heal yourself and the prince using bandages from the chests in the area.",
        "spread": true,
        "panel": 18,
        "when": {
@@ -784432,7 +784493,7 @@
         3225,
         2
        ],
-       "text": "Defeat the prince. Use protect from melee. See sidebar for more details.",
+       "text": "Defeat the prince. See sidebar for more details.",
        "when": {
         "zone": [
          [
@@ -788242,7 +788303,7 @@
         3294,
         0
        ],
-       "text": "Kill the Bull (level 30). Protect from Melee blocks his basic attacks (max hit 3). Dodge his ground slam ('snorts') and charge ('growls') by walking through him. Special attacks can hit over 15.",
+       "text": "Kill the Bull (level 30). Dodge his ground slam ('snorts') and charge ('growls') by walking through him. Special attacks can hit over 15.",
        "when": {
         "here": {
          "kind": "npc",
@@ -824158,7 +824219,7 @@
         3690,
         0
        ],
-       "text": "Follow the path around Trollheim until you reach the Stronghold's entrance. Be wary of thrower trolls on the path, you'll want to use Protect from Ranged.",
+       "text": "Follow the path around Trollheim until you reach the Stronghold's entrance. Be wary of thrower trolls on the path.",
        "panel": 9,
        "when": {
         "zone": [
@@ -825004,7 +825065,7 @@
         3690,
         0
        ],
-       "text": "Follow the path around Trollheim until you reach the Stronghold's entrance. Be wary of thrower trolls on the path, you'll want to use Protect from Ranged.",
+       "text": "Follow the path around Trollheim until you reach the Stronghold's entrance. Be wary of thrower trolls on the path.",
        "panel": 9,
        "when": {
         "zone": [
@@ -825850,7 +825911,7 @@
         3690,
         0
        ],
-       "text": "Follow the path around Trollheim until you reach the Stronghold's entrance. Be wary of thrower trolls on the path, you'll want to use Protect from Ranged.",
+       "text": "Follow the path around Trollheim until you reach the Stronghold's entrance. Be wary of thrower trolls on the path.",
        "panel": 9,
        "when": {
         "zone": [
@@ -826696,7 +826757,7 @@
         3690,
         0
        ],
-       "text": "Follow the path around Trollheim until you reach the Stronghold's entrance. Be wary of thrower trolls on the path, you'll want to use Protect from Ranged.",
+       "text": "Follow the path around Trollheim until you reach the Stronghold's entrance. Be wary of thrower trolls on the path.",
        "panel": 9,
        "when": {
         "zone": [
@@ -845042,7 +845103,7 @@
         9913,
         0
        ],
-       "text": "Kill Kalrag the spider. Protect From Melee can keep you safe in this fight.",
+       "text": "Kill Kalrag the spider.",
        "items": [
         {
          "name": "Doll of Iban",
@@ -864300,7 +864361,7 @@
         3449,
         1
        ],
-       "text": "Kill the assassins. Use Protect from Ranged. If one says 'Now!' they will fire a hard-hitting ranged attack if not prayed against. Straight after, the other will say 'Nothing personal, adventurer', they will teleport to you and dragon dagger spec you. Protect from Melee straight after the strong ranged attack hits to be safe.",
+       "text": "Kill the assassins. If one says 'Now!' they will fire a hard-hitting ranged attack. Straight after, the other will say 'Nothing personal, adventurer', they will teleport to you and dragon dagger spec you.",
        "spread": true,
        "panel": 3,
        "when": {
@@ -927878,7 +927939,7 @@
       3740,
       0
      ],
-     "text": "Enter the cave and pray melee. Make sure you are full stamina and prayer before entering.",
+     "text": "Enter the cave. Make sure you are full stamina and prayer before entering.",
      "items": [
       {
        "name": "Rune thrownaxe",
@@ -934737,6 +934798,6 @@
   "7c396bee61": "ea173ac709",
   "366fc46af3": "024da5ddc7"
  },
- "contentHash": "08609b6a2477d851",
- "generatedAt": "2026-12-25T20:13:42+00:00"
+ "contentHash": "f51e400e8a01e5bc",
+ "generatedAt": "2026-12-25T21:17:27+00:00"
 }

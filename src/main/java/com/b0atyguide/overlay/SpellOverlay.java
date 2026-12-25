@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.data.Spell;
 import com.b0atyguide.data.Step;
 import java.awt.Dimension;
@@ -26,7 +26,7 @@ public class SpellOverlay extends Overlay
 	private SceneTracker tracker;
 
 	@Inject
-	private B0atyGuideConfig config;
+	private PingusHcimGuideConfig config;
 
 	@Inject
 	public SpellOverlay()

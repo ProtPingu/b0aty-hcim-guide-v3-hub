@@ -2,7 +2,7 @@
 // Copyright (c) 2020, Zoinkwiz and Twinkle (cyclic-widget solver)
 package com.b0atyguide.overlay;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.bank.WithdrawTracker;
 import com.b0atyguide.data.InventoryAction;
 import com.b0atyguide.data.QuestHelperSteps;
@@ -35,12 +35,12 @@ public class InterfaceOverlay extends Overlay
 	private static final int MAX_DEPTH = 6;
 
 	private final Client client;
-	private final B0atyGuideConfig config;
+	private final PingusHcimGuideConfig config;
 	private final SceneTracker tracker;
 	private final WithdrawTracker withdrawTracker;
 
 	@Inject
-	InterfaceOverlay(Client client, B0atyGuideConfig config, SceneTracker tracker,
+	InterfaceOverlay(Client client, PingusHcimGuideConfig config, SceneTracker tracker,
 		WithdrawTracker withdrawTracker)
 	{
 		this.client = client;

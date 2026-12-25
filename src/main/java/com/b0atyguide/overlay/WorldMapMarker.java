@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.data.Destination;
 import com.b0atyguide.data.QuestHelperSteps;
 import java.util.Collections;
@@ -28,7 +28,7 @@ public class WorldMapMarker
 	private WorldMapPointManager manager;
 
 	@Inject
-	private B0atyGuideConfig config;
+	private PingusHcimGuideConfig config;
 
 	private static final int RING = 2;
 

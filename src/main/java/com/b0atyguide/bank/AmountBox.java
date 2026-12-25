@@ -1,6 +1,6 @@
 package com.b0atyguide.bank;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import java.util.Arrays;
 import java.util.Locale;
 import javax.inject.Inject;
@@ -25,7 +25,7 @@ public final class AmountBox
 	private static final int FROM_BOTTOM = 14;
 
 	private final Client client;
-	private final B0atyGuideConfig config;
+	private final PingusHcimGuideConfig config;
 	private final BankHelper bankHelper;
 	private Widget line;
 	private int itemId = -1;
@@ -33,7 +33,7 @@ public final class AmountBox
 	private int clickedOn;
 
 	@Inject
-	AmountBox(Client client, B0atyGuideConfig config, BankHelper bankHelper)
+	AmountBox(Client client, PingusHcimGuideConfig config, BankHelper bankHelper)
 	{
 		this.client = client;
 		this.config = config;

@@ -220,6 +220,23 @@ public class SectionPanel extends JPanel
 		setExpanded(!expanded);
 	}
 
+	/** Show or hide the setup picture once its setting changes. */
+	void refreshImage()
+	{
+		if (!built)
+		{
+			return;
+		}
+		if (imageLabel != null)
+		{
+			stepsPanel.remove(imageLabel);
+			imageLabel = null;
+		}
+		buildImage();
+		revalidate();
+		repaint();
+	}
+
 	private void buildImage()
 	{
 		if (images == null || showImages == null || !showImages.getAsBoolean())
@@ -234,7 +251,7 @@ public class SectionPanel extends JPanel
 
 		imageLabel = new JLabel();
 		imageLabel.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
-		stepsPanel.add(imageLabel);
+		stepsPanel.add(imageLabel, 0);
 
 		final String url = urls.get(0);
 		images.get(url, image ->

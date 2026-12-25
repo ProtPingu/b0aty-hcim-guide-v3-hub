@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.data.ItemRef;
 import com.b0atyguide.data.Step;
 import com.b0atyguide.data.Target;
@@ -59,7 +59,7 @@ public class ShopOverlay extends Overlay
 	};
 
 	private final Client client;
-	private final B0atyGuideConfig config;
+	private final PingusHcimGuideConfig config;
 	private final SceneTracker tracker;
 	private final WithdrawTracker withdrawTracker;
 	private final BuyProgress buyProgress;
@@ -67,7 +67,7 @@ public class ShopOverlay extends Overlay
 	private Step bought;
 
 	@Inject
-	ShopOverlay(Client client, B0atyGuideConfig config, SceneTracker tracker,
+	ShopOverlay(Client client, PingusHcimGuideConfig config, SceneTracker tracker,
 		WithdrawTracker withdrawTracker, BuyProgress buyProgress)
 	{
 		this.client = client;

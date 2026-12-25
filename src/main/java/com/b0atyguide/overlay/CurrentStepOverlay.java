@@ -3,7 +3,7 @@ package com.b0atyguide.overlay;
 
 import java.util.Map;
 import com.b0atyguide.progress.HeldItems;
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.StepBoxSize;
 import com.b0atyguide.bank.BankAdvice;
 import com.b0atyguide.bank.BankHelper;
@@ -70,7 +70,7 @@ public class CurrentStepOverlay extends OverlayPanel
 	private static final int LEAST_DRAGGED = 120;
 
 	private final SceneTracker tracker;
-	private final B0atyGuideConfig config;
+	private final PingusHcimGuideConfig config;
 	private final Client client;
 	private final WithdrawTracker withdrawTracker;
 	private final com.b0atyguide.progress.BuyProgress buyProgress;
@@ -174,7 +174,7 @@ public class CurrentStepOverlay extends OverlayPanel
 	}
 
 	@Inject
-	CurrentStepOverlay(SceneTracker tracker, B0atyGuideConfig config, Client client,
+	CurrentStepOverlay(SceneTracker tracker, PingusHcimGuideConfig config, Client client,
 		WithdrawTracker withdrawTracker, BankHelper bankHelper, SetupProgress setupProgress,
 		ApproachTracker approachTracker, PathTracker pathTracker, QuickRoute quickRoute, SlayerTask slayerTask,
 		com.b0atyguide.progress.BuyProgress buyProgress)

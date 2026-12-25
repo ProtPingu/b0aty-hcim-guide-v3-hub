@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.path.PathTracker;
 import com.b0atyguide.path.RouteWatch;
 import java.awt.BasicStroke;
@@ -39,7 +39,7 @@ public class PathOverlay extends Overlay
 	private SceneTracker tracker;
 
 	@Inject
-	private B0atyGuideConfig config;
+	private PingusHcimGuideConfig config;
 
 	@Inject
 	private RouteWatch routeWatch;

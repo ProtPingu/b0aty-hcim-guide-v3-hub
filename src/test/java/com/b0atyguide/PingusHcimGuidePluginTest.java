@@ -34,12 +34,12 @@ import net.runelite.client.externalplugins.ExternalPluginManager;
  * needs a live game -- highlighting, auto-ticking, the map marker -- is verified
  * here rather than mocked, because a mocked client proves nothing about them.
  */
-public class B0atyGuidePluginTest
+public class PingusHcimGuidePluginTest
 {
 	@SuppressWarnings("unchecked")
 	public static void main(String[] args) throws Exception
 	{
-		ExternalPluginManager.loadBuiltin(B0atyGuidePlugin.class);
+		ExternalPluginManager.loadBuiltin(PingusHcimGuidePlugin.class);
 		RuneLite.main(args);
 	}
 }

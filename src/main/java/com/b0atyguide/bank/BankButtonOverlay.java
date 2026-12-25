@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.data.SetupPart;
 import com.b0atyguide.overlay.Ring;
 import java.awt.Dimension;
@@ -32,11 +32,11 @@ public class BankButtonOverlay extends Overlay
 	};
 
 	private final Client client;
-	private final B0atyGuideConfig config;
+	private final PingusHcimGuideConfig config;
 	private final BankHelper helper;
 
 	@Inject
-	BankButtonOverlay(Client client, B0atyGuideConfig config, BankHelper helper)
+	BankButtonOverlay(Client client, PingusHcimGuideConfig config, BankHelper helper)
 	{
 		this.client = client;
 		this.config = config;

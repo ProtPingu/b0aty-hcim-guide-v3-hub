@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.bank;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.data.Section;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -16,12 +16,12 @@ import net.runelite.client.chat.QueuedMessage;
 public class SetupReminder
 {
 	private final ChatMessageManager chat;
-	private final B0atyGuideConfig config;
+	private final PingusHcimGuideConfig config;
 
 	private String toldAbout;
 
 	@Inject
-	SetupReminder(ChatMessageManager chat, B0atyGuideConfig config)
+	SetupReminder(ChatMessageManager chat, PingusHcimGuideConfig config)
 	{
 		this.chat = chat;
 		this.config = config;
@@ -40,7 +40,7 @@ public class SetupReminder
 		}
 		toldAbout = section.getId();
 
-		if (!config.remindAboutSetup() || section.getImageUrls().isEmpty())
+		if (!config.loadSetupImages() || !config.remindAboutSetup() || section.getImageUrls().isEmpty())
 		{
 			return;
 		}

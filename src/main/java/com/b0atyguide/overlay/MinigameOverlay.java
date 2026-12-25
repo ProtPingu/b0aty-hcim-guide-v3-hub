@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.data.QuestHelperSteps;
 import com.b0atyguide.data.Step;
 import java.awt.Dimension;
@@ -34,12 +34,12 @@ public class MinigameOverlay extends Overlay
 
 	private final Client client;
 	private final SceneTracker tracker;
-	private final B0atyGuideConfig config;
+	private final PingusHcimGuideConfig config;
 
 	private String missed;
 
 	@Inject
-	MinigameOverlay(Client client, SceneTracker tracker, B0atyGuideConfig config)
+	MinigameOverlay(Client client, SceneTracker tracker, PingusHcimGuideConfig config)
 	{
 		this.client = client;
 		this.tracker = tracker;

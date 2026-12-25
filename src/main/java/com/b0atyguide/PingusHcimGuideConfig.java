@@ -10,10 +10,10 @@ import net.runelite.client.config.ConfigSection;
 import net.runelite.client.config.Range;
 
 /** Everything the plugin draws or ticks can be turned off here. */
-@ConfigGroup(B0atyGuideConfig.GROUP)
-public interface B0atyGuideConfig extends Config
+@ConfigGroup(PingusHcimGuideConfig.GROUP)
+public interface PingusHcimGuideConfig extends Config
 {
-	String GROUP = "b0atyguide";
+	String GROUP = "pingus-b0aty-hcim-guide-v3";
 
 	/** The default before it became Quest Helper's cyan; see replaceOldHighlightColour. */
 	Color OLD_HIGHLIGHT_COLOR = new Color(0, 200, 83, 180);
@@ -348,7 +348,8 @@ public interface B0atyGuideConfig extends Config
 		keyName = "remindAboutSetup",
 		name = "Remind me to check the setup image",
 		description =
-			"Once per bank, a chat line pointing at that bank's setup screenshot. The "
+			"Once per bank, a chat line pointing at that bank's setup screenshot. Only "
+				+ "with \"Show bank setup images\" on. The "
 				+ "withdraw list only says what to take out; the screenshot also shows what "
 				+ "you should already be wearing, which the guide's wording does not.",
 		section = bankSection,
@@ -477,17 +478,19 @@ public interface B0atyGuideConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "showSectionImages",
+		keyName = "loadSetupImages",
 		name = "Show bank setup images",
 		description =
 			"Load the guide's bank setup screenshots from GitHub. "
-				+ "Turning this off means the plugin makes no image requests.",
+				+ "While this is off the plugin makes no image requests.",
+		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by "
+			+ "RuneLite developers",
 		section = panelSection,
 		position = 2
 	)
-	default boolean showSectionImages()
+	default boolean loadSetupImages()
 	{
-		return true;
+		return false;
 	}
 
 	@ConfigItem(

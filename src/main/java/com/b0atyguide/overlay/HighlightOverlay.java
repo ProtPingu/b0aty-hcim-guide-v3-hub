@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.data.Step;
 import com.b0atyguide.data.QuestHelperSteps;
 import com.b0atyguide.data.Target;
@@ -71,7 +71,7 @@ public class HighlightOverlay extends Overlay
 	private QuickRoute quickRoute;
 
 	@Inject
-	private B0atyGuideConfig config;
+	private PingusHcimGuideConfig config;
 
 	@Inject
 	private ModelOutlineRenderer outlineRenderer;

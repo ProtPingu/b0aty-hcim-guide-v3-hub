@@ -152,7 +152,7 @@ import net.runelite.client.util.ImageUtil;
 		+ "This version by Dev Pingu, original plugin by Previn",
 	tags = {"ironman", "hcim", "guide", "quest", "skilling", "route", "b0aty", "checklist"}
 )
-public class B0atyGuidePlugin extends Plugin
+public class PingusHcimGuidePlugin extends Plugin
 {
 	private static final String PROGRESS_KEY = "progress";
 	private static final String BUYING_KEY = "bought";
@@ -177,7 +177,7 @@ public class B0atyGuidePlugin extends Plugin
 	private ConfigManager configManager;
 
 	@Inject
-	private B0atyGuideConfig config;
+	private PingusHcimGuideConfig config;
 
 	@Inject
 	private Gson gson;
@@ -325,22 +325,22 @@ public class B0atyGuidePlugin extends Plugin
 	private boolean questCheckPending;
 
 	@Provides
-	B0atyGuideConfig provideConfig(ConfigManager configManager)
+	PingusHcimGuideConfig provideConfig(ConfigManager configManager)
 	{
-		return configManager.getConfig(B0atyGuideConfig.class);
+		return configManager.getConfig(PingusHcimGuideConfig.class);
 	}
 
 	private void replaceOldHighlightColour()
 	{
-		if (configManager.getConfiguration(B0atyGuideConfig.GROUP, HIGHLIGHT_MIGRATED_KEY) != null)
+		if (configManager.getConfiguration(PingusHcimGuideConfig.GROUP, HIGHLIGHT_MIGRATED_KEY) != null)
 		{
 			return;
 		}
-		if (B0atyGuideConfig.OLD_HIGHLIGHT_COLOR.equals(config.highlightColor()))
+		if (PingusHcimGuideConfig.OLD_HIGHLIGHT_COLOR.equals(config.highlightColor()))
 		{
-			configManager.setConfiguration(B0atyGuideConfig.GROUP, "highlightColor", Color.CYAN);
+			configManager.setConfiguration(PingusHcimGuideConfig.GROUP, "highlightColor", Color.CYAN);
 		}
-		configManager.setConfiguration(B0atyGuideConfig.GROUP, HIGHLIGHT_MIGRATED_KEY, true);
+		configManager.setConfiguration(PingusHcimGuideConfig.GROUP, HIGHLIGHT_MIGRATED_KEY, true);
 	}
 
 	@Override
@@ -361,13 +361,13 @@ public class B0atyGuidePlugin extends Plugin
 		panel.setShortestPathAction(this::routeWithShortestPath);
 		panel.init(guide, progress, this::onStepToggled, this::onStepSelected,
 			this::onSectionToggled, config::fontSize, config::collapseCompleted,
-			sectionImages, config::showSectionImages,
+			sectionImages, config::loadSetupImages,
 			config::showFeatures, this::onFeaturesDismissed);
 
 		// One 56x56 asset, resized per use: the sidebar wants a small square, the world map wants something
 		// larger.
 		final BufferedImage icon = ImageUtil.resizeImage(
-			ImageUtil.loadImageResource(B0atyGuidePlugin.class, GuideIcon.RESOURCE),
+			ImageUtil.loadImageResource(PingusHcimGuidePlugin.class, GuideIcon.RESOURCE),
 			GuideIcon.SIDEBAR, GuideIcon.SIDEBAR);
 		navButton = NavigationButton.builder()
 			.tooltip("Pingu's B0aty HCIM Guide v3")
@@ -451,32 +451,32 @@ public class B0atyGuidePlugin extends Plugin
 		final Map<String, String> memory = readQuestMemory(progressProfile);
 		clientThread.invokeLater(() -> observations.load(memory));
 		final Set<String> setUp = progressProfile == null ? Collections.emptySet()
-			: parseIds(configManager.getConfiguration(B0atyGuideConfig.GROUP, progressProfile, SETUP_KEY));
+			: parseIds(configManager.getConfiguration(PingusHcimGuideConfig.GROUP, progressProfile, SETUP_KEY));
 		clientThread.invokeLater(() -> setupProgress.load(setUp));
 		final String bought = progressProfile == null ? null
-			: configManager.getConfiguration(B0atyGuideConfig.GROUP, progressProfile, BUYING_KEY);
+			: configManager.getConfiguration(PingusHcimGuideConfig.GROUP, progressProfile, BUYING_KEY);
 		clientThread.invokeLater(() -> buyProgress.load(bought));
 		if (!progressReady)
 		{
 			progress = new Progress(Collections.emptySet(), Collections.emptySet());
 			return;
 		}
-		String stored = configManager.getConfiguration(B0atyGuideConfig.GROUP, progressProfile, PROGRESS_KEY);
-		String manual = configManager.getConfiguration(B0atyGuideConfig.GROUP, progressProfile, MANUAL_KEY);
+		String stored = configManager.getConfiguration(PingusHcimGuideConfig.GROUP, progressProfile, PROGRESS_KEY);
+		String manual = configManager.getConfiguration(PingusHcimGuideConfig.GROUP, progressProfile, MANUAL_KEY);
 		// A legacy save has no account identity.
-		String claimed = configManager.getConfiguration(B0atyGuideConfig.GROUP, "legacyProgressAccount");
+		String claimed = configManager.getConfiguration(PingusHcimGuideConfig.GROUP, "legacyProgressAccount");
 		if (shouldImportLegacy(stored, manual, claimed))
 		{
 			stored = config.progress();
 			manual = config.manualProgress();
-			configManager.setConfiguration(B0atyGuideConfig.GROUP, progressProfile, PROGRESS_KEY,
+			configManager.setConfiguration(PingusHcimGuideConfig.GROUP, progressProfile, PROGRESS_KEY,
 				stored == null ? "" : stored);
-			configManager.setConfiguration(B0atyGuideConfig.GROUP, progressProfile, MANUAL_KEY,
+			configManager.setConfiguration(PingusHcimGuideConfig.GROUP, progressProfile, MANUAL_KEY,
 				manual == null ? "" : manual);
 		}
 		if (claimed == null)
 		{
-			configManager.setConfiguration(B0atyGuideConfig.GROUP, "legacyProgressAccount", progressProfile);
+			configManager.setConfiguration(PingusHcimGuideConfig.GROUP, "legacyProgressAccount", progressProfile);
 		}
 		progress = new Progress(parseIds(stored), parseIds(manual));
 
@@ -512,7 +512,7 @@ public class B0atyGuidePlugin extends Plugin
 		{
 			return Collections.emptyMap();
 		}
-		final String stored = configManager.getConfiguration(B0atyGuideConfig.GROUP, account, QUEST_MEMORY_KEY);
+		final String stored = configManager.getConfiguration(PingusHcimGuideConfig.GROUP, account, QUEST_MEMORY_KEY);
 		if (stored == null || stored.isEmpty())
 		{
 			return Collections.emptyMap();
@@ -538,7 +538,7 @@ public class B0atyGuidePlugin extends Plugin
 		{
 			return;
 		}
-		configManager.setConfiguration(B0atyGuideConfig.GROUP, account, QUEST_MEMORY_KEY,
+		configManager.setConfiguration(PingusHcimGuideConfig.GROUP, account, QUEST_MEMORY_KEY,
 			gson.toJson(observations.snapshot()));
 	}
 
@@ -551,9 +551,9 @@ public class B0atyGuidePlugin extends Plugin
 			return;
 		}
 		configManager.setConfiguration(
-			B0atyGuideConfig.GROUP, progressProfile, PROGRESS_KEY, String.join(",", progress.completedIds()));
+			PingusHcimGuideConfig.GROUP, progressProfile, PROGRESS_KEY, String.join(",", progress.completedIds()));
 		configManager.setConfiguration(
-			B0atyGuideConfig.GROUP, progressProfile, MANUAL_KEY, String.join(",", progress.manualIds()));
+			PingusHcimGuideConfig.GROUP, progressProfile, MANUAL_KEY, String.join(",", progress.manualIds()));
 	}
 
 	private synchronized void onSectionToggled(Section section, boolean complete)
@@ -577,7 +577,7 @@ public class B0atyGuidePlugin extends Plugin
 	private void onFeaturesDismissed(boolean show)
 	{
 		configManager.setConfiguration(
-			B0atyGuideConfig.GROUP, "showFeatures", Boolean.toString(show));
+			PingusHcimGuideConfig.GROUP, "showFeatures", Boolean.toString(show));
 	}
 
 	private void routeWithShortestPath()
@@ -1461,7 +1461,7 @@ public class B0atyGuidePlugin extends Plugin
 			shopOverlay.isOpen(), atBank());
 		if (buyProgress.isDirty() && progressProfile != null && progressProfile.equals(configManager.getRSProfileKey()))
 		{
-			configManager.setConfiguration(B0atyGuideConfig.GROUP, progressProfile, BUYING_KEY, buyProgress.save());
+			configManager.setConfiguration(PingusHcimGuideConfig.GROUP, progressProfile, BUYING_KEY, buyProgress.save());
 		}
 	}
 
@@ -1663,7 +1663,7 @@ public class B0atyGuidePlugin extends Plugin
 		final String account = progressProfile;
 		if (remembered != null && account != null && account.equals(configManager.getRSProfileKey()))
 		{
-			configManager.setConfiguration(B0atyGuideConfig.GROUP, account, SETUP_KEY,
+			configManager.setConfiguration(PingusHcimGuideConfig.GROUP, account, SETUP_KEY,
 				String.join(",", remembered));
 		}
 		if (part == null && config.autoTickSetup() && step == progress.firstIncompleteStep(guide))
@@ -1952,7 +1952,7 @@ public class B0atyGuidePlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (!B0atyGuideConfig.GROUP.equals(event.getGroup()))
+		if (!PingusHcimGuideConfig.GROUP.equals(event.getGroup()))
 		{
 			return;
 		}
@@ -1995,6 +1995,10 @@ public class B0atyGuidePlugin extends Plugin
 		}
 		if (panel != null)
 		{
+			if ("loadSetupImages".equals(event.getKey()))
+			{
+				panel.refreshImages();
+			}
 			panel.refresh(currentStep);
 		}
 	}

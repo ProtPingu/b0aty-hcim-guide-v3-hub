@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Previn. BSD 2-Clause, see LICENSE.
 package com.b0atyguide.overlay;
 
-import com.b0atyguide.B0atyGuideConfig;
+import com.b0atyguide.PingusHcimGuideConfig;
 import com.b0atyguide.data.Guide;
 import com.b0atyguide.data.QuestHelperSteps;
 import com.b0atyguide.data.SetupPart;
@@ -32,7 +32,7 @@ public class DialogueHighlighter
 	private static final int TICKS_UNTIL_OVER = 5;
 
 	private final Client client;
-	private final B0atyGuideConfig config;
+	private final PingusHcimGuideConfig config;
 	private final SceneTracker tracker;
 
 	private int answered;
@@ -49,7 +49,7 @@ public class DialogueHighlighter
 	private int lastHead = -1;
 
 	@Inject
-	DialogueHighlighter(Client client, B0atyGuideConfig config, SceneTracker tracker)
+	DialogueHighlighter(Client client, PingusHcimGuideConfig config, SceneTracker tracker)
 	{
 		this.client = client;
 		this.config = config;

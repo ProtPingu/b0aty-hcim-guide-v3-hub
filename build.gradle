@@ -46,7 +46,7 @@ repositories {
 def runeLiteVersion = 'latest.release'
 // Named as the plugin template names it: the hub's instructions tell authors to
 // keep this in step with the renamed test class, and both tasks below use it.
-def pluginMainClass = 'com.b0atyguide.B0atyGuidePluginTest'
+def pluginMainClass = 'com.b0atyguide.PingusHcimGuidePluginTest'
 
 dependencies {
 	compileOnly group: 'net.runelite', name: 'client', version: runeLiteVersion
@@ -60,7 +60,7 @@ dependencies {
 }
 
 group = 'com.b0atyguide'
-version = '1.0.2'
+version = '1.0.3'
 
 // RuneLite targets Java 11 bytecode. --release rather than source/target so a
 // newer local JDK cannot link against APIs the client will not have at runtime.

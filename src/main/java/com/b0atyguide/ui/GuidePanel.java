@@ -667,6 +667,12 @@ public class GuidePanel extends PluginPanel
 		});
 	}
 
+	/** The setup pictures were turned on or off. */
+	public void refreshImages()
+	{
+		SwingUtilities.invokeLater(() -> sectionPanels.forEach(SectionPanel::refreshImage));
+	}
+
 	/** Rebind rows to the new profile rather than refreshing the old tick set. */
 	public void setProgress(Progress loaded)
 	{
