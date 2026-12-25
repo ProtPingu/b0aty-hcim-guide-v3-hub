@@ -1,3 +1,22 @@
+# 1.0.5, Plugin Hub version
+
+Banks 14 to 20 were played again in the test copy, buying, wearing and banking one thing at a time. The long quests
+in them were not played. This is what that turned up.
+
+- **The line to the charter ship crew.** "Buy 100 Soda ash + 100 Buckets of sand" (Bank 16) led to Port Sarim
+  instead of the crew at Port Khazard. It now leads to the nearest dock, also in Banks 22, 25, 56, 69 and 76.
+- **"Buy Full Inventory of Balls of wool" (Bank 17) lost its mark after the first one.** The shop now says how
+  many still fit, until your bag is full. The same goes for the wool in Bank 11, the sardines (Bank 29) and the
+  Garden Pies (Bank 73).
+- **Drinks and food you buy by talking.** The bartender in the Dragon Inn (Bank 14) had none of his options
+  marked. He does now, and so do the ones in Banks 33, 90, 110, 148 and 152. The answers come from the wiki.
+- **Plague robes to drop (Bank 18)** were not marked while you still wore them. They now say "Off" in your
+  worn equipment, then "Drop" in your bag.
+- **The 139 planks (Bank 18)** had no line. It now leads to where they lie, north of the Barbarian Outpost
+  agility course.
+- **"Cut the orange and lemon into slices" (Bank 20)** marked all of them, but the Fruit Blast after it needs
+  one of each whole. The mark now goes once one is cut.
+
 # 1.0.4, Plugin Hub version
 
 Fixes for Bank 13 and more answers in quests.
