@@ -1,3 +1,14 @@
+# 1.0.6, Plugin Hub version
+
+XP you pick before the quest counts as complete.
+
+- **The reward for The Tourist Trap (Bank 13).** Irena asks which skill to train before the quest counts as
+  complete, but nothing was marked and "Use Rewards on Agility" only came up afterwards. Agility is now marked both
+  times she asks, the note shows while you are still on the quest, and it ticks itself once the quest is complete.
+- **The same for Shadow of the Storm (Bank 88).** Ranged is now marked, and so is "More", the menu it is behind.
+- **Daero's training after Monkey Madness (Bank 150)** now has strength and stamina marked. The answers in all three
+  come from the wiki.
+
 # 1.0.5, Plugin Hub version
 
 Banks 14 to 20 were played again in the test copy, buying, wearing and banking one thing at a time. The long quests
