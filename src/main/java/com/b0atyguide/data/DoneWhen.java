@@ -155,6 +155,8 @@ public final class DoneWhen
 	private Var var;
 	private List<Var> vars;
 	private List<Var> anyVars;
+	/** Any one of these ways will do, on top of whatever else is asked for. */
+	private List<DoneWhen> either;
 	private List<Xp> xps;
 	private List<ItemRef> owned;
 	private List<ItemRef> noneLeft;
@@ -211,6 +213,8 @@ public final class DoneWhen
 
 	public boolean isShut() { return shut; }
 
+	public List<DoneWhen> getEither() { return either == null ? Collections.emptyList() : either; }
+
 	public List<Var> getAnyVars() { return anyVars == null ? Collections.emptyList() : anyVars; }
 
 	/** Anybody a finished conversation counts with. */
@@ -250,12 +254,13 @@ public final class DoneWhen
 		if (!hasPlace() && getTalk().isEmpty() && kill == null && getHave().isEmpty()
 			&& getWear().isEmpty() && getGone().isEmpty() && getVars().isEmpty() && getXps().isEmpty() && !house
 			&& getOwned().isEmpty() && getNoneLeft().isEmpty() && getOnly().isEmpty() && did == null && room == null
-			&& haveUntil == null && boost == null && left == null && !full && !bank && getAnyVars().isEmpty())
+			&& haveUntil == null && boost == null && left == null && !full && !bank && getAnyVars().isEmpty() && getEither().isEmpty())
 		{
 			return false;
 		}
 		return (!hasPlace() || at.stream().allMatch(p -> p != null && p.size() == 4 && p.get(3) > 0))
 			&& (kill == null || !kill.getNames().isEmpty())
+			&& getEither().stream().allMatch(way -> way != null && way.isValid())
 			&& getXps().stream().allMatch(x -> x.skill != null && x.amount > 0)
 			&& (did == null || did.isValid())
 			&& (haveUntil == null || haveUntil.isValid())

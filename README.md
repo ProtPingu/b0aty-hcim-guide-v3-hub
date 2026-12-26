@@ -9,10 +9,11 @@ This is Dev Pingu's version of [Previn's B0aty HCIM Guide v3][original].
 
 > **This is the version made to fit RuneLite's Plugin Hub rules.** Some things are taken out for
 > that, see [what is different](#what-is-different-from-the-full-version). It has not been sent in to
-> the Plugin Hub yet. The **[full version 1.0](https://github.com/ProtPingu/b0aty-hcim-guide-v3)** has every option and stays available.
+> the Plugin Hub yet. The **[full version](https://github.com/ProtPingu/b0aty-hcim-guide-v3)** has every option and stays available.
 
-> **98% of the guide is tested**, by an automatic character on a local test copy of
-> the game. On a real account it has been played up to Bank 11. On a hardcore, check
+> **98% of the guide was tested for the full 1.0**, by an automatic character on a local test copy of
+> the game. About 150 steps have changed since. Around 35 of those were tried again there, the
+> rest were checked against game data only. On a real account it has been played up to Bank 11. On a hardcore, check
 > where an arrow leads before you follow it.
 
 [original]: https://github.com/previns/b0aty-hcim-guide-v3
@@ -46,10 +47,10 @@ has B0aty's own tips.
 
 Everything else is the same: the same steps, lines, highlights, bank lists and ticking.
 
-The full version also has a newer feature, "Not needed any more", which marks what you can clear out of your
-bank. That one is not here yet only because it is new.
+The full version also has two newer features: "Not needed any more", which marks what you can clear out of
+your bank, and the outline for the skill the guide puts an XP lamp on. They are not here yet, only because they are new.
 
-**Want those options? Use the [full version 1.0](https://github.com/ProtPingu/b0aty-hcim-guide-v3).** What blocks them is RuneLite's rules for
+**Want those options? Use the [full version](https://github.com/ProtPingu/b0aty-hcim-guide-v3).** What blocks them is RuneLite's rules for
 the Plugin Hub, not Jagex's. None of the four is on the list of banned features in
 [Jagex's guidelines for third-party clients][jx]. RuneLite, which the full version runs in, is one of the
 clients Jagex approves. That page does not mention the Plugin Hub or running a plugin yourself, so
@@ -60,17 +61,17 @@ this is my reading of it and not an answer from Jagex.
 <!-- stats: counted from guide.json, refresh with each version -->
 ## How far along it is
 
-| | This version (1.0) | Original (1.3.4) |
+| | This version (1.1.4) | Original (1.3.4) |
 | --- | --- | --- |
-| Quests with step-by-step guidance | **161** | 158 |
-| Quest instructions with something marked | **5,535** of 5,535 (100%) | 5,124 of 5,223 (98%) |
-| Guide steps with something to follow | **2,681** of 2,681 (100%) | 2,115 of 2,792 (75%) |
-| Guide steps that can tick themselves | **2,663** of 2,681 (99.3%) | 1,318 of 2,792 (47%) |
+| Quests with step-by-step guidance | **166** | 158 |
+| Quest instructions with something marked | **6,087** of 6,095 (99.9%) | 5,124 of 5,223 (98%) |
+| Guide steps with something to follow | **2,663** of 2,663 (100%) | 2,115 of 2,792 (75%) |
+| Guide steps that can tick themselves | **2,650** of 2,663 (99.5%) | 1,318 of 2,792 (47%) |
 | Achievement diary tasks guided | **217** | 217 |
 | Bank trips with a list of what to take or put away | **298** | 229 |
 | Agility courses marked | **12** | 0 |
 | Played on a real account so far | Up to Bank 11 | Not stated |
-| Steps tested so far | 2,889 of 2,939 (98%) | Not stated |
+| Steps tested, in the full 1.0 | 2,889 of 2,939 (98%) | Not stated |
 
 Both are counted the same way, from the data inside each plugin. Quests include miniquests
 and the parts of Recipe for Disaster. Tips, notes and optional steps are left out. The
@@ -85,9 +86,9 @@ This version is built on [Previn's original][original], so much of it is Previn'
 quest instructions in both come from [Quest Helper](https://github.com/Zoinkwiz/quest-helper).
 
 <details>
-<summary><b>All 161 quests</b></summary>
+<summary><b>All 166 quests</b></summary>
 
-Alfred Grimhand's Barcrawl, Animal Magnetism, The Ascent of Arceuus, At First Light, Bear Your Soul, Below Ice Mountain, Between a Rock..., Big Chompy Bird Hunting, Biohazard, Black Knights' Fortress, Bone Voyage, Cabin Fever, Children of the Sun, Client of Kourend, Clock Tower, Contact!, Cook's Assistant, Creature of Fenkenstrain, Daddy's Home, Death Plateau, Death on the Isle, Defender of Varrock, Demon Slayer, The Depths of Despair, Desert Treasure I, The Dig Site, Doric's Quest, Dragon Slayer I, Dream Mentor, Druidic Ritual, Dwarf Cannon, Eadgar's Ruse, Eagles' Peak, Elemental Workshop I, Elemental Workshop II, Enakhra's Lament, Enlightened Journey, Enter the Abyss, Ernest the Chicken, Ethically Acquired Antiquities, The Eyes of Glouphrie, Fairytale I - Growing Pains, Fairytale II - Cure a Queen, Family Crest, The Feud, Fight Arena, The Final Dawn, Fishing Contest, The Forsaken Tower, The Fremennik Trials, The Garden of Death, Garden of Tranquillity, Gertrude's Cat, Getting Ahead, Ghosts Ahoy, The Giant Dwarf, Goblin Diplomacy, The Golem, The Grand Tree, The Great Brain Robbery, Grim Tales, The Hand in the Sand, Haunted Mine, Hazeel Cult, The Heart of Darkness, Heroes' Quest, Holy Grail, Horror from the Deep, Icthlarin's Little Helper, The Ides of Milk, Imp Catcher, In Aid of the Myreque, In Search of the Myreque, Jungle Potion, King's Ransom, A Kingdom Divided, The Knight's Sword, Lair of Tarn Razorlor, Legends' Quest, Lost City, The Lost Tribe, Lunar Diplomacy, Making History, Meat and Greet, Merlin's Crystal, Monk's Friend, Monkey Madness I, Monkey Madness II, Mourning's End Part I, Mourning's End Part II, Murder Mystery, My Arm's Big Adventure, Nature Spirit, Observatory Quest, Olaf's Quest, One Small Favour, Pandemonium, The Path of Glouphrie, Perilous Moons, Pirate's Treasure, Plague City, A Porcine of Interest, Priest in Peril, Prince Ali Rescue, The Queen of Thieves, Ratcatchers, Recipe for Disaster - Another Cook's Quest, Recipe for Disaster - Evil Dave, Recipe for Disaster - Lumbridge Guide, Recipe for Disaster - Mountain Dwarf, Recipe for Disaster - Pirate Pete, Recruitment Drive, Regicide, The Restless Ghost, The Ribbiting Tale of a Lily Pad Labour Dispute, Romeo & Juliet, Roving Elves, Royal Trouble, Rum Deal, Rune Mysteries, Scorpion Catcher, Scrambled!, Sea Slug, Shades of Mort'ton, Shadow of the Storm, Shadows of Custodia, Sheep Herder, Sheep Shearer, Shield of Arrav, Shilo Village, Skippy and the Mogres, Sleeping Giants, Song of the Elves, A Soul's Bane, Spirits of the Elid, Tai Bwo Wannai Trio, A Tail of Two Cats, Tale of the Righteous, Tears of Guthix, Temple of Ikov, Temple of the Eye, Throne of Miscellania, The Tourist Trap, Tower of Life, Tree Gnome Village, Tribal Totem, Troll Stronghold, Twilight's Promise, Underground Pass, Vale Totems, Vampyre Slayer, Wanted!, Watchtower, Waterfall Quest, What Lies Below, While Guthix Sleeps, Witch's House, Witch's Potion, The Writing's on the Wall, X Marks the Spot, Zogre Flesh Eaters.
+Alfred Grimhand's Barcrawl, Animal Magnetism, The Ascent of Arceuus, At First Light, Bear Your Soul, Below Ice Mountain, Between a Rock..., Big Chompy Bird Hunting, Biohazard, Black Knights' Fortress, Bone Voyage, Cabin Fever, Children of the Sun, Client of Kourend, Clock Tower, Contact!, Cook's Assistant, Creature of Fenkenstrain, Daddy's Home, Death Plateau, Death on the Isle, Defender of Varrock, Demon Slayer, The Depths of Despair, Desert Treasure I, The Dig Site, Doric's Quest, Dragon Slayer I, Dream Mentor, Druidic Ritual, Dwarf Cannon, Eadgar's Ruse, Eagles' Peak, Elemental Workshop I, Elemental Workshop II, Enakhra's Lament, Enlightened Journey, Enter the Abyss, Ernest the Chicken, Ethically Acquired Antiquities, The Eyes of Glouphrie, Fairytale I - Growing Pains, Fairytale II - Cure a Queen, Family Crest, The Feud, Fight Arena, The Final Dawn, Fishing Contest, The Forsaken Tower, The Fremennik Trials, The Garden of Death, Garden of Tranquillity, Gertrude's Cat, Getting Ahead, Ghosts Ahoy, The Giant Dwarf, Goblin Diplomacy, The Golem, The Grand Tree, The Great Brain Robbery, Grim Tales, The Hand in the Sand, Haunted Mine, Hazeel Cult, The Heart of Darkness, Heroes' Quest, Holy Grail, Horror from the Deep, Icthlarin's Little Helper, The Ides of Milk, Imp Catcher, In Aid of the Myreque, In Search of the Myreque, Jungle Potion, King's Ransom, A Kingdom Divided, The Knight's Sword, Lair of Tarn Razorlor, Legends' Quest, Lost City, The Lost Tribe, Lunar Diplomacy, Making History, Meat and Greet, Merlin's Crystal, Monk's Friend, Monkey Madness I, Monkey Madness II, Mourning's End Part I, Mourning's End Part II, Murder Mystery, My Arm's Big Adventure, Nature Spirit, Observatory Quest, Olaf's Quest, One Small Favour, Pandemonium, The Path of Glouphrie, Perilous Moons, Pirate's Treasure, Plague City, A Porcine of Interest, Priest in Peril, Prince Ali Rescue, The Queen of Thieves, Ratcatchers, Recipe for Disaster - Another Cook's Quest, Recipe for Disaster - Culinaromancer, Recipe for Disaster - Evil Dave, Recipe for Disaster - King Awowogei, Recipe for Disaster - Lumbridge Guide, Recipe for Disaster - Mountain Dwarf, Recipe for Disaster - Pirate Pete, Recipe for Disaster - Sir Amik Varze, Recipe for Disaster - Skrach Uglogwee, Recipe for Disaster - Wartface & Bentnoze, Recruitment Drive, Regicide, The Restless Ghost, The Ribbiting Tale of a Lily Pad Labour Dispute, Romeo & Juliet, Roving Elves, Royal Trouble, Rum Deal, Rune Mysteries, Scorpion Catcher, Scrambled!, Sea Slug, Shades of Mort'ton, Shadow of the Storm, Shadows of Custodia, Sheep Herder, Sheep Shearer, Shield of Arrav, Shilo Village, Skippy and the Mogres, Sleeping Giants, Song of the Elves, A Soul's Bane, Spirits of the Elid, Tai Bwo Wannai Trio, A Tail of Two Cats, Tale of the Righteous, Tears of Guthix, Temple of Ikov, Temple of the Eye, Throne of Miscellania, The Tourist Trap, Tower of Life, Tree Gnome Village, Tribal Totem, Troll Stronghold, Twilight's Promise, Underground Pass, Vale Totems, Vampyre Slayer, Wanted!, Watchtower, Waterfall Quest, What Lies Below, While Guthix Sleeps, Witch's House, Witch's Potion, The Writing's on the Wall, X Marks the Spot, Zogre Flesh Eaters.
 
 </details>
 <!-- /stats -->
@@ -102,7 +103,7 @@ Alfred Grimhand's Barcrawl, Animal Magnetism, The Ascent of Arceuus, At First Li
   upper floor.
 
 **Guides your quests**
-- Shows what to do next in 161 quests, with the person, object or item marked. It stops where the guide
+- Shows what to do next in 166 quests, with the person, object or item marked. It stops where the guide
   says to stop, then carries on with the next step.
 
 **Lights up agility courses**
