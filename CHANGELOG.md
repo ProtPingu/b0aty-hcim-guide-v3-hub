@@ -1,3 +1,13 @@
+# 1.1.2, Plugin Hub version
+
+- **Golrie's key (Bank 19).** "Collect Glarial's Pebble" pointed straight at Golrie, who is behind a locked
+  gate. It now takes you down the ladder, to the crate with the key, to the gate and then to Golrie.
+- **Dragon Slayer's map parts (Banks 81 and 105B).** The Dwarven Mine step stopped at the magic door and waited
+  for the wrong item, so it could never tick. It now shows what to use on the door and then the chest. Melzar's
+  Maze no longer sends you back to the mine, and it comes before Wormbrain, as in the guide.
+- **Quests remember your bank.** Some quest steps look for an item in your bank, and forgot it as soon as you
+  closed it.
+
 # 1.1.1, Plugin Hub version
 
 - **Clock Tower (Bank 17).** The guide lists it as optional, so the plugin showed no way and never ticked it. It

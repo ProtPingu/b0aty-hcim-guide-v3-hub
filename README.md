@@ -46,6 +46,9 @@ has B0aty's own tips.
 
 Everything else is the same: the same steps, lines, highlights, bank lists and ticking.
 
+The full version also has a newer feature, "Not needed any more", which marks what you can clear out of your
+bank. That one is not here yet only because it is new.
+
 **Want those options? Use the [full version 1.0](https://github.com/ProtPingu/b0aty-hcim-guide-v3).** What blocks them is RuneLite's rules for
 the Plugin Hub, not Jagex's. None of the four is on the list of banned features in
 [Jagex's guidelines for third-party clients][jx]. RuneLite, which the full version runs in, is one of the

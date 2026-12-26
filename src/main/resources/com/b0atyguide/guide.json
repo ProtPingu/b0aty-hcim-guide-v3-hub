@@ -29059,23 +29059,17 @@
      "kind": "step",
      "text": "Collect Glarials Pebble [Waterfall Quest]",
      "target": {
-      "name": "Golrie",
+      "name": "Glarials Pebble",
       "names": [
-       "Golrie"
+       "Glarials Pebble"
       ],
-      "kind": "npc",
+      "kind": "item",
       "ids": [
-       4183,
-       892
+       294
       ],
-      "points": [
-       [
-        2514,
-        9580,
-        0
-       ]
-      ],
-      "confidence": "manual",
+      "points": [],
+      "wikiPage": "Glarial's pebble",
+      "confidence": "wiki-redirect",
       "scattered": false
      },
      "items": [
@@ -29096,7 +29090,19 @@
       }
      ],
      "questHelper": "waterfallquest",
-     "collects": true
+     "collects": true,
+     "questStep": true,
+     "questFollow": true,
+     "questStopItems": [
+      {
+       "name": "Glarial's pebble",
+       "count": 1,
+       "ids": [
+        294
+       ]
+      }
+     ],
+     "questPart": "WATERFALL_QUEST"
     },
     {
      "id": "b6c827eb64",
@@ -99278,32 +99284,9 @@
      "text": "Head into Dwarven Mine & collect the Map Piece [Dragon Slayer]",
      "items": [
       {
-       "name": "Map Piece",
+       "name": "Map part",
        "ids": [
-        22009,
-        22010,
-        22011,
-        22012,
-        22013,
-        22014,
-        22015,
-        22016,
-        22017,
-        22018,
-        22019,
-        22020,
-        22021,
-        22022,
-        22023,
-        22024,
-        22025,
-        22026,
-        22027,
-        22028,
-        22029,
-        22030,
-        22031,
-        22032
+        1537
        ]
       }
      ],
@@ -99318,37 +99301,18 @@
      ],
      "questHelper": "dragonslayeri",
      "collects": true,
-     "target": {
-      "name": "Magic door",
-      "names": [
-       "Magic door"
-      ],
-      "kind": "object",
-      "ids": [
-       25115
-      ],
-      "points": [
-       [
-        3050,
-        9840,
-        0
+     "questStep": true,
+     "questFollow": true,
+     "questStopItems": [
+      {
+       "name": "Map part",
+       "count": 1,
+       "ids": [
+        1537
        ]
-      ],
-      "confidence": "manual",
-      "scattered": false
-     },
-     "approach": {
-      "ids": [
-       11867
-      ],
-      "point": [
-       3019,
-       3450,
-       0
-      ],
-      "constant": "FAI_DWARF_TRAPDOOR_DOWN",
-      "source": "quest-helper/betweenarock"
-     }
+      }
+     ],
+     "questPart": "DRAGON_SLAYER_I"
     },
     {
      "id": "db9589788b",
@@ -359650,7 +359614,8 @@
              "count": 1,
              "ids": [
               1538
-             ]
+             ],
+             "bank": true
             }
            },
            {
@@ -359659,7 +359624,8 @@
              "count": 1,
              "ids": [
               1537
-             ]
+             ],
+             "bank": true
             }
            }
           ]
@@ -359672,7 +359638,8 @@
              "count": 1,
              "ids": [
               1538
-             ]
+             ],
+             "bank": true
             }
            },
            {
@@ -359681,7 +359648,8 @@
              "count": 1,
              "ids": [
               1536
-             ]
+             ],
+             "bank": true
             }
            }
           ]
@@ -359694,7 +359662,8 @@
              "count": 1,
              "ids": [
               1538
-             ]
+             ],
+             "bank": true
             }
            },
            {
@@ -359703,7 +359672,8 @@
              "count": 1,
              "ids": [
               1535
-             ]
+             ],
+             "bank": true
             }
            }
           ]
@@ -360589,7 +360559,8 @@
                "count": 1,
                "ids": [
                 1538
-               ]
+               ],
+               "bank": true
               }
              },
              {
@@ -360598,29 +360569,8 @@
                "count": 1,
                "ids": [
                 1537
-               ]
-              }
-             }
-            ]
-           },
-           {
-            "any": [
-             {
-              "item": {
-               "name": "Crandor map",
-               "count": 1,
-               "ids": [
-                1538
-               ]
-              }
-             },
-             {
-              "item": {
-               "name": "Map part",
-               "count": 1,
-               "ids": [
-                1536
-               ]
+               ],
+               "bank": true
               }
              }
             ]
@@ -360668,6 +360618,32 @@
               }
              }
             ]
+           },
+           {
+            "not": {
+             "any": [
+              {
+               "item": {
+                "name": "Crandor map",
+                "count": 1,
+                "ids": [
+                 1538
+                ],
+                "bank": true
+               }
+              },
+              {
+               "item": {
+                "name": "Map part",
+                "count": 1,
+                "ids": [
+                 1535
+                ],
+                "bank": true
+               }
+              }
+             ]
+            }
            }
           ]
          }
@@ -360703,7 +360679,8 @@
              "count": 1,
              "ids": [
               1538
-             ]
+             ],
+             "bank": true
             }
            },
            {
@@ -360712,7 +360689,8 @@
              "count": 1,
              "ids": [
               1537
-             ]
+             ],
+             "bank": true
             }
            }
           ]
@@ -947013,6 +946991,6 @@
   "7c396bee61": "ea173ac709",
   "366fc46af3": "024da5ddc7"
  },
- "contentHash": "abdc58d8c45d6f55",
- "generatedAt": "2026-12-26T09:54:09+00:00"
+ "contentHash": "e668de8d2266b8ce",
+ "generatedAt": "2026-12-26T11:15:15+00:00"
 }

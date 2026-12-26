@@ -138,6 +138,19 @@ public class QuestHelperSteps
 		/** The branches this instruction has that turn on where the player is. */
 		public Requirement getWhen() { return when; }
 
+		/** Items a condition here counts in the bank as well as in the bag. */
+		public void bankedItems(java.util.Collection<Integer> found)
+		{
+			if (when != null)
+			{
+				when.visit(part ->
+				{
+					if (part.item != null && part.item.bank) { found.addAll(part.item.getIds()); }
+				});
+			}
+			for (Instruction child : getWhenIn()) { child.bankedItems(found); }
+		}
+
 		public List<Instruction> getWhenIn()
 		{
 			return whenIn == null ? Collections.emptyList() : whenIn;

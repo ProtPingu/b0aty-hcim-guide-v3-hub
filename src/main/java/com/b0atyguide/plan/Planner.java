@@ -10,8 +10,10 @@ import com.b0atyguide.look.Look;
 import com.b0atyguide.progress.Progress;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -56,6 +58,8 @@ public class Planner
 	private Map<Integer, Integer> carried;
 	private Guide guide;
 	private ItemPlan plan;
+	/** What the quests look for in the bank. */
+	private final Set<Integer> asked = new HashSet<>();
 	private String account;
 	private boolean bankKnown;
 	private boolean bankDirty;
@@ -80,6 +84,11 @@ public class Planner
 	{
 		this.guide = guide;
 		plan = guide == null ? null : new ItemPlan(guide);
+		asked.clear();
+		if (guide != null)
+		{
+			guide.getQuestHelpers().values().forEach(quest -> quest.getSteps().values().forEach(one -> one.bankedItems(asked)));
+		}
 	}
 
 	/** Whose bank and time this is; null for nobody, once logged out. */
@@ -126,7 +135,7 @@ public class Planner
 			// A placeholder is an item with none of it there.
 			if (item.getId() < 0 || item.getQuantity() < 1) { continue; }
 			final int id = bankHelper.plain(item.getId());
-			if (plan.ids().contains(id)) { bank.merge(id, item.getQuantity(), Planner::add); }
+			if (plan.ids().contains(id) || asked.contains(id)) { bank.merge(id, item.getQuantity(), Planner::add); }
 		}
 		bankKnown = true;
 		bankDirty = true;
@@ -163,6 +172,9 @@ public class Planner
 	public BagCheck getBag() { return bag; }
 
 	public boolean isBankKnown() { return bankKnown; }
+
+	/** How many were in the bank when it was last open. */
+	public int banked(int itemId) { return bank.getOrDefault(bankHelper.plain(itemId), 0); }
 
 	public List<ItemPlan.Coming> coming(ToIntFunction<String> level)
 	{

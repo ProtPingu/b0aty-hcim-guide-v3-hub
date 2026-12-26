@@ -162,7 +162,7 @@ import net.runelite.client.util.ImageUtil;
 public class PingusHcimGuidePlugin extends Plugin
 {
 	/** The same as in build.gradle: it is on every bug report. */
-	static final String VERSION = "1.1.1";
+	static final String VERSION = "1.1.2";
 	private static final String PROGRESS_KEY = "progress";
 	private static final String BUYING_KEY = "bought";
 	private static final String MANUAL_KEY = "manualProgress";
@@ -1035,12 +1035,12 @@ public class PingusHcimGuidePlugin extends Plugin
 					return observations.dialogSeen(dialog);
 				}
 
-				/** ItemRequirement.alsoCheckBank: the bank as last seen this session. */
+				/** ItemRequirement.alsoCheckBank: the bank as last seen, which the game forgets once it is shut. */
 				@Override
 				public int banked(int itemId)
 				{
 					final ItemContainer bank = client.getItemContainer(InventoryID.BANK);
-					return bank == null ? 0 : bank.count(itemId);
+					return bank == null ? planner.banked(itemId) : bank.count(itemId);
 				}
 			};
 		final Map<Integer, Integer> held = QuestProgress.guidanceInventory(step, withdrawTracker.carried());
