@@ -1,3 +1,17 @@
+# 1.1.1, Plugin Hub version
+
+- **Clock Tower (Bank 17).** The guide lists it as optional, so the plugin showed no way and never ticked it. It
+  now takes you through the whole quest: all four cogs, the bucket of water for the hot one and the right stairs
+  or ladder each time. It reminds you to keep a rat poison for Ratcatchers, and ticks itself once the quest is
+  complete. To skip it, press Done in the sidebar. Started the quest already? Open Clock Tower in your quest
+  list once, so the plugin knows which cogs are in place. The quest stages were tried on the test copy of the game,
+  and all four cogs were recognised on a real account.
+- **Rat poison under the Clock Tower.** The line led to a ladder north of the tower that does not go to the
+  poison. It now leads to the ladder inside the tower.
+- **The step box stays where you put it.** Longer text made it grow right and down, over your character, and
+  near an edge or a panel it was pushed towards the middle. It now grows away from the middle: up when it is
+  above your character, down when it is below, and inwards from a side it is next to.
+
 # 1.1.0, Plugin Hub version
 
 Six new features.

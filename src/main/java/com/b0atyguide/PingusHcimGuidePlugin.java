@@ -162,7 +162,7 @@ import net.runelite.client.util.ImageUtil;
 public class PingusHcimGuidePlugin extends Plugin
 {
 	/** The same as in build.gradle: it is on every bug report. */
-	static final String VERSION = "1.1.0";
+	static final String VERSION = "1.1.1";
 	private static final String PROGRESS_KEY = "progress";
 	private static final String BUYING_KEY = "bought";
 	private static final String MANUAL_KEY = "manualProgress";
@@ -1895,6 +1895,11 @@ public class PingusHcimGuidePlugin extends Plugin
 	@Subscribe
 	public void onChatMessage(ChatMessage event)
 	{
+		if (event.getType() == ChatMessageType.GAMEMESSAGE || event.getType() == ChatMessageType.SPAM
+			|| event.getType() == ChatMessageType.ENGINE || event.getType() == ChatMessageType.MESBOX)
+		{
+			observations.message(Text.sanitize(event.getMessage()), playerAt);
+		}
 		if (event.getType() != ChatMessageType.DIALOG)
 		{
 			return;
@@ -2115,6 +2120,7 @@ public class PingusHcimGuidePlugin extends Plugin
 		// Saving ticks emits ConfigChanged twice.
 		if (PROGRESS_KEY.equals(event.getKey()) || MANUAL_KEY.equals(event.getKey())
 			|| "legacyProgressAccount".equals(event.getKey())
+			|| CurrentStepOverlay.PUT_KEY.equals(event.getKey())
 			|| Planner.BANK_KEY.equals(event.getKey()) || Planner.TIME_KEY.equals(event.getKey()))
 		{
 			return;
